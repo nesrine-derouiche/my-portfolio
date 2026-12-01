@@ -503,7 +503,12 @@ section[tabindex="-1"]:focus {
     transform: translateY(-2px);
   }
 }
-/* Link underline draws in on hover/focus, retracts on leave */
+/* Link underline draw (Phase 3, reusable). API: add className="link-draw" to any <a>.
+   - Colour follows currentColor, so it matches the link text on any ground.
+   - Draws left-to-right on :hover and :focus-visible, retracts right-to-left on leave.
+   - background-size only (no layout); duration from --dur-base, so it is instant under
+     reduced motion. Works on touch via focus; never carries information on its own.
+   Used by: Projects repo links, Education, Certifications, Contact, Footer. */
 .link-draw {
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
