@@ -1,10 +1,28 @@
 # HANDOFF (in progress)
 
-## Phase 3 components already built
-- **Magnetic** (`src/components/ui/magnetic.tsx`, tests in `magnetic.test.tsx`): built during Contact. Pulls within ~80px, springs back, transform only, inert on touch and under reduced motion. Phase 3 can skip it and reuse it.
-- **CopyEmailButton** (`src/components/ui/copy-email-button.tsx`, tested): clipboard copy with a polite live region and a mailto fallback.
+## Phase 3: interaction components (src/components/ui, each with tests)
 
-Filled in as phases complete. Final version (libraries, Lighthouse before/after, screenshots) comes with Phase 4.
+| Component | File | Used on the page | Notes |
+|---|---|---|---|
+| Magnetic | `magnetic.tsx` | Contact copy-email button | ~80px reach, elastic return; fine pointer + motion only |
+| CopyEmailButton | `copy-email-button.tsx` | Contact | Polite live region; mailto fallback, never claims a failed copy |
+| TiltCard | `tilt-card.tsx` | Featured project panels | ≤8°, sheen; replaces the old TiltField (removed); sets no cursor state |
+| TextReveal | `text-reveal.tsx` | Every section heading (via SectionHeading) | Splits an aria-hidden copy only; sr-only full string |
+| TextScramble | `text-scramble.tsx` | Hero "AI & Software Engineer" | Once per view, after the intro; sr-only final text; no layout shift |
+| ImageReveal | `image-reveal.tsx` | Not used yet | Ready for real project screenshots (alt + width/height required) |
+| Button press | `press-scale` in the shared Button | All buttons | 0.97 on :active; motion-safe; works on touch |
+| Focus ring | base styles + `--focus-ring` token | Global | Ink on coral, ground colour in the footer; animated only with motion allowed |
+| Link underline draw | `.link-draw` (index.css) | 5 sections | className-only API, documented in index.css; not duplicated |
+
+Shared helpers: `lib/pointer.ts` (`fineMotionEnabled`, `prefersReducedMotion`, `tiltFor`), `lib/scroll.ts` (`SECTION_LINKS`, `jumpToSection`), `src/test/media.ts` (matchMedia mock).
+
+**Skipped, by design**
+- **Marquee:** not built. No section gains information from a looping strip (Skills already shows the same list). Reusable idea if a logo/tech strip is ever wanted.
+- **Counter:** not built. The owner has supplied no verified numbers, and a counter with no number has no use.
+
+**Exceptions to "transform and opacity only" (documented)**
+- Focus ring: animates `outline-offset` on focus. Outline is not layout, so nothing shifts; static under reduced motion.
+- ImageReveal: `clip-path` wipe, as the brief specifies; once per image on enter, off under reduced motion.
 
 ## Open questions for the owner
 
