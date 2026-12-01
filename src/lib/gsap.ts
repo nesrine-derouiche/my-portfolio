@@ -26,8 +26,17 @@ export function refreshOnLoad() {
   const refresh = () => ScrollTrigger.refresh();
   if (document.fonts?.ready) document.fonts.ready.then(refresh);
   // The font stylesheet loads without blocking render, so fonts.ready can resolve before the web
-  // fonts are even requested. Refresh again whenever a batch of fonts finishes loading.
+  // fonts are even requested. Once the stylesheet has loaded, load the two families explicitly and
+  // refresh (works in every engine); also refresh on "loadingdone" where FontFaceSet events exist.
   document.fonts?.addEventListener?.("loadingdone", refresh);
+  const fontsLink = document.querySelector<HTMLLinkElement>('link[href*="fonts.googleapis.com/css"]');
+  const loadFonts = () =>
+    requestAnimationFrame(() => {
+      if (!document.fonts?.load) return;
+      Promise.all(["400 1em Fraunces", "400 1em Inter"].map((f) => document.fonts.load(f))).then(refresh, refresh);
+    });
+  if (fontsLink && fontsLink.rel !== "stylesheet") fontsLink.addEventListener("load", loadFonts, { once: true });
+  else loadFonts();
   if (document.readyState !== "complete") window.addEventListener("load", refresh, { once: true });
 }
 
