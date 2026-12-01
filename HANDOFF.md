@@ -1,5 +1,9 @@
 # HANDOFF (in progress)
 
+## Phase 3 components already built
+- **Magnetic** (`src/components/ui/magnetic.tsx`, tests in `magnetic.test.tsx`): built during Contact. Pulls within ~80px, springs back, transform only, inert on touch and under reduced motion. Phase 3 can skip it and reuse it.
+- **CopyEmailButton** (`src/components/ui/copy-email-button.tsx`, tested): clipboard copy with a polite live region and a mailto fallback.
+
 Filled in as phases complete. Final version (libraries, Lighthouse before/after, screenshots) comes with Phase 4.
 
 ## Open questions for the owner
@@ -12,10 +16,13 @@ Filled in as phases complete. Final version (libraries, Lighthouse before/after,
 - **CV PDF:** not linked from the hero until a file is supplied.
 - **Award issuer:** "2nd Place - Best Video Game Design" still shows the site's issuer "Competition 2023". There's no certificate image, so the competition name can't be checked. Please name it or supply the certificate (AUDIT.md C6).
 - **Generative AI certificate:** "Career Essentials in Generative AI" (Microsoft & LinkedIn, 2024) has no image in the repo. The site text and its LinkedIn Learning link are kept unverified.
-- **Facebook / Instagram:** removed from Hero and nav (not in the CV). The footer still shows them, with the old `nesrine77` GitHub link, until the Footer is rebuilt. Say if they should stay.
 - **Canonical domain:** Dev Tunnels URL vs `nesrine-derouiche.is-a.dev`.
 
 ## Content notes
+
+- **Contact and Footer:** from the CV header only: email, phone (+216 54 033 861), Tunis, Tunisia, the availability wording, LinkedIn, GitHub (nesrine-derouiche) and the CV's portfolio URL (https://nesrine-derouiche.is-a.dev/, not the Dev Tunnels link).
+- **Removed links:** Facebook, Instagram and every `nesrine77` GitHub link are gone from the whole page (checked in the rendered HTML). Restore Facebook/Instagram only if you want them; they are not on the CV.
+- **Contact band contrast:** coral `#d95448` with dark ink is 3.98:1, which passes AA only for large text, so all Contact text is >= 24px (or >= 19px bold) and the focus ring is ink inside the band.
 
 - **Skills:** built from the CV only (5 groups, names and order verbatim). Site-only skills were removed: Docker, MongoDB, Flask, Figma, Bootstrap, HTML, CSS, Postman, GitHub, Firebase, Android/iOS (as skills), C and C++ listed separately. Say if any should return; they would need to be added to the CV first.
 - **Skills marquee: skipped.** It would repeat the chip list as visual noise and need extra screen-reader handling, without adding information.
