@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ScrollTrigger } from "@/lib/gsap";
 import { ArrowUp, Mail, Linkedin, Github, Facebook, Instagram } from "lucide-react";
@@ -14,21 +14,45 @@ const socialLinks = [
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const footer = useRef<HTMLElement>(null);
   const [pastHero, setPastHero] = useState(false);
+  const [inFooter, setInFooter] = useState(false);
+  const [scrollingUp, setScrollingUp] = useState(false);
 
-  // Back-to-top appears only once the hero has scrolled out of view.
+  // Back-to-top shows only when it helps and cannot cover content: past the hero, and either
+  // scrolling up (same signal that reveals the nav) or with the footer in view.
   useEffect(() => {
-    const st = ScrollTrigger.create({
+    const hero = ScrollTrigger.create({
       trigger: "main section",
       start: "bottom top",
-      end: "max",
-      onToggle: (self) => setPastHero(self.isActive),
+      // enter/leaveBack (not isActive): at the very bottom scroll == end, which reads as inactive
+      onEnter: () => setPastHero(true),
+      onLeaveBack: () => setPastHero(false),
     });
-    return () => st.kill();
+    const foot = ScrollTrigger.create({
+      trigger: footer.current,
+      start: "top bottom",
+      onEnter: () => setInFooter(true),
+      onLeaveBack: () => setInFooter(false),
+    });
+    let last = window.scrollY;
+    const onScroll = () => {
+      const dy = window.scrollY - last;
+      if (Math.abs(dy) < 4) return;
+      last = window.scrollY;
+      setScrollingUp(dy < 0);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      hero.kill();
+      foot.kill();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
+  const showTop = pastHero && (scrollingUp || inFooter);
 
   return (
-    <footer className="bg-foreground text-background">
+    <footer ref={footer} className="bg-foreground text-background">
       <div className="container mx-auto px-4 pb-10 pt-20 md:pt-32">
         {/* The name returns at full width */}
         <p className="font-display text-[clamp(2.5rem,11vw,10rem)] leading-[1.05] tracking-tight">Nesrine Derouiche</p>
@@ -68,7 +92,7 @@ export function Footer() {
           size="icon"
           onClick={() => scrollToTarget(0)}
           className={`fixed bottom-6 right-6 z-40 h-11 w-11 rounded-full bg-background transition-[opacity,visibility] duration-300 ${
-            pastHero ? "visible opacity-100" : "invisible opacity-0"
+            showTop ? "visible opacity-100" : "invisible opacity-0"
           }`}
           aria-label="Scroll to top"
         >
