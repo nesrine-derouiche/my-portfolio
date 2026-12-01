@@ -179,8 +179,9 @@ export function Navigation() {
     window.setTimeout(() => jumpToSection(href), wasOpen ? 60 : 0);
   };
 
-  const themeButton = (
-    <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme" className="rounded-full">
+  // 44px on touch layouts (below lg); the desktop pill keeps its 40px size.
+  const themeButton = (className = "") => (
+    <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme" className={`rounded-full ${className}`}>
       {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
     </Button>
   );
@@ -203,7 +204,7 @@ export function Navigation() {
               setIsOpen(false);
               scrollToTarget(0);
             }}
-            className="relative z-[70] flex items-center gap-2"
+            className="relative z-[70] flex min-h-11 min-w-11 items-center gap-2"
             aria-label="Nesrine Derouiche, back to top"
           >
             <img
@@ -240,12 +241,12 @@ export function Navigation() {
                 className="pointer-events-none absolute bottom-1 left-0 h-0.5 w-[100px] origin-left bg-primary-text opacity-0"
               />
             </div>
-            {themeButton}
+            {themeButton()}
           </div>
 
           {/* Mobile / tablet */}
           <div className="relative z-[70] flex items-center gap-1 lg:hidden">
-            {themeButton}
+            {themeButton("h-11 w-11")}
             <Button
               ref={toggle}
               variant="ghost"
