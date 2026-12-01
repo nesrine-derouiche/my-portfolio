@@ -165,6 +165,7 @@ export function Navigation() {
       const next = e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : i === list.length - 1 ? 0 : i + 1;
       e.preventDefault();
       list[next].focus();
+      list[next].scrollIntoView({ block: "nearest" }); // short screens: the menu itself scrolls
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -270,9 +271,11 @@ export function Navigation() {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className="invisible fixed inset-0 z-[60] flex flex-col justify-center bg-primary px-6 text-primary-foreground lg:hidden"
+        className="invisible fixed inset-0 z-[60] flex flex-col overflow-y-auto overscroll-contain bg-primary px-6 py-24 text-primary-foreground lg:hidden"
       >
-        <ul className="space-y-1">
+        {/* my-auto centres the list when it fits and lets it start at the top and scroll when it
+            doesn't (short / landscape screens), so no link is ever pushed off-screen */}
+        <ul className="my-auto space-y-1">
           {links.map((link) => (
             <li key={link.href} className="overflow-hidden">
               <a
@@ -282,7 +285,7 @@ export function Navigation() {
                   e.preventDefault();
                   goTo(link.href);
                 }}
-                className="block py-1 font-display text-5xl leading-[1.15] tracking-tight"
+                className="block py-1 font-display text-5xl leading-[1.15] tracking-tight [@media(max-height:560px)]:text-3xl"
               >
                 {link.label}
               </a>
