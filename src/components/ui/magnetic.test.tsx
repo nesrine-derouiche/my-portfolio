@@ -1,20 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { Magnetic, magneticEnabled } from "./magnetic";
-
-/** Point window.matchMedia at a fixed set of matching queries. */
-function mockMedia({ fine, reduce }: { fine: boolean; reduce: boolean }) {
-  window.matchMedia = ((query: string) => ({
-    matches: query.includes("pointer: fine") ? fine : query.includes("reduce") ? reduce : false,
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  })) as typeof window.matchMedia;
-}
+import { Magnetic } from "./magnetic";
+import { fineMotionEnabled } from "@/lib/pointer";
+import { mockMedia } from "@/test/media";
 
 const pointerListeners = (spy: ReturnType<typeof vi.spyOn>) =>
   spy.mock.calls.filter(([type]) => type === "pointermove").length;
@@ -24,11 +12,11 @@ describe("Magnetic", () => {
 
   it("is enabled only with a fine pointer and motion allowed", () => {
     mockMedia({ fine: true, reduce: false });
-    expect(magneticEnabled()).toBe(true);
+    expect(fineMotionEnabled()).toBe(true);
     mockMedia({ fine: true, reduce: true });
-    expect(magneticEnabled()).toBe(false);
+    expect(fineMotionEnabled()).toBe(false);
     mockMedia({ fine: false, reduce: false });
-    expect(magneticEnabled()).toBe(false);
+    expect(fineMotionEnabled()).toBe(false);
   });
 
   it("does not track the pointer under reduced motion", () => {

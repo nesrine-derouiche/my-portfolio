@@ -1,14 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { gsap, EASE } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
-
-const FINE_POINTER = "(hover: hover) and (pointer: fine)";
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
-/** Magnetic pull runs only with a fine pointer and motion allowed (never on touch / reduced motion). */
-export function magneticEnabled(win: Window = window): boolean {
-  return win.matchMedia(FINE_POINTER).matches && !win.matchMedia(REDUCED_MOTION).matches;
-}
+import { fineMotionEnabled } from "@/lib/pointer";
 
 interface MagneticProps {
   children: ReactNode;
@@ -29,7 +22,7 @@ export function Magnetic({ children, radius = 80, strength = 0.3, className }: M
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !magneticEnabled()) return;
+    if (!el || !fineMotionEnabled()) return;
     let pulled = false;
 
     const onMove = (e: PointerEvent) => {
