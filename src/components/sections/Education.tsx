@@ -52,7 +52,7 @@ export function Education() {
         <div data-reveal className="grid grid-cols-1 gap-6 border-t border-foreground/10 pt-8 lg:grid-cols-12 lg:gap-x-8">
           <p className="text-sm font-semibold text-primary-text lg:col-span-4">
             {education.dates}
-            <span className="mx-2 text-foreground/40" aria-hidden="true">
+            <span className="mx-2 text-foreground/70" aria-hidden="true">
               ·
             </span>
             <span className="font-medium text-foreground/80">{education.location}</span>
