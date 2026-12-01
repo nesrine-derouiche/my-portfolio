@@ -6,10 +6,11 @@ import { revealLines } from "@/lib/motion";
 interface SectionHeadingProps {
   children: React.ReactNode;
   className?: string;
+  id?: string;
 }
 
 /** Shared section title: large display serif, left-aligned, masked line reveal on enter. */
-export function SectionHeading({ children, className }: SectionHeadingProps) {
+export function SectionHeading({ children, className, id }: SectionHeadingProps) {
   const ref = useRef<HTMLHeadingElement>(null);
 
   useGsap(({ motion }) => {
@@ -17,7 +18,7 @@ export function SectionHeading({ children, className }: SectionHeadingProps) {
   }, ref);
 
   return (
-    <h2 ref={ref} className={cn("text-display-lg font-display mb-12 md:mb-16", className)}>
+    <h2 ref={ref} id={id} className={cn("text-display-lg font-display mb-12 md:mb-16", className)}>
       {children}
     </h2>
   );
