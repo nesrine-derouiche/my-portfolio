@@ -1,27 +1,4 @@
-import { gsap, ScrollTrigger, SplitText, STAGGER } from "@/lib/gsap";
-
-/**
- * Line-by-line masked heading reveal. Each line is wrapped in an overflow-hidden
- * mask and slides up. Triggers once when the element enters the viewport.
- * Call inside useGsap() (needs the active gsap context for cleanup).
- */
-export function revealLines(el: Element, opts: { trigger?: boolean; delay?: number } = {}) {
-  const { trigger = true, delay = 0 } = opts;
-  SplitText.create(el, {
-    type: "lines",
-    mask: "lines",
-    autoSplit: true,
-    onSplit: (self) =>
-      gsap.from(self.lines, {
-        yPercent: 110,
-        duration: 1.1,
-        ease: "power4.out",
-        stagger: STAGGER,
-        delay,
-        scrollTrigger: trigger ? { trigger: el, start: "top 80%", once: true } : undefined,
-      }),
-  });
-}
+import { gsap, ScrollTrigger, STAGGER } from "@/lib/gsap";
 
 /** Staggered rise+fade for a group of children, once on enter. */
 export function revealStagger(targets: gsap.TweenTarget, trigger: Element, opts: { y?: number; stagger?: number } = {}) {

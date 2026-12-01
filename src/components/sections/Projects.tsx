@@ -4,6 +4,7 @@ import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { ArrowUpRight } from "lucide-react";
 import { SectionHeading } from "@/components/SectionHeading";
+import { TiltCard } from "@/components/ui/tilt-card";
 
 // Source: CV "Projects", verbatim (AUDIT.md §9, row 4). No public repo or demo exists for either,
 // so there are no links. The CV gives no role for these projects, so none is shown.
@@ -184,7 +185,10 @@ export function Projects() {
                 </div>
 
                 <div data-reveal className={`lg:col-span-6 ${mediaLeft ? "lg:order-1 lg:col-start-1" : "lg:col-start-7"}`}>
-                  <MediaPlaceholder name={p.name} />
+                  {/* Tilt is decoration only (desktop fine pointer, motion allowed) */}
+                  <TiltCard className="rounded-lg">
+                    <MediaPlaceholder name={p.name} />
+                  </TiltCard>
                 </div>
               </article>
             );

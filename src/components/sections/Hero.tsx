@@ -1,11 +1,12 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Mail, Github } from "lucide-react";
 import { scrollToTarget } from "@/lib/scroll";
 import { Button } from "@/components/ui/button";
 import { PhoneObject } from "@/components/PhoneObject";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger, SplitText, EASE, DUR, STAGGER } from "@/lib/gsap";
-import { onIntroDone } from "@/lib/intro";
+import { introWillPlay, onIntroDone } from "@/lib/intro";
+import { TextScramble } from "@/components/ui/text-scramble";
 import { magnetic } from "@/lib/motion";
 
 // Source: CV header (AUDIT.md §9, row 1)
@@ -16,6 +17,8 @@ const EMAIL = "nesrine.derouiche15@gmail.com";
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const phone = useRef<HTMLDivElement>(null);
+  const [introDone, setIntroDone] = useState(!introWillPlay);
+  useEffect(() => onIntroDone(() => setIntroDone(true)), []);
 
   useGsap(({ motion, desktop }) => {
     const el = root.current;
@@ -128,7 +131,8 @@ export function Hero() {
           Derouiche
         </h1>
         <p data-hero-in className="mt-6 font-display text-display-md text-primary-text">
-          AI &amp; Software Engineer
+          {/* Scrambles once the intro has handed off and the line has faded in */}
+          <TextScramble text="AI & Software Engineer" active={introDone} delay={450} />
         </p>
         <p data-hero-in className="mt-5 max-w-xl text-lg text-foreground md:text-xl">
           Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered
