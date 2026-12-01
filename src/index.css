@@ -282,3 +282,53 @@ html.has-custom-cursor * {
   80% { transform: translate(7%, 2%); }
   100% { transform: translate(0, 0); }
 }
+
+/* ---- About: highlighted terms + linked evidence rows ------------------- */
+.about-term {
+  color: hsl(var(--primary-text));
+  background-image: linear-gradient(hsl(var(--primary) / 0.16), hsl(var(--primary) / 0.16));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 40%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size var(--dur-reveal) var(--ease-out-expo);
+}
+.about-term.is-lit {
+  background-size: 100% 40%;
+}
+.about-row__title {
+  position: relative;
+  transition: color var(--dur-micro) linear;
+}
+.about-row__title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.1em;
+  height: 2px;
+  background: hsl(var(--primary));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+[data-active="fullstack"] [data-term="fullstack"],
+[data-active="ai"] [data-term="ai"],
+[data-active="realtime"] [data-term="realtime"],
+[data-active="automation"] [data-term="automation"] {
+  background-size: 100% 100%;
+}
+[data-active="fullstack"] [data-term-row="fullstack"] .about-row__title,
+[data-active="ai"] [data-term-row="ai"] .about-row__title,
+[data-active="realtime"] [data-term-row="realtime"] .about-row__title,
+[data-active="automation"] [data-term-row="automation"] .about-row__title {
+  color: hsl(var(--primary-text));
+}
+[data-active="fullstack"] [data-term-row="fullstack"] .about-row__title::after,
+[data-active="ai"] [data-term-row="ai"] .about-row__title::after,
+[data-active="realtime"] [data-term-row="realtime"] .about-row__title::after,
+[data-active="automation"] [data-term-row="automation"] .about-row__title::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
