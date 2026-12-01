@@ -25,6 +25,9 @@ export const MEDIA = {
 export function refreshOnLoad() {
   const refresh = () => ScrollTrigger.refresh();
   if (document.fonts?.ready) document.fonts.ready.then(refresh);
+  // The font stylesheet loads without blocking render, so fonts.ready can resolve before the web
+  // fonts are even requested. Refresh again whenever a batch of fonts finishes loading.
+  document.fonts?.addEventListener?.("loadingdone", refresh);
   if (document.readyState !== "complete") window.addEventListener("load", refresh, { once: true });
 }
 
