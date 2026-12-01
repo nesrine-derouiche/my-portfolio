@@ -460,3 +460,44 @@ section[tabindex="-1"]:focus {
     transform: scale(1.02);
   }
 }
+
+/* ---- Projects: secondary work cards (Experience behaviour, scaled down) -- */
+.work-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: var(--glow-accent);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out-expo);
+}
+.work-card:focus-within::after {
+  opacity: 0.7;
+}
+@media (hover: hover) {
+  .work-card:hover::after {
+    opacity: 0.7;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-card {
+    transition: transform var(--dur-base) var(--ease-out-expo);
+  }
+  .work-card:hover {
+    transform: translateY(-2px);
+  }
+}
+/* Link underline draws in on hover/focus, retracts on leave */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% 85%;
+  background-size: 0% 1.5px;
+  transition: background-size var(--dur-base) var(--ease-out-expo);
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-position: 0% 85%;
+  background-size: 100% 1.5px;
+}

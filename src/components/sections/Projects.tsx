@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useReveal } from "@/hooks/useReveal";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { ArrowUpRight } from "lucide-react";
 import { SectionHeading } from "@/components/SectionHeading";
 
 // Source: CV "Projects", verbatim (AUDIT.md §9, row 4). No public repo or demo exists for either,
@@ -35,6 +36,53 @@ const featured = [
       "Prioritizing offerings from highly rated farmers",
     ],
     stack: ["Flutter", "Node.js", "MySQL", "Socket.IO", "Firebase", "Stripe", "Hedera"],
+  },
+];
+
+// Source: current site + each repo's README on GitHub, verified 2026-12-01 (AUDIT.md §9, row 8).
+// All are forks of team repositories. `credit` repeats only what a README says about her part.
+const GH = "https://github.com/nesrine-derouiche";
+const secondary = [
+  {
+    name: "Tache-Lik",
+    description:
+      "Learning app for students, teachers and admins, with courses, quizzes, AI-assisted features and real-time capabilities, as native Android and iOS clients.",
+    credit: "Team project · listed as Developer in the Android README",
+    stack: ["Kotlin", "Jetpack Compose", "Hilt", "Socket.IO", "SwiftUI", "MVVM"],
+    links: [
+      { label: "Android", href: `${GH}/TacheLik_androidApp` },
+      { label: "iOS", href: `${GH}/TacheLik_iosApp` },
+    ],
+  },
+  {
+    name: "STAR Challenge",
+    description:
+      "Gamified challenge platform: a Flutter mobile app with leaderboards, a Node.js/Express backend with REST APIs and real-time Socket.IO updates, and a React admin dashboard with analytics.",
+    credit: "Team project · listed among the authors in the backend README",
+    stack: ["Flutter", "Material 3", "Node.js", "Express 5", "SQLite", "Socket.IO", "React 19", "Material UI"],
+    links: [
+      { label: "Mobile app", href: `${GH}/starChallenge_frontend` },
+      { label: "Backend", href: `${GH}/starChallenge_backend` },
+      { label: "Dashboard", href: `${GH}/starChallenge_dashboard` },
+    ],
+  },
+  {
+    name: "eco.net",
+    description:
+      "Sustainable resource management platform promoting responsible consumption, with a Symfony web app and a JavaFX desktop companion featuring an AI chatbot, face recognition and voice features.",
+    credit: "ESPRIT team project (2024–2025) · her module: Forums Management",
+    stack: ["Symfony 6.4", "Twig", "MySQL", "Bootstrap", "JavaFX", "Python", "Google Gemini", "OpenCV"],
+    links: [
+      { label: "Web", href: `${GH}/econet` },
+      { label: "Desktop", href: `${GH}/econet-java` },
+    ],
+  },
+  {
+    name: "HireUp",
+    description: "AI-driven recruitment platform with intelligent matching between talent and opportunities.",
+    credit: "Be.net team project · her focus: AI/ML engineering",
+    stack: ["PHP 8", "Python", "TensorFlow", "MySQL"],
+    links: [{ label: "Repository", href: `${GH}/HireUp` }],
   },
 ];
 
@@ -141,6 +189,42 @@ export function Projects() {
               </article>
             );
           })}
+        </div>
+
+        {/* Secondary work: lighter, compact, after the CV-based case studies */}
+        <div className="mt-28 md:mt-36">
+          <h3 className="font-display text-display-md">More work</h3>
+          <p className="mt-3 max-w-2xl text-lg text-foreground">Earlier team projects, all on GitHub.</p>
+
+          <ul data-reveal-group className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {secondary.map((w) => (
+              <li key={w.name} className="work-card relative flex flex-col rounded-lg border border-foreground/10 bg-section-alt p-6">
+                <h4 className="font-display text-2xl">{w.name}</h4>
+                <p className="mt-1 text-sm font-medium text-foreground/80">{w.credit}</p>
+                <p className="mt-4 text-base leading-relaxed text-foreground">{w.description}</p>
+                <p className="mt-4 text-sm text-foreground/80">
+                  <span className="sr-only">Technologies: </span>
+                  {w.stack.join(" · ")}
+                </p>
+                <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-5" aria-label={`${w.name} on GitHub`}>
+                  {w.links.map((l) => (
+                    <li key={l.href}>
+                      <a
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-draw inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary-text"
+                      >
+                        {l.label}
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        <span className="sr-only"> (GitHub, opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
