@@ -27,7 +27,8 @@ export function revealLines(el: Element, opts: { trigger?: boolean; delay?: numb
 export function revealStagger(targets: gsap.TweenTarget, trigger: Element, opts: { y?: number; stagger?: number } = {}) {
   return gsap.from(targets, {
     y: opts.y ?? 20,
-    autoAlpha: 0,
+    // opacity, not autoAlpha: visibility:hidden would drop not-yet-revealed links out of the tab order
+    opacity: 0,
     stagger: opts.stagger ?? STAGGER,
     scrollTrigger: { trigger, start: "top 80%", once: true },
   });
