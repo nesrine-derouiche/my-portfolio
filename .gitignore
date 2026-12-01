@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local QA (Firefox check script, results, screenshots) - never committed
+qa/
+QA-FIREFOX.md
