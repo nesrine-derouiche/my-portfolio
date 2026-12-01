@@ -60,12 +60,16 @@ export function About() {
     const statement = q("[data-about-statement]")[0] as HTMLElement;
     SplitText.create(statement, {
       type: "lines",
+      // Lines keep whole words, so screen readers read them as-is; "auto" would put a
+      // prohibited aria-label on the <p>.
+      aria: "none",
       autoSplit: true,
       onSplit: (self) => {
         if (statement.dataset.lit) light(statement);
         return gsap.fromTo(
           self.lines,
-          { opacity: 0.18 },
+          // Floor 0.55 keeps not-yet-brightened lines >= 3:1 (28px+ text) at any scroll position.
+          { opacity: 0.55 },
           {
             opacity: 1,
             ease: "none",
