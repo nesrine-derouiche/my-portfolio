@@ -53,3 +53,99 @@ Shared helpers: `lib/pointer.ts` (`fineMotionEnabled`, `prefersReducedMotion`, `
 
 - **Back-to-top over cards (mobile):** fixed in `Back-to-top: clear project cards on mobile`. It now shows only past the hero while scrolling up or at the footer.
 - **Nav jump overshoot / skipped keyboard content:** fixed in the Navigation and Reveal commits.
+
+## Phase 4: verification (2026-12-01, branch feat/motion-enhancement, not merged)
+
+All measurements on the production build (`vite build` + `vite preview`), headless Chromium, Lighthouse 12,
+same settings as the Phase 0 baseline in AUDIT.md (default simulated throttling).
+
+### Lighthouse, before vs after
+
+| | Performance | Accessibility | Best practices | SEO | FCP | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|---|
+| Desktop, before | 95 | 96 | 100 | 92 | – | 1.2 s | 0 | 0 ms |
+| Desktop, after | **99** | **100** | 100 | **100** | 0.5 s | 0.8 s | 0.002 | 0 ms |
+| Mobile, before | 89 | 96 | 100 | 92 | 2.1 s | 3.3 s | 0 | 80 ms |
+| Mobile, after | **98** | **100** | 100 | **100** | 1.8 s | **2.0–2.1 s** | 0 | 60–70 ms |
+| Mobile, after (applied "devtools" throttling, cross-check) | 95 | 100 | 100 | 100 | 2.3 s | 2.3 s | 0 | 0 ms |
+
+Mobile was 76 (LCP 5.4 s) at the start of Phase 4; the fixes below brought it to 98.
+
+### Bundle (gzipped)
+
+| | App JS | GSAP chunk | CSS |
+|---|---|---|---|
+| Before Phase 1 | 120.6 kB | 55.0 kB | 12.1 kB |
+| After Phase 4 | **77.1 kB** | 55.0 kB | 14.5 kB |
+
+- No libraries added or removed from package.json. The unused template providers (React Query, Tooltip, two toasters) are no longer imported; the packages remain installed and could be uninstalled later.
+- GSAP is the largest dependency (ScrollTrigger, ScrollSmoother, ScrollToPlugin, SplitText are all used). Lighthouse reports ~22 kB of it unused on first load: expected for a plugin bundle; accepted.
+
+### Runtime performance (desktop, production build)
+
+- Scripted scroll through the whole page: 423 frames, average 8.3 ms, p95 9.0 ms, p99 10.1 ms, worst 10.4 ms; no frame over 20 ms, no long tasks during scroll.
+- Intro: one 73 ms long task at page start (initial React render + GSAP setup, unthrottled). Accepted; Lighthouse TBT is 0–70 ms.
+- CLS over load, intro, scramble, reveals, cursor and a full scroll: 0.0015 (nav text on web-font swap).
+
+### Accessibility
+
+- axe-core 4.10.2: 0 violations on the full page (desktop and 390), mobile menu open, Hero, a project, Certifications, and Contact after "Email copied".
+- Contrast checker (every visible text node, real background, inherited opacity) at 1440 and 390, light and dark, including the coral Contact band, blush sections, ink footer and the open mobile menu: **0 failures** after fixes. Before fixes: About dimmed lines 1.42:1, dimmed coral terms 2.49:1, date separators 2.31:1.
+- Headings: one h1, eight h2, h3/h4 below, no skipped levels. Images: logo and profile photo decorative (alt=""), project placeholders aria-hidden.
+- Keyboard, whole page: 49 stops forward and backward, every stop has the 2px ring and is in view; no hidden-but-focusable elements. Mobile menu traps focus, page behind is inert, Escape returns focus to the menu button.
+- Reduced motion: no intro, native scroll, no pins, no hidden text, no infinite animations, cursor follows the pointer exactly.
+
+### Responsive and touch
+
+- 360, 390, 768 (touch), 1024, 1280, 1440 and landscape 844x390: no horizontal overflow (measured as scrollWidth vs clientWidth and innerWidth vs viewport, which also catches mobile zoom-out).
+- Touch: no custom cursor, no tilt, no magnetic pull; nothing is hover-only.
+- Tap targets on touch layouts: all >= 44px (inline text links inside paragraphs excepted).
+
+### Browsers
+
+| Engine | Result |
+|---|---|
+| Chromium desktop + mobile emulation | Pass (all checks above) |
+| WebKit desktop 1440 | Pass: intro once/skip, fixed nav hide/show, progress bar, back-to-top, nav jump + focus, copy + fallback, reduced motion, no errors |
+| WebKit iPhone emulation (390, touch, iOS UA) | Pass: same, plus mobile menu jump; back-to-top fully on screen |
+| Firefox | **Not tested.** The installed Playwright needs Firefox r1578; only r1555 is cached and it fails to launch with this Playwright. Needs `npx playwright install firefox` (~90 MB download), which was not done without approval. |
+
+### Functionality and links
+
+- Copy email: clipboard path shows "Email copied"; rejected and missing clipboard show nothing and open mailto (Chromium and WebKit).
+- Intro: plays once per session, skips on key/click/wheel/touch, absent under reduced motion. Back-to-top: hidden at top and while scrolling down, shown on scroll up and at the footer.
+- Links: all 8 section anchors resolve; GitHub profile + 8 repos, esprit.tn, the portfolio domain and all certificate images return 200. LinkedIn profile and the LinkedIn Learning certificate block scripted requests, so they were not verified automatically.
+
+### Content
+
+- Every CV fact (identity, contact, availability, all three roles with bullets, ESPRIT and coursework, both projects, all skills, languages) is present verbatim in the rendered text.
+- Facebook, Instagram, `nesrine77`, the old identity line and `twitter:site` appear nowhere. "CDIO" remains only inside the certificate image **file names** used as link URLs (not visible text).
+
+### Fixes made in Phase 4
+
+| Commit | Fix |
+|---|---|
+| 4f870d2 | About statement: dimmed lines 1.42:1, prohibited aria-label on a `<p>` |
+| e05ad81 | Mobile LCP: hero type composed under the intro curtain |
+| 80b743e | Google Fonts stylesheet no longer render-blocking |
+| 09b259d | Unused template providers removed from App (app JS 115 -> 77 kB gz) |
+| 5dcf6ac | robots.txt added (SEO 92 -> 100) |
+| d7b06fe | Tilt card sheen widened the page to 553px on mobile (regression from Phase 3; caused mobile zoom-out) |
+| 74221eb | Mobile header tap targets 40px -> 44px |
+| b716f6d | Mobile menu unusable on landscape/short screens (links off-screen, no scroll) |
+| dbeb453 | Dimmed coral About terms 2.49:1 and date separators 2.31:1 |
+
+### Remaining items
+
+| Item | Status |
+|---|---|
+| Firefox not tested (browser version mismatch; needs a ~90 MB download) | Open, needs owner approval to install |
+| No real-device testing (iPhone/Android, Safari on macOS proper); WebKit and Chromium were emulated in headless browsers | Open, needs a human pass |
+| No screen-reader pass with VoiceOver/NVDA; axe-core used instead | Open, needs a human pass |
+| LinkedIn links not verifiable by script | Accepted (profile page reached in a browser earlier) |
+| Keyboard focus can land on a link while its reveal is still fading in (~0.4 opacity for under a second) | Accepted, not blocking |
+| 73 ms long task at startup | Accepted, not blocking |
+| Hero badge says "Open to international relocation" (brief wording); CV capitalises "International Relocation" (Contact uses the CV form) | Accepted, owner may want one form |
+| "CDIO" in certificate image file names | Accepted (not visible); rename files if wanted |
+| 3 pre-existing lint errors (unused shadcn `command`, `textarea`, `tailwind.config.ts`) | Accepted, pre-existing |
+| Brief deliverables not produced yet: MOTION.md and the screen recording | Open |
