@@ -383,3 +383,80 @@ section[tabindex="-1"]:focus {
     transform: translateY(-4px);
   }
 }
+
+/* ---- Projects: placeholder media + pinned stage sequence ---------------- */
+/* PLACEHOLDER shapes (see MediaPlaceholder in Projects.tsx). Stage 0 is the default/static state. */
+.project-media__inner {
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+.pm-shape {
+  position: absolute;
+  background: hsl(var(--background));
+  transition:
+    transform var(--dur-reveal) var(--ease-out-expo),
+    opacity var(--dur-base) var(--ease-out-expo);
+}
+.pm-a {
+  width: 40%;
+  aspect-ratio: 1;
+  right: 10%;
+  top: 10%;
+  border-radius: var(--radius-pill);
+  opacity: 0.9;
+}
+.pm-b,
+.pm-c {
+  width: 14%;
+  bottom: 36%;
+  border-radius: var(--radius);
+  transform-origin: bottom;
+  opacity: 0;
+  transform: scaleY(0.2);
+}
+.pm-b {
+  height: 26%;
+  right: 46%;
+}
+.pm-c {
+  height: 26%;
+  right: 28%;
+}
+[data-stage="1"] .pm-a {
+  transform: translate(-55%, -40%) scale(0.5);
+}
+[data-stage="1"] .pm-b {
+  opacity: 0.85;
+  transform: scaleY(1);
+}
+[data-stage="2"] .pm-a {
+  transform: translate(-95%, -40%) scale(0.32);
+  opacity: 0.6;
+}
+[data-stage="2"] .pm-b {
+  opacity: 0.85;
+  transform: scaleY(1);
+}
+[data-stage="2"] .pm-c {
+  opacity: 0.95;
+  transform: scaleY(1.6);
+}
+/* Stage captions: highlighted only while a block is pinned (data-stage set); otherwise all equal */
+.project-stage {
+  transition:
+    color var(--dur-base) linear,
+    border-color var(--dur-base) linear;
+}
+[data-stage] .project-stage {
+  color: hsl(var(--foreground) / 0.7);
+}
+[data-stage="0"] .project-stage:nth-child(1),
+[data-stage="1"] .project-stage:nth-child(2),
+[data-stage="2"] .project-stage:nth-child(3) {
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--primary));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-media:hover .project-media__inner {
+    transform: scale(1.02);
+  }
+}

@@ -1,216 +1,146 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useReveal } from "@/hooks/useReveal";
+import { useGsap } from "@/hooks/useGsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
-import { ArrowUpRight, Smartphone, Globe, Brain, GraduationCap, Apple, Trophy, Server, LayoutDashboard, Leaf, Monitor, Briefcase } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { TiltField } from "@/components/TiltField";
 
-const categories = [
-  { id: "all", label: "All", icon: null },
-  { id: "mobile", label: "Mobile", icon: Smartphone },
-  { id: "web", label: "Web", icon: Globe },
-  { id: "ai", label: "AI", icon: Brain },
-];
-
-const projects = [
+// Source: CV "Projects", verbatim (AUDIT.md §9, row 4). No public repo or demo exists for either,
+// so there are no links. The CV gives no role for these projects, so none is shown.
+// `stages` split the CV description into its own parts; they drive the pinned sequence.
+const featured = [
   {
-    id: 1,
-    title: "Tache-Lik (Android)",
+    id: "fight-zone",
+    name: "Fight Zone",
+    kind: "Sports Management & Coaching Platform",
+    dates: "Jul 2026 – Aug 2026",
     description:
-      "Educational Android app with courses, quizzes, AI-assisted features, and real-time capabilities. Features student learning flows, teacher tooling, and admin operations.",
-    category: "mobile",
-    technologies: ["Kotlin", "Jetpack Compose", "Socket.IO", "Hilt"],
-    achievements: ["AI quiz generation", "Real-time chat", "Multi-role support"],
-    icon: GraduationCap,
-    github: "https://github.com/nesrine77/TacheLik_androidApp",
-    demo: "https://github.com/nesrine77/TacheLik_androidApp",
+      "Developed a sports management platform to centralize coach–member communication, events, and news, with real-time notifications and AI-generated daily motivational content.",
+    stages: [
+      "Coach–member communication, events and news in one place",
+      "Real-time notifications",
+      "AI-generated daily motivational content",
+    ],
+    stack: ["Next.js", "React.js", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Google Gemini API"],
   },
   {
-    id: 2,
-    title: "Tache-Lik (iOS)",
+    id: "farmy",
+    name: "Farmy",
+    kind: "Full-Stack AgriTech Platform",
+    dates: "Feb 2026 – Jun 2026",
     description:
-      "A premium iOS learning experience built with SwiftUI, MVVM, and real-time capabilities. Delivers role-based learning for Students, Teachers, and Admins.",
-    category: "mobile",
-    technologies: ["SwiftUI", "MVVM", "Socket.IO", "Combine"],
-    achievements: ["Role-based flows", "Real-time messaging", "Email verification"],
-    icon: Apple,
-    github: "https://github.com/nesrine77/TacheLik_iosApp",
-    demo: "https://github.com/nesrine77/TacheLik_iosApp/tree/main/screenshots",
-  },
-  {
-    id: 3,
-    title: "STAR Challenge (Flutter)",
-    description:
-      "Modern mobile gamification app with challenges, performance tracking, and dynamic leaderboards. Built with Material 3 and robust routing.",
-    category: "mobile",
-    technologies: ["Flutter", "Material 3", "Provider", "go_router"],
-    achievements: ["Real-time updates", "Gamification", "Leaderboard"],
-    icon: Trophy,
-    github: "https://github.com/nesrine77/starChallenge_frontend",
-    demo: "https://github.com/nesrine77/starChallenge_frontend/tree/main/assets/demo",
-  },
-  {
-    id: 4,
-    title: "STAR Challenge (Backend)",
-    description:
-      "Modular Node.js/Express backend with REST APIs, real-time Socket.IO updates, leaderboard calculations, and analytics for admin dashboard.",
-    category: "web",
-    technologies: ["Node.js", "Express 5", "SQLite", "Socket.IO"],
-    achievements: ["Real-time updates", "Leaderboard system", "Analytics"],
-    icon: Server,
-    github: "https://github.com/nesrine77/starChallenge_backend",
-    demo: "https://github.com/nesrine77/starChallenge_backend",
-  },
-  {
-    id: 5,
-    title: "STAR Challenge (Dashboard)",
-    description:
-      "Modern admin dashboard for STAR Challenge platform. Features analytics, KPIs, charts, and comprehensive management tools with light/dark theme.",
-    category: "web",
-    technologies: ["React 19", "Material UI 7", "Recharts", "Formik"],
-    achievements: ["Analytics dashboard", "Dark/light theme", "Real-time KPIs"],
-    icon: LayoutDashboard,
-    github: "https://github.com/nesrine77/starChallenge_dashboard",
-    demo: "https://github.com/nesrine77/starChallenge_dashboard/tree/master/public/assets/demo",
-  },
-  {
-    id: 6,
-    title: "eco.net (Web)",
-    description:
-      "Sustainable resource management platform promoting responsible consumption. Features advanced UI with ecological theme and comprehensive environmental tools.",
-    category: "web",
-    technologies: ["Symfony 6.4", "MySQL", "Twig", "Bootstrap"],
-    achievements: ["ML insights", "QR codes", "PDF reports"],
-    icon: Leaf,
-    github: "https://github.com/nesrine77/econet",
-    demo: "https://github.com/nesrine77/econet/tree/main/assets/demo",
-  },
-  {
-    id: 7,
-    title: "eco.net (Desktop)",
-    description:
-      "Desktop companion with cutting-edge AI integration for environmental management. Features chatbot, face recognition, and voice capabilities.",
-    category: "ai",
-    technologies: ["JavaFX", "Python", "Google Gemini", "OpenCV"],
-    achievements: ["AI chatbot", "Face recognition", "Voice recognition"],
-    icon: Monitor,
-    github: "https://github.com/nesrine77/econet-java",
-    demo: "https://github.com/nesrine77/econet-java",
-  },
-  {
-    id: 8,
-    title: "HireUp",
-    description:
-      "AI-driven recruitment platform with intelligent matching and modern tech stack. Creates meaningful connections between talent and opportunity.",
-    category: "ai",
-    technologies: ["PHP 8", "Python", "TensorFlow", "TypeScript"],
-    achievements: ["AI matching", "Computer vision", "ML algorithms"],
-    icon: Briefcase,
-    github: "https://github.com/nesrine77/HireUp",
-    demo: "https://www.youtube.com/watch?v=RhInW6xJelM",
+      "Developed an AI-powered classification system to evaluate and rank organic products using quality, reliability, and customer reviews, helping prioritize offerings from highly rated farmers.",
+    stages: [
+      "AI-powered classification of organic products",
+      "Ranked by quality, reliability and customer reviews",
+      "Prioritizing offerings from highly rated farmers",
+    ],
+    stack: ["Flutter", "Node.js", "MySQL", "Socket.IO", "Firebase", "Stripe", "Hedera"],
   },
 ];
 
-// Flat fields, cycled so neighbouring projects never share a colour
-const fields = [
-  "bg-primary text-primary-foreground",
-  "bg-foreground text-background",
-  "bg-secondary text-secondary-foreground",
-  "bg-accent text-accent-foreground",
-];
+/**
+ * PLACEHOLDER media panel. No project screenshots exist yet: this is a neutral, on-theme
+ * abstract panel (coral field, blush shapes, project name), not a mock product screen.
+ * Swap it for a real <img>/<video> with descriptive alt text when the owner supplies media.
+ * Shapes respond to the parent's data-stage (0-2) via CSS (.pm-*), transform/opacity only.
+ */
+function MediaPlaceholder({ name }: { name: string }) {
+  return (
+    <div data-placeholder className="project-media relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-primary" aria-hidden="true">
+      <div className="project-media__inner absolute inset-0">
+        <span className="pm-shape pm-a" />
+        <span className="pm-shape pm-b" />
+        <span className="pm-shape pm-c" />
+        <p className="absolute bottom-6 left-6 font-display text-display-md text-primary-foreground md:bottom-8 md:left-8">
+          {name}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export function Projects() {
   const root = useRef<HTMLElement>(null);
-  const [activeCategory, setActiveCategory] = useState("all");
+  useReveal(root);
 
-  const filteredProjects =
-    activeCategory === "all" ? projects : projects.filter((p) => p.category === activeCategory);
+  useGsap(({ motion, desktop }) => {
+    const el = root.current;
+    if (!el || !motion || !desktop) return; // mobile + reduced motion: stacked, no pinning
 
-  useReveal(root, [activeCategory]);
+    // Desktop: each case study pins briefly while its panel steps through three stages.
+    // Created inside gsap.matchMedia, so the pins are killed on breakpoint change and unmount.
+    gsap.utils.toArray<HTMLElement>("[data-case]", el).forEach((block) => {
+      block.dataset.stage = "0";
+      ScrollTrigger.create({
+        trigger: block,
+        start: "top top",
+        end: "+=120%",
+        pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          const stage = String(Math.min(2, Math.floor(self.progress * 3)));
+          if (block.dataset.stage !== stage) block.dataset.stage = stage;
+        },
+      });
+    });
+    ScrollTrigger.refresh(); // pin spacing shifts every trigger below this section
+    return () => gsap.utils.toArray<HTMLElement>("[data-case]", el).forEach((b) => delete b.dataset.stage);
+  }, root);
 
   return (
     <section ref={root} id="projects" className="section-padding">
       <div className="container mx-auto">
-        <SectionHeading className="mb-8">Featured Projects</SectionHeading>
+        <SectionHeading>Projects</SectionHeading>
 
-        <div data-reveal className="mb-16 flex flex-wrap gap-2 md:mb-24" role="group" aria-label="Filter projects">
-          {categories.map((cat) => (
-            <Button
-              key={cat.id}
-              variant={activeCategory === cat.id ? "default" : "outline"}
-              size="sm"
-              onClick={() => setActiveCategory(cat.id)}
-              aria-pressed={activeCategory === cat.id}
-              className="gap-2"
-            >
-              {cat.icon && <cat.icon className="h-4 w-4" />}
-              {cat.label}
-            </Button>
-          ))}
-        </div>
-
-        <div className="space-y-20 md:space-y-32">
-          {filteredProjects.map((project, i) => (
-            <article
-              key={project.id}
-              data-reveal
-              className="group grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-x-12"
-            >
-              {/* Visual field: layered, pointer-reactive on desktop */}
-              <TiltField
-                className={`relative aspect-[4/3] overflow-hidden lg:col-span-6 ${fields[i % fields.length]} ${
-                  i % 2 ? "lg:order-2 lg:col-start-7" : ""
-                }`}
+        <div className="space-y-24 lg:space-y-0">
+          {featured.map((p, i) => {
+            const mediaLeft = i % 2 === 1;
+            return (
+              <article
+                key={p.id}
+                data-case
+                aria-labelledby={`${p.id}-title`}
+                className="project-case grid grid-cols-1 items-center gap-10 lg:min-h-screen lg:grid-cols-12 lg:gap-x-12 lg:py-16"
               >
-                <div style={{ transform: "translateZ(70px)" }}>
-                  <project.icon
-                    className="h-24 w-24 stroke-[1] transition-transform duration-700 ease-out group-hover:scale-125 group-hover:-rotate-6 md:h-32 md:w-32"
-                    aria-hidden="true"
-                  />
-                </div>
-                <p
-                  className="absolute bottom-5 left-8 right-8 text-sm font-medium opacity-90"
-                  style={{ transform: "translateZ(14px)" }}
-                >
-                  {project.technologies.join(" · ")}
-                </p>
-              </TiltField>
+                <div className={`lg:col-span-5 ${mediaLeft ? "lg:order-2 lg:col-start-8" : ""}`}>
+                  <p data-reveal className="text-sm font-semibold text-primary-text">
+                    {p.dates}
+                  </p>
+                  <h3 id={`${p.id}-title`} data-reveal className="mt-3 font-display text-display-lg">
+                    {p.name}
+                  </h3>
+                  <p data-reveal className="mt-2 text-lg font-medium text-foreground">
+                    {p.kind}
+                  </p>
+                  <p data-reveal className="mt-5 text-base leading-relaxed text-foreground md:text-lg">
+                    {p.description}
+                  </p>
 
-              {/* Story */}
-              <div className={`lg:col-span-5 ${i % 2 ? "lg:order-1 lg:col-start-1" : "lg:col-start-8"}`}>
-                <h3 className="text-display-md font-display transition-colors duration-300 group-hover:text-primary">
-                  {project.title}
-                </h3>
-                <p className="mt-5 text-lg text-foreground">{project.description}</p>
-                <ul className="mt-5 space-y-1 text-foreground">
-                  {project.achievements.map((achievement) => (
-                    <li key={achievement} className="flex items-center gap-3">
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-                      {achievement}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg font-medium">
-                  {[
-                    { label: "Code", href: project.github },
-                    { label: "Demo", href: project.demo },
-                  ].map((link) => (
-                    <a
-                      key={link.label}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${link.label}: ${project.title}`}
-                      className="group/link inline-flex items-center gap-1 underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary"
-                    >
-                      {link.label}
-                      <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
-                    </a>
-                  ))}
+                  {/* Stage captions: the active one is highlighted while the block is pinned (desktop) */}
+                  <ol data-reveal-group className="project-stages mt-6 space-y-2 border-l border-foreground/15">
+                    {p.stages.map((s) => (
+                      <li key={s} className="project-stage -ml-px border-l-2 border-transparent py-1 pl-4 text-base text-foreground">
+                        {s}
+                      </li>
+                    ))}
+                  </ol>
+
+                  <ul data-reveal-group className="mt-7 flex flex-wrap gap-2" aria-label={`${p.name} technologies`}>
+                    {p.stack.map((t) => (
+                      <li key={t} className="rounded-full border border-foreground/15 px-3 py-1 text-sm font-medium text-foreground">
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            </article>
-          ))}
+
+                <div data-reveal className={`lg:col-span-6 ${mediaLeft ? "lg:order-1 lg:col-start-1" : "lg:col-start-7"}`}>
+                  <MediaPlaceholder name={p.name} />
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
