@@ -1,59 +1,82 @@
 import { useRef } from "react";
 import { useReveal } from "@/hooks/useReveal";
+import { useGsap } from "@/hooks/useGsap";
+import { gsap } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
 
-// Skill categories based on the GitHub README source of truth
-const skillCategories = [
+// Source: CV "Skills", verbatim: group names, skill names and order (AUDIT.md §9, row 5).
+// No proficiency levels: the CV gives none.
+const skillGroups = [
   {
+    id: "languages",
     title: "Programming Languages",
-    skills: ["Python", "Dart", "JavaScript", "TypeScript", "Java", "Kotlin", "Swift", "PHP", "C", "C++"],
-    accentColor: "primary",
+    skills: ["JavaScript", "TypeScript", "Python", "Dart", "Java", "PHP", "C/C++"],
   },
   {
+    id: "frontend-backend",
+    title: "Frontend & Backend",
+    skills: ["Angular", "React.js", "Next.js", "Node.js", "Express.js", "Spring Boot", "FastAPI", "REST APIs"],
+  },
+  {
+    id: "mobile",
     title: "Mobile Development",
-    skills: ["Flutter", "Android", "iOS"],
-    accentColor: "accent",
+    skills: ["Flutter", "Kotlin", "Swift", "Jetpack Compose", "SwiftUI"],
   },
   {
-    title: "Frontend",
-    skills: ["React", "HTML", "CSS", "Bootstrap"],
-    accentColor: "primary",
+    id: "databases-security",
+    title: "Databases & Security",
+    skills: ["PostgreSQL", "MySQL", "SQLite", "JWT Authentication", "Role-Based Access Control (RBAC)"],
   },
   {
-    title: "Backend & APIs",
-    skills: ["Node.js", "Express", "Spring Boot", "Flask"],
-    accentColor: "accent",
-  },
-  {
-    title: "Databases & Cloud",
-    skills: ["MySQL", "PostgreSQL", "SQLite", "MongoDB", "Firebase"],
-    accentColor: "primary",
-  },
-  {
-    title: "Tools & DevOps",
-    skills: ["Git", "GitHub", "Docker", "Postman", "Figma"],
-    accentColor: "accent",
+    id: "ai-se",
+    title: "AI & Software Engineering",
+    skills: ["AI Integration", "MVC/MVVM", "WebSocket", "Git"],
   },
 ];
 
+const CHIP_WAVE = 0.07; // within the brief's 60–90ms stagger
+
 export function Skills() {
   const root = useRef<HTMLElement>(null);
-  useReveal(root);
+  useReveal(root); // groups rise in order ([data-reveal-group] below)
+
+  useGsap(({ motion }) => {
+    const el = root.current;
+    if (!el || !motion) return; // reduced motion: every chip visible at once
+    // Within each group, chips follow in a short wave once the group enters.
+    gsap.utils.toArray<HTMLElement>("[data-skill-group]", el).forEach((group) => {
+      gsap.from(group.querySelectorAll("[data-chip]"), {
+        y: 10,
+        opacity: 0,
+        duration: 0.5,
+        stagger: CHIP_WAVE,
+        delay: 0.15,
+        scrollTrigger: { trigger: group, start: "top 80%", once: true },
+      });
+    });
+  }, root);
 
   return (
     <section ref={root} id="skills" className="section-padding">
       <div className="container mx-auto">
-        <SectionHeading>Skills &amp; Expertise</SectionHeading>
+        <SectionHeading>Skills</SectionHeading>
 
-        <div data-reveal-group className="space-y-14 md:space-y-20">
-          {skillCategories.map((category) => (
-            <div key={category.title} className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-x-8">
-              <h3 className="font-display text-3xl lg:col-span-4 lg:text-4xl">{category.title}</h3>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-2xl text-foreground md:text-3xl lg:col-span-8">
-                {category.skills.map((skill) => (
+        <div data-reveal-group className="space-y-12 md:space-y-16">
+          {skillGroups.map((group) => (
+            <div
+              key={group.id}
+              data-skill-group
+              className="grid grid-cols-1 gap-4 border-t border-foreground/10 pt-8 lg:grid-cols-12 lg:gap-x-8"
+            >
+              <h3 id={`skills-${group.id}`} className="font-display text-3xl lg:col-span-4 lg:text-4xl">
+                {group.title}
+              </h3>
+              <ul aria-labelledby={`skills-${group.id}`} className="skill-chips flex flex-wrap gap-2 lg:col-span-8 lg:self-center">
+                {group.skills.map((skill) => (
                   <li
                     key={skill}
-                    className="cursor-default transition-[color,transform] duration-300 ease-out hover:-translate-y-1 hover:text-primary"
+                    data-chip
+                    className="skill-chip rounded-full border border-foreground/15 px-4 py-1.5 text-base font-medium text-foreground"
                   >
                     {skill}
                   </li>
