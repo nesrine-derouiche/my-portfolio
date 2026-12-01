@@ -1,4 +1,4 @@
-import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, STAGGER } from "@/lib/gsap";
 
 /**
  * Line-by-line masked heading reveal. Each line is wrapped in an overflow-hidden
@@ -16,9 +16,9 @@ export function revealLines(el: Element, opts: { trigger?: boolean; delay?: numb
         yPercent: 110,
         duration: 1.1,
         ease: "power4.out",
-        stagger: 0.09,
+        stagger: STAGGER,
         delay,
-        scrollTrigger: trigger ? { trigger: el, start: "top 85%", once: true } : undefined,
+        scrollTrigger: trigger ? { trigger: el, start: "top 80%", once: true } : undefined,
       }),
   });
 }
@@ -26,10 +26,10 @@ export function revealLines(el: Element, opts: { trigger?: boolean; delay?: numb
 /** Staggered rise+fade for a group of children, once on enter. */
 export function revealStagger(targets: gsap.TweenTarget, trigger: Element, opts: { y?: number; stagger?: number } = {}) {
   return gsap.from(targets, {
-    y: opts.y ?? 28,
+    y: opts.y ?? 20,
     autoAlpha: 0,
-    stagger: opts.stagger ?? 0.08,
-    scrollTrigger: { trigger, start: "top 85%", once: true },
+    stagger: opts.stagger ?? STAGGER,
+    scrollTrigger: { trigger, start: "top 80%", once: true },
   });
 }
 

@@ -6,7 +6,12 @@ import { SplitText } from "gsap/SplitText";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, ScrollToPlugin, SplitText);
 
-gsap.defaults({ ease: "power3.out", duration: 0.9 });
+/** Motion tokens (mirror --dur-* / --ease-* in src/styles/tokens.css). */
+export const EASE = { out: "expo.out", inOut: "power4.inOut", spring: "back.out(1.4)" } as const;
+export const DUR = { micro: 0.15, base: 0.4, reveal: 0.9, hero: 1.4 } as const;
+export const STAGGER = 0.08;
+
+gsap.defaults({ ease: EASE.out, duration: DUR.reveal });
 
 /** Media conditions shared by every animation. */
 export const MEDIA = {
