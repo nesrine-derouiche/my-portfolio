@@ -134,6 +134,7 @@ Mobile was 76 (LCP 5.4 s) at the start of Phase 4; the fixes below brought it to
 | 74221eb | Mobile header tap targets 40px -> 44px |
 | b716f6d | Mobile menu unusable on landscape/short screens (links off-screen, no scroll) |
 | dbeb453 | Dimmed coral About terms 2.49:1 and date separators 2.31:1 |
+| 0d7e8ec | Regression from 80b743e, found while writing the Firefox QA script: with non-blocking fonts, `fonts.ready` resolved before the web fonts loaded, so scroll triggers used fallback metrics and the Projects pin held 42px below the top. ScrollTrigger now also refreshes on fonts `loadingdone` (verified: pin holds at 0 again) |
 
 ### Remaining items
 
