@@ -1,21 +1,21 @@
-import { Mail, Linkedin, Github, ArrowRight } from "lucide-react";
+import { useRef } from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useReveal } from "@/hooks/useReveal";
+import { SectionHeading } from "@/components/SectionHeading";
 import { Button } from "@/components/ui/button";
 
 const contactLinks = [
   {
-    icon: Mail,
     label: "Email",
     value: "nesrine.derouiche15@gmail.com",
     href: "mailto:nesrine.derouiche15@gmail.com",
   },
   {
-    icon: Linkedin,
     label: "LinkedIn",
     value: "linkedin.com/in/nesrine-derouiche",
     href: "https://linkedin.com/in/nesrine-derouiche",
   },
   {
-    icon: Github,
     label: "GitHub",
     value: "github.com/nesrine77",
     href: "https://github.com/nesrine77",
@@ -23,63 +23,71 @@ const contactLinks = [
 ];
 
 export function Contact() {
-  return (
-    <section id="contact" className="section-padding">
-      <div className="container mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">
-            Get In Touch
-          </h2>
-          <div className="w-20 h-1 bg-primary mx-auto rounded-full" />
-        </div>
+  const root = useRef<HTMLElement>(null);
+  useReveal(root);
 
-        <div className="max-w-3xl mx-auto text-center">
-          {/* Professional Call to Action */}
-          <div className="mb-12 space-y-6">
-            <p className="text-lg md:text-xl text-foreground leading-relaxed">
-              I am actively seeking opportunities to contribute to innovative software engineering projects, 
+  return (
+    // Fixed dark ink on the coral field keeps text contrast in both themes
+    <section ref={root} id="contact" className="section-padding bg-primary text-[hsl(0_10%_10%)]">
+      <div className="container mx-auto">
+        <SectionHeading>Get In Touch</SectionHeading>
+
+        <a
+          data-reveal
+          href="mailto:nesrine.derouiche15@gmail.com"
+          className="group block break-words font-display text-[clamp(1.5rem,5.2vw,4.75rem)] leading-[1.1] tracking-tight"
+        >
+          nesrine.derouiche15
+          <wbr />
+          @gmail.com
+          <ArrowUpRight
+            className="ml-2 inline h-[0.7em] w-[0.7em] transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1"
+            aria-hidden="true"
+          />
+        </a>
+
+        <div className="mt-16 grid grid-cols-1 gap-10 md:mt-24 lg:grid-cols-12 lg:gap-x-8">
+          <div data-reveal-group className="space-y-5 text-lg leading-relaxed lg:col-span-6">
+            <p className="text-xl md:text-2xl">
+              I am actively seeking opportunities to contribute to innovative software engineering projects,
               whether through internships, collaborative ventures, or full-time positions.
             </p>
-            <p className="text-muted-foreground leading-relaxed">
-              With expertise in mobile development, full-stack engineering, and a commitment to delivering 
-              high-quality solutions, I welcome the opportunity to discuss how my skills and passion for 
-              technology can add value to your organization or project. I look forward to connecting with 
+            <p>
+              With expertise in mobile development, full-stack engineering, and a commitment to delivering
+              high-quality solutions, I welcome the opportunity to discuss how my skills and passion for
+              technology can add value to your organization or project. I look forward to connecting with
               industry professionals, academic partners, and forward-thinking companies.
             </p>
           </div>
 
-          {/* Contact Links */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10 w-full max-w-4xl mx-auto">
-            {contactLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.href.startsWith("http") ? "_blank" : undefined}
-                rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="group flex items-center gap-4 px-5 py-5 rounded-xl bg-card/80 hover:bg-card border border-border/30 hover:border-primary/40 transition-all duration-300 hover:shadow-md"
-              >
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors duration-300">
-                  <link.icon className="w-5 h-5 text-primary transition-colors duration-300" />
-                </div>
-                <div className="text-left min-w-0">
-                  <p className="font-semibold text-foreground">{link.label}</p>
-                  <p className="text-sm text-muted-foreground truncate">{link.value}</p>
-                </div>
-              </a>
-            ))}
-          </div>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <ul data-reveal-group className="space-y-2">
+              {contactLinks.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target={link.href.startsWith("http") ? "_blank" : undefined}
+                    rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                    className="group flex items-baseline justify-between gap-4 py-3 transition-transform duration-300 hover:translate-x-2"
+                  >
+                    <span className="font-display text-3xl">{link.label}</span>
+                    <span className="min-w-0 truncate text-sm md:text-base">{link.value}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
 
-          {/* Primary CTA Button */}
-          <Button
-            asChild
-            size="lg"
-            className="group gap-2 px-8"
-          >
-            <a href="mailto:nesrine.derouiche15@gmail.com">
-              Let's Connect
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </a>
-          </Button>
+            <Button
+              asChild
+              size="lg"
+              className="group mt-10 gap-2 rounded-none bg-[hsl(0_10%_10%)] px-8 text-[hsl(0_33%_92%)] hover:bg-[hsl(0_10%_20%)]"
+            >
+              <a href="mailto:nesrine.derouiche15@gmail.com">
+                Let's Connect
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </a>
+            </Button>
+          </div>
         </div>
       </div>
     </section>

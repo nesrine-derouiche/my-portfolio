@@ -1,0 +1,407 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - region "Notifications (F8)":
+      - list
+    - region "Notifications alt+T"
+    - generic [ref=e3]:
+      - banner [ref=e4]:
+        - navigation "Primary" [ref=e5]:
+          - link "Nesrine Derouiche — back to top" [ref=e6] [cursor=pointer]:
+            - /url: "#"
+            - img "ND Logo" [ref=e7]
+          - generic [ref=e8]:
+            - link "About" [ref=e9] [cursor=pointer]:
+              - /url: "#about"
+            - link "Skills" [ref=e10] [cursor=pointer]:
+              - /url: "#skills"
+            - link "Experience" [ref=e11] [cursor=pointer]:
+              - /url: "#experience"
+            - link "Projects" [ref=e12] [cursor=pointer]:
+              - /url: "#projects"
+            - link "Certifications" [ref=e13] [cursor=pointer]:
+              - /url: "#certifications"
+            - link "Contact" [ref=e14] [cursor=pointer]:
+              - /url: "#contact"
+            - button "Toggle theme" [ref=e15] [cursor=pointer]
+      - generic [ref=e17]:
+        - main [ref=e18]:
+          - generic [ref=e19]:
+            - generic [ref=e23]:
+              - generic [ref=e31]:
+                - paragraph [ref=e32]: Nesrine Derouiche
+                - paragraph [ref=e33]: Software & Mobile Engineering Student
+                - list [ref=e34]:
+                  - listitem [ref=e35]: Swift
+                  - listitem [ref=e36]: Kotlin
+                  - listitem [ref=e37]: Flutter
+                  - listitem [ref=e38]: Node.js
+              - generic [ref=e40]: Full-Stack
+              - generic [ref=e41]: Mobile first
+            - generic [ref=e42]:
+              - heading "Nesrine Derouiche" [level=1] [ref=e43]: NesrineDerouiche
+              - paragraph [ref=e44]: Software & Mobile Engineering Student | Full-Stack DeveloperSwift, Kotlin, Flutter, Node.js
+              - generic [ref=e45]:
+                - button "View Projects" [ref=e47] [cursor=pointer]
+                - button "Contact Me" [ref=e49] [cursor=pointer]
+              - generic [ref=e50]:
+                - link "LinkedIn" [ref=e51] [cursor=pointer]:
+                  - /url: https://linkedin.com/in/nesrine-derouiche
+                - link "GitHub" [ref=e56] [cursor=pointer]:
+                  - /url: https://github.com/nesrine77
+                - link "Facebook" [ref=e60] [cursor=pointer]:
+                  - /url: https://facebook.com/derouiche.nesrine
+                - link "Instagram" [ref=e63] [cursor=pointer]:
+                  - /url: https://instagram.com/derouiche.nesrine
+                - link "Email Me" [ref=e67] [cursor=pointer]:
+                  - /url: mailto:nesrine.derouiche15@gmail.com
+            - button "Scroll to about section" [ref=e72] [cursor=pointer]
+          - generic [ref=e76]:
+            - heading "About Me" [level=2] [ref=e77]
+            - generic [ref=e78]:
+              - paragraph [ref=e79]: I'm a passionate Software & Mobile Engineering student with a strong foundation in full-stack development.
+              - generic [ref=e80]:
+                - paragraph [ref=e81]: My journey in tech is driven by a desire to create innovative solutions that make a real impact. I thrive in collaborative environments and love tackling complex problems with creative, scalable approaches.
+                - paragraph [ref=e82]: With hands-on experience in Flutter, React, Node.js, and Python, I bring ideas to life through clean code and thoughtful design. I'm constantly learning and adapting to new technologies, always seeking to improve my craft.
+            - list [ref=e83]:
+              - listitem [ref=e84]:
+                - heading "Mobile Development" [level=3] [ref=e85]
+                - paragraph [ref=e86]: Building cross-platform mobile applications with Flutter and native technologies.
+              - listitem [ref=e87]:
+                - heading "Full-Stack Engineering" [level=3] [ref=e88]
+                - paragraph [ref=e89]: Creating end-to-end web solutions with modern frameworks and best practices.
+              - listitem [ref=e90]:
+                - heading "Backend Systems" [level=3] [ref=e91]
+                - paragraph [ref=e92]: Designing robust APIs and server-side logic with Node.js and Spring Boot.
+              - listitem [ref=e93]:
+                - heading "UI/UX Design" [level=3] [ref=e94]
+                - paragraph [ref=e95]: Crafting intuitive user interfaces with a focus on user experience.
+              - listitem [ref=e96]:
+                - heading "Scalable Architectures" [level=3] [ref=e97]
+                - paragraph [ref=e98]: Building systems that grow seamlessly with business needs.
+            - paragraph [ref=e99]: Beyond technical skills, I bring adaptability, problem-solving mindset, and excellent teamwork to every project.
+          - generic [ref=e101]:
+            - heading "Skills & Expertise" [level=2] [ref=e102]
+            - generic [ref=e103]:
+              - generic [ref=e104]:
+                - heading "Programming Languages" [level=3] [ref=e105]
+                - list [ref=e106]:
+                  - listitem [ref=e107]: Python
+                  - listitem [ref=e108]: Dart
+                  - listitem [ref=e109]: JavaScript
+                  - listitem [ref=e110]: TypeScript
+                  - listitem [ref=e111]: Java
+                  - listitem [ref=e112]: Kotlin
+                  - listitem [ref=e113]: Swift
+                  - listitem [ref=e114]: PHP
+                  - listitem [ref=e115]: C
+                  - listitem [ref=e116]: C++
+              - generic [ref=e117]:
+                - heading "Mobile Development" [level=3] [ref=e118]
+                - list [ref=e119]:
+                  - listitem [ref=e120]: Flutter
+                  - listitem [ref=e121]: Android
+                  - listitem [ref=e122]: iOS
+              - generic [ref=e123]:
+                - heading "Frontend" [level=3] [ref=e124]
+                - list [ref=e125]:
+                  - listitem [ref=e126]: React
+                  - listitem [ref=e127]: HTML
+                  - listitem [ref=e128]: CSS
+                  - listitem [ref=e129]: Bootstrap
+              - generic [ref=e130]:
+                - heading "Backend & APIs" [level=3] [ref=e131]
+                - list [ref=e132]:
+                  - listitem [ref=e133]: Node.js
+                  - listitem [ref=e134]: Express
+                  - listitem [ref=e135]: Spring Boot
+                  - listitem [ref=e136]: Flask
+              - generic [ref=e137]:
+                - heading "Databases & Cloud" [level=3] [ref=e138]
+                - list [ref=e139]:
+                  - listitem [ref=e140]: MySQL
+                  - listitem [ref=e141]: PostgreSQL
+                  - listitem [ref=e142]: SQLite
+                  - listitem [ref=e143]: MongoDB
+                  - listitem [ref=e144]: Firebase
+              - generic [ref=e145]:
+                - heading "Tools & DevOps" [level=3] [ref=e146]
+                - list [ref=e147]:
+                  - listitem [ref=e148]: Git
+                  - listitem [ref=e149]: GitHub
+                  - listitem [ref=e150]: Docker
+                  - listitem [ref=e151]: Postman
+                  - listitem [ref=e152]: Figma
+          - generic [ref=e154]:
+            - heading "Experience" [level=2] [ref=e155]
+            - generic [ref=e156]:
+              - article [ref=e157]:
+                - generic [ref=e158]:
+                  - paragraph [ref=e159]: STAR ASSURANCES
+                  - heading "Corporate Immersion Internship" [level=3] [ref=e160]
+                  - paragraph [ref=e161]: June 2025 - August 2025
+                  - paragraph [ref=e162]: Tunis, Tunisia
+                - generic [ref=e163]:
+                  - paragraph [ref=e164]: Developed a comprehensive insurance challenge platform with real-time features and modern architecture.
+                  - list [ref=e165]:
+                    - listitem [ref=e166]: Built cross-platform Flutter mobile application for agents
+                    - listitem [ref=e168]: Developed Node.js backend with Express and Socket.IO for real-time updates
+                    - listitem [ref=e170]: Implemented JWT authentication and secure API endpoints
+                    - listitem [ref=e172]: Created admin dashboard using React and Material UI
+                    - listitem [ref=e174]: Designed and optimized SQLite database schema
+                  - list [ref=e176]:
+                    - listitem [ref=e177]: Flutter
+                    - listitem [ref=e178]: Node.js
+                    - listitem [ref=e179]: Socket.IO
+                    - listitem [ref=e180]: JWT
+                    - listitem [ref=e181]: React
+                    - listitem [ref=e182]: Material UI
+                    - listitem [ref=e183]: SQLite
+                    - listitem [ref=e184]: Full-Stack
+                    - listitem [ref=e185]: Front Office
+                    - listitem [ref=e186]: Back Office
+              - article [ref=e187]:
+                - generic [ref=e188]:
+                  - paragraph [ref=e189]: Tunisie Telecom
+                  - heading "Human Resources Internship" [level=3] [ref=e190]
+                  - paragraph [ref=e191]: June 2023 - July 2023
+                  - paragraph [ref=e192]: Tunis, Tunisia
+                - generic [ref=e193]:
+                  - paragraph [ref=e194]: Contributed to the development of an e-commerce web platform using modern React ecosystem.
+                  - list [ref=e195]:
+                    - listitem [ref=e196]: Developed responsive UI components with ReactJS
+                    - listitem [ref=e198]: Implemented product catalog and shopping cart features
+                    - listitem [ref=e200]: Integrated REST APIs for product data management
+                    - listitem [ref=e202]: Collaborated with design team to improve user experience
+                  - list [ref=e204]:
+                    - listitem [ref=e205]: ReactJS
+                    - listitem [ref=e206]: JavaScript
+                    - listitem [ref=e207]: CSS3
+                    - listitem [ref=e208]: REST APIs
+          - generic [ref=e210]:
+            - heading "Featured Projects" [level=2] [ref=e211]
+            - group "Filter projects" [ref=e212]:
+              - button "All" [pressed] [ref=e213] [cursor=pointer]
+              - button "Mobile" [ref=e214] [cursor=pointer]
+              - button "Web" [ref=e215] [cursor=pointer]
+              - button "AI" [ref=e216] [cursor=pointer]
+            - generic [ref=e217]:
+              - article [ref=e218]:
+                - paragraph [ref=e225]: Kotlin · Jetpack Compose · Socket.IO · Hilt
+                - generic [ref=e226]:
+                  - heading "Tache-Lik (Android)" [level=3] [ref=e227]
+                  - paragraph [ref=e228]: Educational Android app with courses, quizzes, AI-assisted features, and real-time capabilities. Features student learning flows, teacher tooling, and admin operations.
+                  - list [ref=e229]:
+                    - listitem [ref=e230]: AI quiz generation
+                    - listitem [ref=e232]: Real-time chat
+                    - listitem [ref=e234]: Multi-role support
+                  - generic [ref=e236]:
+                    - 'link "Code: Tache-Lik (Android)" [ref=e237] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/TacheLik_androidApp
+                      - text: Code
+                    - 'link "Demo: Tache-Lik (Android)" [ref=e241] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/TacheLik_androidApp
+                      - text: Demo
+              - article [ref=e245]:
+                - paragraph [ref=e252]: SwiftUI · MVVM · Socket.IO · Combine
+                - generic [ref=e253]:
+                  - heading "Tache-Lik (iOS)" [level=3] [ref=e254]
+                  - paragraph [ref=e255]: A premium iOS learning experience built with SwiftUI, MVVM, and real-time capabilities. Delivers role-based learning for Students, Teachers, and Admins.
+                  - list [ref=e256]:
+                    - listitem [ref=e257]: Role-based flows
+                    - listitem [ref=e259]: Real-time messaging
+                    - listitem [ref=e261]: Email verification
+                  - generic [ref=e263]:
+                    - 'link "Code: Tache-Lik (iOS)" [ref=e264] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/TacheLik_iosApp
+                      - text: Code
+                    - 'link "Demo: Tache-Lik (iOS)" [ref=e268] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/TacheLik_iosApp/tree/main/screenshots
+                      - text: Demo
+              - article [ref=e272]:
+                - paragraph [ref=e282]: Flutter · Material 3 · Provider · go_router
+                - generic [ref=e283]:
+                  - heading "STAR Challenge (Flutter)" [level=3] [ref=e284]
+                  - paragraph [ref=e285]: Modern mobile gamification app with challenges, performance tracking, and dynamic leaderboards. Built with Material 3 and robust routing.
+                  - list [ref=e286]:
+                    - listitem [ref=e287]: Real-time updates
+                    - listitem [ref=e289]: Gamification
+                    - listitem [ref=e291]: Leaderboard
+                  - generic [ref=e293]:
+                    - 'link "Code: STAR Challenge (Flutter)" [ref=e294] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/starChallenge_frontend
+                      - text: Code
+                    - 'link "Demo: STAR Challenge (Flutter)" [ref=e298] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/starChallenge_frontend/tree/main/assets/demo
+                      - text: Demo
+              - article [ref=e302]:
+                - paragraph [ref=e309]: Node.js · Express 5 · SQLite · Socket.IO
+                - generic [ref=e310]:
+                  - heading "STAR Challenge (Backend)" [level=3] [ref=e311]
+                  - paragraph [ref=e312]: Modular Node.js/Express backend with REST APIs, real-time Socket.IO updates, leaderboard calculations, and analytics for admin dashboard.
+                  - list [ref=e313]:
+                    - listitem [ref=e314]: Real-time updates
+                    - listitem [ref=e316]: Leaderboard system
+                    - listitem [ref=e318]: Analytics
+                  - generic [ref=e320]:
+                    - 'link "Code: STAR Challenge (Backend)" [ref=e321] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/starChallenge_backend
+                      - text: Code
+                    - 'link "Demo: STAR Challenge (Backend)" [ref=e325] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/starChallenge_backend
+                      - text: Demo
+              - article [ref=e329]:
+                - paragraph [ref=e338]: React 19 · Material UI 7 · Recharts · Formik
+                - generic [ref=e339]:
+                  - heading "STAR Challenge (Dashboard)" [level=3] [ref=e340]
+                  - paragraph [ref=e341]: Modern admin dashboard for STAR Challenge platform. Features analytics, KPIs, charts, and comprehensive management tools with light/dark theme.
+                  - list [ref=e342]:
+                    - listitem [ref=e343]: Analytics dashboard
+                    - listitem [ref=e345]: Dark/light theme
+                    - listitem [ref=e347]: Real-time KPIs
+                  - generic [ref=e349]:
+                    - 'link "Code: STAR Challenge (Dashboard)" [ref=e350] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/starChallenge_dashboard
+                      - text: Code
+                    - 'link "Demo: STAR Challenge (Dashboard)" [ref=e354] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/starChallenge_dashboard/tree/master/public/assets/demo
+                      - text: Demo
+              - article [ref=e358]:
+                - paragraph [ref=e365]: Symfony 6.4 · MySQL · Twig · Bootstrap
+                - generic [ref=e366]:
+                  - heading "eco.net (Web)" [level=3] [ref=e367]
+                  - paragraph [ref=e368]: Sustainable resource management platform promoting responsible consumption. Features advanced UI with ecological theme and comprehensive environmental tools.
+                  - list [ref=e369]:
+                    - listitem [ref=e370]: ML insights
+                    - listitem [ref=e372]: QR codes
+                    - listitem [ref=e374]: PDF reports
+                  - generic [ref=e376]:
+                    - 'link "Code: eco.net (Web)" [ref=e377] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/econet
+                      - text: Code
+                    - 'link "Demo: eco.net (Web)" [ref=e381] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/econet/tree/main/assets/demo
+                      - text: Demo
+              - article [ref=e385]:
+                - paragraph [ref=e391]: JavaFX · Python · Google Gemini · OpenCV
+                - generic [ref=e392]:
+                  - heading "eco.net (Desktop)" [level=3] [ref=e393]
+                  - paragraph [ref=e394]: Desktop companion with cutting-edge AI integration for environmental management. Features chatbot, face recognition, and voice capabilities.
+                  - list [ref=e395]:
+                    - listitem [ref=e396]: AI chatbot
+                    - listitem [ref=e398]: Face recognition
+                    - listitem [ref=e400]: Voice recognition
+                  - generic [ref=e402]:
+                    - 'link "Code: eco.net (Desktop)" [ref=e403] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/econet-java
+                      - text: Code
+                    - 'link "Demo: eco.net (Desktop)" [ref=e407] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/econet-java
+                      - text: Demo
+              - article [ref=e411]:
+                - paragraph [ref=e418]: PHP 8 · Python · TensorFlow · TypeScript
+                - generic [ref=e419]:
+                  - heading "HireUp" [level=3] [ref=e420]
+                  - paragraph [ref=e421]: AI-driven recruitment platform with intelligent matching and modern tech stack. Creates meaningful connections between talent and opportunity.
+                  - list [ref=e422]:
+                    - listitem [ref=e423]: AI matching
+                    - listitem [ref=e425]: Computer vision
+                    - listitem [ref=e427]: ML algorithms
+                  - generic [ref=e429]:
+                    - 'link "Code: HireUp" [ref=e430] [cursor=pointer]':
+                      - /url: https://github.com/nesrine77/HireUp
+                      - text: Code
+                    - 'link "Demo: HireUp" [ref=e434] [cursor=pointer]':
+                      - /url: https://www.youtube.com/watch?v=RhInW6xJelM
+                      - text: Demo
+          - generic [ref=e439]:
+            - heading "Certifications & Awards" [level=2] [ref=e440]
+            - generic [ref=e441]:
+              - paragraph [ref=e442]: Competition 2023 · 2023
+              - paragraph [ref=e443]: 2nd Place - Best Video Game Design
+            - list [ref=e444]:
+              - listitem [ref=e445]:
+                - link "Career Essentials in Generative AI (opens certificate)" [ref=e446] [cursor=pointer]:
+                  - /url: https://www.linkedin.com/learning/certificates/0afad67766444e6c2bac4f9accd460b9400b1506f91adf4a0497daf32a9d8f18
+                  - generic [ref=e453]:
+                    - heading "Career Essentials in Generative AI" [level=3] [ref=e454]
+                    - paragraph [ref=e455]: Microsoft & LinkedIn
+                    - paragraph [ref=e456]: AI · 2024
+              - listitem [ref=e460]:
+                - 'button "View certificate: Python Essentials 1" [ref=e461] [cursor=pointer]':
+                  - img "Python Essentials 1" [ref=e463]
+                  - generic [ref=e465]:
+                    - heading "Python Essentials 1" [level=3] [ref=e466]
+                    - paragraph [ref=e467]: Cisco Networking Academy
+                    - paragraph [ref=e468]: Programming · 2025
+              - listitem [ref=e469]:
+                - 'button "View certificate: Python Essentials 2" [ref=e470] [cursor=pointer]':
+                  - img "Python Essentials 2" [ref=e472]
+                  - generic [ref=e474]:
+                    - heading "Python Essentials 2" [level=3] [ref=e475]
+                    - paragraph [ref=e476]: Cisco Networking Academy
+                    - paragraph [ref=e477]: Programming · 2025
+              - listitem [ref=e478]:
+                - 'button "View certificate: JavaScript Essentials 2" [ref=e479] [cursor=pointer]':
+                  - img "JavaScript Essentials 2" [ref=e481]
+                  - generic [ref=e483]:
+                    - heading "JavaScript Essentials 2" [level=3] [ref=e484]
+                    - paragraph [ref=e485]: Cisco Networking Academy
+                    - paragraph [ref=e486]: Programming · 2025
+              - listitem [ref=e487]:
+                - 'button "View certificate: Certificate of bal CDIO 2023" [ref=e488] [cursor=pointer]':
+                  - img "Certificate of bal CDIO 2023" [ref=e490]
+                  - generic [ref=e492]:
+                    - heading "Certificate of bal CDIO 2023" [level=3] [ref=e493]
+                    - paragraph [ref=e494]: CDIO Initiative
+                    - paragraph [ref=e495]: Achievement · 2023
+              - listitem [ref=e496]:
+                - 'button "View certificate: Certificate of bal CDIO 2024" [ref=e497] [cursor=pointer]':
+                  - img "Certificate of bal CDIO 2024" [ref=e499]
+                  - generic [ref=e501]:
+                    - heading "Certificate of bal CDIO 2024" [level=3] [ref=e502]
+                    - paragraph [ref=e503]: CDIO Initiative
+                    - paragraph [ref=e504]: Achievement · 2024
+          - generic [ref=e506]:
+            - heading "Get In Touch" [level=2] [ref=e507]
+            - link "nesrine.derouiche15@gmail.com" [ref=e508] [cursor=pointer]:
+              - /url: mailto:nesrine.derouiche15@gmail.com
+            - generic [ref=e512]:
+              - generic [ref=e513]:
+                - paragraph [ref=e514]: I am actively seeking opportunities to contribute to innovative software engineering projects, whether through internships, collaborative ventures, or full-time positions.
+                - paragraph [ref=e515]: With expertise in mobile development, full-stack engineering, and a commitment to delivering high-quality solutions, I welcome the opportunity to discuss how my skills and passion for technology can add value to your organization or project. I look forward to connecting with industry professionals, academic partners, and forward-thinking companies.
+              - generic [ref=e516]:
+                - list [ref=e517]:
+                  - listitem [ref=e518]:
+                    - link "Email nesrine.derouiche15@gmail.com" [ref=e519] [cursor=pointer]:
+                      - /url: mailto:nesrine.derouiche15@gmail.com
+                      - generic [ref=e520]: Email
+                      - generic [ref=e521]: nesrine.derouiche15@gmail.com
+                  - listitem [ref=e522]:
+                    - link "LinkedIn linkedin.com/in/nesrine-derouiche" [ref=e523] [cursor=pointer]:
+                      - /url: https://linkedin.com/in/nesrine-derouiche
+                      - generic [ref=e524]: LinkedIn
+                      - generic [ref=e525]: linkedin.com/in/nesrine-derouiche
+                  - listitem [ref=e526]:
+                    - link "GitHub github.com/nesrine77" [ref=e527] [cursor=pointer]:
+                      - /url: https://github.com/nesrine77
+                      - generic [ref=e528]: GitHub
+                      - generic [ref=e529]: github.com/nesrine77
+                - link "Let's Connect" [ref=e530] [cursor=pointer]:
+                  - /url: mailto:nesrine.derouiche15@gmail.com
+        - contentinfo [ref=e531]:
+          - generic [ref=e532]:
+            - paragraph [ref=e533]: Nesrine Derouiche
+            - generic [ref=e534]:
+              - link "nesrine.derouiche15@gmail.com" [ref=e535] [cursor=pointer]:
+                - /url: mailto:nesrine.derouiche15@gmail.com
+              - generic [ref=e539]:
+                - link "LinkedIn" [ref=e540] [cursor=pointer]:
+                  - /url: https://linkedin.com/in/nesrine-derouiche
+                - link "GitHub" [ref=e545] [cursor=pointer]:
+                  - /url: https://github.com/nesrine77
+                - link "Facebook" [ref=e549] [cursor=pointer]:
+                  - /url: https://facebook.com/derouiche.nesrine
+                - link "Instagram" [ref=e552] [cursor=pointer]:
+                  - /url: https://instagram.com/derouiche.nesrine
+            - paragraph [ref=e556]: © 2026 Nesrine Derouiche. All rights reserved.
+  - button "Scroll to top" [ref=e557] [cursor=pointer]

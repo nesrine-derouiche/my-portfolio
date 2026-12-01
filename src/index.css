@@ -87,8 +87,10 @@
     @apply border-border;
   }
 
-  html {
-    scroll-behavior: smooth;
+  /* Visible keyboard focus everywhere (custom links/buttons have no ring of their own) */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
   }
 
   body {
@@ -98,16 +100,49 @@
 }
 
 @layer utilities {
+  /* Flat accent colour (gradient text removed from the design system) */
   .text-gradient {
-    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+    @apply text-primary;
   }
 
   .section-padding {
-    @apply py-16 md:py-24 px-4 md:px-8;
+    @apply py-24 md:py-40;
   }
 
+  /* Transform-only hover; no shadow */
   .hover-lift {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+    @apply transition-transform duration-300 hover:-translate-y-1;
+  }
+
+  /* Fluid display type scale (headlines stay within two lines) */
+  .text-display-xl {
+    font-size: clamp(3rem, 9.5vw, 9rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-weight: 400;
+  }
+  .text-display-lg {
+    font-size: clamp(2.5rem, 7vw, 6rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 400;
+  }
+  .text-display-md {
+    font-size: clamp(1.75rem, 3.5vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-up,
+    .animate-fade-in,
+    .animate-scale-in,
+    .animate-bounce,
+    .animate-pulse-glow {
+      animation: none !important;
+      opacity: 1;
+    }
   }
 
   .animate-fade-up {

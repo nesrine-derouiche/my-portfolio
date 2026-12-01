@@ -1,0 +1,70 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - region "Notifications (F8)":
+      - list
+    - region "Notifications alt+T"
+    - generic [ref=f1e3]:
+      - banner [ref=f1e4]:
+        - navigation "Primary" [ref=f1e5]:
+          - link "Nesrine Derouiche — back to top" [ref=f1e6] [cursor=pointer]:
+            - /url: "#"
+            - img "ND Logo" [ref=f1e7]
+          - generic [ref=f1e8]:
+            - link "About" [ref=f1e9] [cursor=pointer]:
+              - /url: "#about"
+            - link "Skills" [ref=f1e10] [cursor=pointer]:
+              - /url: "#skills"
+            - link "Experience" [ref=f1e11] [cursor=pointer]:
+              - /url: "#experience"
+            - link "Projects" [ref=f1e12] [cursor=pointer]:
+              - /url: "#projects"
+            - link "Certifications" [ref=f1e13] [cursor=pointer]:
+              - /url: "#certifications"
+            - link "Contact" [ref=f1e14] [cursor=pointer]:
+              - /url: "#contact"
+            - button "Toggle theme" [ref=f1e15] [cursor=pointer]
+      - generic [ref=f1e17]:
+        - main [ref=f1e18]:
+          - generic [ref=f1e19]:
+            - heading "NesrineDerouiche" [level=1] [ref=f1e21]:
+              - generic [aria-hidden] [ref=f1e23]: Nesrine
+              - generic [aria-hidden] [ref=f1e25]: Derouiche
+            - button "Scroll to about section" [ref=f1e26] [cursor=pointer]
+          - generic [ref=f1e30]:
+            - heading "About Me" [level=2] [ref=f1e31]:
+              - generic [aria-hidden] [ref=f1e33]: About Me
+            - list [ref=f1e36]
+          - heading "Skills & Expertise" [level=2] [ref=f1e39]:
+            - generic [aria-hidden] [ref=f1e41]: Skills & Expertise
+          - heading "Experience" [level=2] [ref=f1e45]:
+            - generic [aria-hidden] [ref=f1e47]: Experience
+          - heading "Featured Projects" [level=2] [ref=f1e51]:
+            - generic [aria-hidden] [ref=f1e53]: Featured Projects
+          - generic [ref=f1e56]:
+            - heading "Certifications & Awards" [level=2] [ref=f1e57]:
+              - generic [aria-hidden] [ref=f1e59]: Certifications & Awards
+            - list [ref=f1e60]
+          - generic [ref=f1e62]:
+            - heading "Get In Touch" [level=2] [ref=f1e63]:
+              - generic [aria-hidden] [ref=f1e65]: Get In Touch
+            - generic [ref=f1e68]:
+              - list [ref=f1e69]
+              - link "Let's Connect" [ref=f1e70] [cursor=pointer]:
+                - /url: mailto:nesrine.derouiche15@gmail.com
+        - contentinfo [ref=f1e71]:
+          - generic [ref=f1e72]:
+            - paragraph [ref=f1e73]: Nesrine Derouiche
+            - generic [ref=f1e74]:
+              - link "nesrine.derouiche15@gmail.com" [ref=f1e75] [cursor=pointer]:
+                - /url: mailto:nesrine.derouiche15@gmail.com
+              - generic [ref=f1e79]:
+                - link "LinkedIn" [ref=f1e80] [cursor=pointer]:
+                  - /url: https://linkedin.com/in/nesrine-derouiche
+                - link "GitHub" [ref=f1e85] [cursor=pointer]:
+                  - /url: https://github.com/nesrine77
+                - link "Facebook" [ref=f1e89] [cursor=pointer]:
+                  - /url: https://facebook.com/derouiche.nesrine
+                - link "Instagram" [ref=f1e92] [cursor=pointer]:
+                  - /url: https://instagram.com/derouiche.nesrine
+            - paragraph [ref=f1e96]: © 2026 Nesrine Derouiche. All rights reserved.
+  - button "Scroll to top" [ref=f1e98] [cursor=pointer]

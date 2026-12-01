@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { ExternalLink, Github, Smartphone, Globe, Brain, GraduationCap, Apple, Trophy, Server, LayoutDashboard, Leaf, Monitor, Briefcase } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useRef, useState } from "react";
+import { useReveal } from "@/hooks/useReveal";
+import { SectionHeading } from "@/components/SectionHeading";
+import { ArrowUpRight, Smartphone, Globe, Brain, GraduationCap, Apple, Trophy, Server, LayoutDashboard, Leaf, Monitor, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { TiltField } from "@/components/TiltField";
 
 const categories = [
   { id: "all", label: "All", icon: null },
@@ -20,7 +21,6 @@ const projects = [
     category: "mobile",
     technologies: ["Kotlin", "Jetpack Compose", "Socket.IO", "Hilt"],
     achievements: ["AI quiz generation", "Real-time chat", "Multi-role support"],
-    color: "from-blue-500 to-purple-600",
     icon: GraduationCap,
     github: "https://github.com/nesrine77/TacheLik_androidApp",
     demo: "https://github.com/nesrine77/TacheLik_androidApp",
@@ -33,7 +33,6 @@ const projects = [
     category: "mobile",
     technologies: ["SwiftUI", "MVVM", "Socket.IO", "Combine"],
     achievements: ["Role-based flows", "Real-time messaging", "Email verification"],
-    color: "from-indigo-500 to-blue-600",
     icon: Apple,
     github: "https://github.com/nesrine77/TacheLik_iosApp",
     demo: "https://github.com/nesrine77/TacheLik_iosApp/tree/main/screenshots",
@@ -46,7 +45,6 @@ const projects = [
     category: "mobile",
     technologies: ["Flutter", "Material 3", "Provider", "go_router"],
     achievements: ["Real-time updates", "Gamification", "Leaderboard"],
-    color: "from-primary to-accent",
     icon: Trophy,
     github: "https://github.com/nesrine77/starChallenge_frontend",
     demo: "https://github.com/nesrine77/starChallenge_frontend/tree/main/assets/demo",
@@ -59,7 +57,6 @@ const projects = [
     category: "web",
     technologies: ["Node.js", "Express 5", "SQLite", "Socket.IO"],
     achievements: ["Real-time updates", "Leaderboard system", "Analytics"],
-    color: "from-slate-500 to-gray-700",
     icon: Server,
     github: "https://github.com/nesrine77/starChallenge_backend",
     demo: "https://github.com/nesrine77/starChallenge_backend",
@@ -72,7 +69,6 @@ const projects = [
     category: "web",
     technologies: ["React 19", "Material UI 7", "Recharts", "Formik"],
     achievements: ["Analytics dashboard", "Dark/light theme", "Real-time KPIs"],
-    color: "from-violet-500 to-purple-600",
     icon: LayoutDashboard,
     github: "https://github.com/nesrine77/starChallenge_dashboard",
     demo: "https://github.com/nesrine77/starChallenge_dashboard/tree/master/public/assets/demo",
@@ -85,7 +81,6 @@ const projects = [
     category: "web",
     technologies: ["Symfony 6.4", "MySQL", "Twig", "Bootstrap"],
     achievements: ["ML insights", "QR codes", "PDF reports"],
-    color: "from-green-500 to-teal-600",
     icon: Leaf,
     github: "https://github.com/nesrine77/econet",
     demo: "https://github.com/nesrine77/econet/tree/main/assets/demo",
@@ -98,7 +93,6 @@ const projects = [
     category: "ai",
     technologies: ["JavaFX", "Python", "Google Gemini", "OpenCV"],
     achievements: ["AI chatbot", "Face recognition", "Voice recognition"],
-    color: "from-emerald-500 to-green-700",
     icon: Monitor,
     github: "https://github.com/nesrine77/econet-java",
     demo: "https://github.com/nesrine77/econet-java",
@@ -111,116 +105,111 @@ const projects = [
     category: "ai",
     technologies: ["PHP 8", "Python", "TensorFlow", "TypeScript"],
     achievements: ["AI matching", "Computer vision", "ML algorithms"],
-    color: "from-orange-500 to-red-600",
     icon: Briefcase,
     github: "https://github.com/nesrine77/HireUp",
     demo: "https://www.youtube.com/watch?v=RhInW6xJelM",
   },
 ];
 
+// Flat fields, cycled so neighbouring projects never share a colour
+const fields = [
+  "bg-primary text-primary-foreground",
+  "bg-foreground text-background",
+  "bg-secondary text-secondary-foreground",
+  "bg-accent text-accent-foreground",
+];
+
 export function Projects() {
+  const root = useRef<HTMLElement>(null);
   const [activeCategory, setActiveCategory] = useState("all");
 
   const filteredProjects =
-    activeCategory === "all"
-      ? projects
-      : projects.filter((p) => p.category === activeCategory);
+    activeCategory === "all" ? projects : projects.filter((p) => p.category === activeCategory);
+
+  useReveal(root, [activeCategory]);
 
   return (
-    <section id="projects" className="section-padding">
+    <section ref={root} id="projects" className="section-padding">
       <div className="container mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">
-            Featured Projects
-          </h2>
-          <div className="w-20 h-1 bg-primary mx-auto rounded-full mb-8" />
+        <SectionHeading className="mb-8">Featured Projects</SectionHeading>
 
-          {/* Category Filter */}
-          <div className="flex flex-wrap justify-center gap-2">
-            {categories.map((cat) => (
-              <Button
-                key={cat.id}
-                variant={activeCategory === cat.id ? "default" : "outline"}
-                size="sm"
-                onClick={() => setActiveCategory(cat.id)}
-                className="gap-2"
-              >
-                {cat.icon && <cat.icon className="w-4 h-4" />}
-                {cat.label}
-              </Button>
-            ))}
-          </div>
+        <div data-reveal className="mb-16 flex flex-wrap gap-2 md:mb-24" role="group" aria-label="Filter projects">
+          {categories.map((cat) => (
+            <Button
+              key={cat.id}
+              variant={activeCategory === cat.id ? "default" : "outline"}
+              size="sm"
+              onClick={() => setActiveCategory(cat.id)}
+              aria-pressed={activeCategory === cat.id}
+              className="gap-2"
+            >
+              {cat.icon && <cat.icon className="h-4 w-4" />}
+              {cat.label}
+            </Button>
+          ))}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project) => (
-            <Card
+        <div className="space-y-20 md:space-y-32">
+          {filteredProjects.map((project, i) => (
+            <article
               key={project.id}
-              className="group hover-lift border-none bg-card/50 backdrop-blur-sm overflow-hidden"
+              data-reveal
+              className="group grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-x-12"
             >
-              {/* Project Visual Header */}
-              <CardHeader className="p-0">
-                <div
-                  className={`h-40 bg-gradient-to-br ${project.color} flex items-center justify-center relative overflow-hidden`}
-                >
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
-                  <project.icon className="w-16 h-16 text-white/90 stroke-[1.5]" />
-                  {/* Decorative elements */}
-                  <div className="absolute top-4 right-4 w-16 h-16 border-2 border-white/20 rounded-full" />
-                  <div className="absolute bottom-4 left-4 w-8 h-8 border-2 border-white/20 rounded-full" />
+              {/* Visual field: layered, pointer-reactive on desktop */}
+              <TiltField
+                className={`relative aspect-[4/3] overflow-hidden lg:col-span-6 ${fields[i % fields.length]} ${
+                  i % 2 ? "lg:order-2 lg:col-start-7" : ""
+                }`}
+              >
+                <div style={{ transform: "translateZ(70px)" }}>
+                  <project.icon
+                    className="h-24 w-24 stroke-[1] transition-transform duration-700 ease-out group-hover:scale-125 group-hover:-rotate-6 md:h-32 md:w-32"
+                    aria-hidden="true"
+                  />
                 </div>
-              </CardHeader>
+                <p
+                  className="absolute bottom-5 left-8 right-8 text-sm font-medium opacity-90"
+                  style={{ transform: "translateZ(14px)" }}
+                >
+                  {project.technologies.join(" · ")}
+                </p>
+              </TiltField>
 
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+              {/* Story */}
+              <div className={`lg:col-span-5 ${i % 2 ? "lg:order-1 lg:col-start-1" : "lg:col-start-8"}`}>
+                <h3 className="text-display-md font-display transition-colors duration-300 group-hover:text-primary">
                   {project.title}
                 </h3>
-                <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
-                  {project.description}
-                </p>
-
-                {/* Technologies */}
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {project.technologies.slice(0, 4).map((tech) => (
-                    <Badge key={tech} variant="secondary" className="text-xs">
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-
-                {/* Achievements */}
-                <div className="space-y-1 mb-4">
-                  {project.achievements.map((achievement, i) => (
-                    <p key={i} className="text-xs text-muted-foreground flex items-center gap-2">
-                      <span className="w-1 h-1 rounded-full bg-primary" />
+                <p className="mt-5 text-lg text-foreground">{project.description}</p>
+                <ul className="mt-5 space-y-1 text-foreground">
+                  {project.achievements.map((achievement) => (
+                    <li key={achievement} className="flex items-center gap-3">
+                      <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                       {achievement}
-                    </p>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg font-medium">
+                  {[
+                    { label: "Code", href: project.github },
+                    { label: "Demo", href: project.demo },
+                  ].map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${link.label}: ${project.title}`}
+                      className="group/link inline-flex items-center gap-1 underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary"
+                    >
+                      {link.label}
+                      <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+                    </a>
                   ))}
                 </div>
-
-                {/* Action Buttons */}
-                <div className="flex gap-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="flex-1 gap-2"
-                    onClick={() => window.open(project.github, '_blank')}
-                  >
-                    <Github className="w-4 h-4" />
-                    Code
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="flex-1 gap-2"
-                    onClick={() => window.open(project.demo, '_blank')}
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    Demo
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+            </article>
           ))}
         </div>
       </div>

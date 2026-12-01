@@ -12,6 +12,14 @@ export default defineConfig({
     },
   },
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Keep the animation engine in its own long-cacheable chunk
+        manualChunks: { gsap: ["gsap", "gsap/ScrollTrigger", "gsap/ScrollSmoother", "gsap/ScrollToPlugin", "gsap/SplitText"] },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

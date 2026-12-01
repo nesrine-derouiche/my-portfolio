@@ -1,4 +1,6 @@
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { CustomCursor } from "@/components/CustomCursor";
 import { Navigation } from "@/components/Navigation";
 import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/About";
@@ -14,6 +16,8 @@ const Index = () => {
     <ThemeProvider defaultTheme="light">
       <div className="min-h-screen bg-background">
         <Navigation />
+        <CustomCursor />
+        <SmoothScroll>
         <main>
           <Hero />
           <About />
@@ -24,6 +28,7 @@ const Index = () => {
           <Contact />
         </main>
         <Footer />
+        </SmoothScroll>
       </div>
     </ThemeProvider>
   );

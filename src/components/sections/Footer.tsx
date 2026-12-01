@@ -1,6 +1,7 @@
-import { ArrowUp, Mail, Linkedin, Github, Facebook, Instagram, Heart } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ArrowUp, Mail, Linkedin, Github, Facebook, Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import nesrineLogo from "/assets/nesrine-logo.png";
+import { scrollToTarget } from "@/lib/scroll";
 
 const socialLinks = [
   { icon: Linkedin, href: "https://linkedin.com/in/nesrine-derouiche", label: "LinkedIn" },
@@ -10,71 +11,55 @@ const socialLinks = [
 ];
 
 export function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-card border-t border-border">
-      <div className="container mx-auto px-4 py-12">
-        <div className="flex flex-col items-center gap-8">
-          {/* Logo */}
-          <img
-            src={nesrineLogo}
-            alt="ND Logo"
-            className="h-12 w-auto object-contain"
-          />
+    <footer className="bg-foreground text-background">
+      <div className="container mx-auto px-4 pb-10 pt-20 md:pt-32">
+        {/* The name returns at full width */}
+        <p className="font-display text-[clamp(2.5rem,11vw,10rem)] leading-[1.05] tracking-tight">Nesrine Derouiche</p>
 
-          {/* Social Links */}
-          <div className="flex items-center gap-4">
+        <div className="mt-16 flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+          <a
+            href="mailto:nesrine.derouiche15@gmail.com"
+            className="flex items-center gap-2 py-3 text-lg transition-opacity hover:opacity-70"
+          >
+            <Mail className="h-5 w-5" />
+            nesrine.derouiche15@gmail.com
+          </a>
+
+          <div className="flex items-center gap-3">
             {socialLinks.map((social) => (
               <a
                 key={social.label}
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                className="rounded-full bg-background/10 p-3 transition-colors duration-300 hover:bg-primary hover:text-primary-foreground"
                 aria-label={social.label}
               >
-                <social.icon className="w-5 h-5" />
+                <social.icon className="h-5 w-5" />
               </a>
             ))}
           </div>
-
-          {/* Email */}
-          <a
-            href="mailto:nesrine.derouiche15@gmail.com"
-            className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-          >
-            <Mail className="w-4 h-4" />
-            <span>nesrine.derouiche15@gmail.com</span>
-          </a>
-
-          {/* Divider */}
-          <div className="w-full max-w-xs h-px bg-border" />
-
-          {/* Copyright */}
-          <p className="text-sm text-muted-foreground text-center">
-            © {currentYear} Nesrine Derouiche. All rights reserved.
-          </p>
-          <p className="text-xs text-muted-foreground flex items-center gap-1">
-            Made with <Heart className="w-3 h-3 text-primary fill-primary" />.
-          </p>
         </div>
 
-        {/* Scroll to top button */}
+        <p className="mt-16 text-sm opacity-80">© {currentYear} Nesrine Derouiche. All rights reserved.</p>
+      </div>
+
+      {/* Portalled: position:fixed inside the smooth-scroll content would not stay on screen */}
+      {createPortal(
         <Button
           variant="outline"
           size="icon"
-          onClick={scrollToTop}
-          className="fixed bottom-8 right-8 rounded-full shadow-lg hover:shadow-xl transition-all z-40"
+          onClick={() => scrollToTarget(0)}
+          className="fixed bottom-6 right-6 z-40 rounded-full bg-background"
           aria-label="Scroll to top"
         >
-          <ArrowUp className="w-5 h-5" />
-        </Button>
-      </div>
+          <ArrowUp className="h-5 w-5" />
+        </Button>,
+        document.body,
+      )}
     </footer>
   );
 }
