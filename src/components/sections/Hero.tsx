@@ -25,20 +25,26 @@ export function Hero() {
     if (!el || !motion) return;
     const q = gsap.utils.selector(el);
 
-    // --- Entry: name rises from its mask, identity follows, CTAs last ---
-    const split = SplitText.create(q("[data-hero-title]")[0], { type: "lines", mask: "lines" });
+    // --- Entry ---
+    // When the intro plays, its curtain covers the hero, so the type is left fully composed
+    // underneath and the wipe reveals it: the text paints on first render (keeps mobile LCP early).
+    // Without the intro (repeat visits) the name rises from its mask, identity follows, CTAs last.
     const intro = gsap.timeline({ paused: true, defaults: { ease: EASE.out } });
+    if (!introWillPlay) {
+      const split = SplitText.create(q("[data-hero-title]")[0], { type: "lines", mask: "lines" });
+      intro
+        .from(q("[data-hero-badge]"), { y: 16, autoAlpha: 0, duration: 0.8 }, 0)
+        .from(split.lines, { yPercent: 110, duration: 1.1, stagger: STAGGER }, 0.05)
+        .from(q("[data-hero-in]"), { y: 20, autoAlpha: 0, stagger: STAGGER, duration: 0.8 }, 0.35)
+        .add(() => split.revert(), 1.5);
+    }
     intro
-      .from(q("[data-hero-badge]"), { y: 16, autoAlpha: 0, duration: 0.8 }, 0)
-      .from(split.lines, { yPercent: 110, duration: 1.1, stagger: STAGGER }, 0.05)
-      .from(q("[data-hero-in]"), { y: 20, autoAlpha: 0, stagger: STAGGER, duration: 0.8 }, 0.35)
       .from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1 }, 0)
       .from(
         q("[data-phone-tilt]"),
         { rotationY: -40, rotationX: 12, y: 80, autoAlpha: 0, duration: DUR.hero },
         0,
-      )
-      .add(() => split.revert());
+      );
     const cleanups: Array<() => void> = [onIntroDone(() => intro.play())];
 
     // --- Ambient grain on the coral field: runs only while the hero is on screen ---
