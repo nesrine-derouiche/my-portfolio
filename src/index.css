@@ -12,9 +12,24 @@
   }
 
   /* Visible keyboard focus everywhere (custom links/buttons have no ring of their own) */
+  /* Focus ring (Phase 3): always on, never removed by the cursor or animations.
+     Colour via --focus-ring so it stays >= 3:1 on blush, coral and the ink footer. */
   :focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid hsl(var(--focus-ring));
     outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :focus-visible {
+      /* Settles in from a wider offset. Outline is not layout, so nothing shifts. */
+      animation: focus-ring-in var(--dur-base) var(--ease-out-expo);
+    }
+  }
+  .contact-band,
+  #mobile-menu {
+    --focus-ring: 0 10% 10%; /* ink on coral: 3.98:1 */
+  }
+  footer {
+    --focus-ring: var(--background); /* page ground on the inverted footer band */
   }
 
   body {
@@ -522,11 +537,13 @@ section[tabindex="-1"]:focus {
   }
 }
 
-/* ---- Contact band + shared copy/press styles ----------------------------- */
-/* Ink focus ring on coral: the default coral ring would be invisible here */
-.contact-band :focus-visible {
-  outline-color: hsl(0 10% 10%);
+@keyframes focus-ring-in {
+  from {
+    outline-offset: 7px;
+  }
 }
+
+/* ---- Contact band + shared copy/press styles ----------------------------- */
 /* Copy confirmation fades/rises in; instant under reduced motion (tokens are 0ms) */
 .copy-status {
   min-height: 1.75rem;

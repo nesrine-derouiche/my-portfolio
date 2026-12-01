@@ -32,6 +32,8 @@
   --section-alt: 0 25% 95%;
   /* Coral for small text: same hue, darkened to pass AA (5.1:1 on blush). Fills stay --primary. */
   --primary-text: 5 65% 42%;   /* #b13125 */
+  /* Focus ring colour (HSL channels). Scoped overrides: ink on coral, page ground in the ink footer. */
+  --focus-ring: var(--primary-text);
 
   /* ---- Shape ---------------------------------------------------------- */
   --radius: 0.75rem;               /* lg; md = radius-2px, sm = radius-4px */
@@ -90,6 +92,7 @@
   --ring: 5 65% 57%;
   --section-alt: 0 5% 12%;
   --primary-text: 5 65% 57%;   /* coral already passes on the dark ground (4.5:1) */
+  --focus-ring: var(--primary-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
