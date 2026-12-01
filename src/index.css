@@ -521,3 +521,31 @@ section[tabindex="-1"]:focus {
     background-color: hsl(var(--primary) / 0.08);
   }
 }
+
+/* ---- Contact band + shared copy/press styles ----------------------------- */
+/* Ink focus ring on coral: the default coral ring would be invisible here */
+.contact-band :focus-visible {
+  outline-color: hsl(0 10% 10%);
+}
+/* Copy confirmation fades/rises in; instant under reduced motion (tokens are 0ms) */
+.copy-status {
+  min-height: 1.75rem;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--dur-base) var(--ease-out-expo),
+    transform var(--dur-base) var(--ease-out-expo);
+}
+.copy-status[data-show="true"] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press-scale {
+    transition: transform var(--dur-base) var(--ease-spring-soft);
+  }
+  .press-scale:active {
+    transform: scale(0.97);
+    transition-duration: var(--dur-micro);
+  }
+}
