@@ -1,81 +1,166 @@
 import { useRef } from "react";
-import { useReveal } from "@/hooks/useReveal";
+import { useGsap } from "@/hooks/useGsap";
+import { gsap, ScrollTrigger, STAGGER } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
 
+// Source: CV "Experience", verbatim (AUDIT.md §9, row 3). Stack = technologies the CV names for that role.
 const experiences = [
   {
-    company: "STAR ASSURANCES",
-    role: "Corporate Immersion Internship",
-    duration: "June 2025 - August 2025",
+    id: "steg",
+    role: "Full-Stack & AI Engineering Intern",
+    company: "Tunisian Company of Electricity and Gas (STEG)",
+    dates: "Jul 2026 – Aug 2026",
     location: "Tunis, Tunisia",
-    description:
-      "Developed a comprehensive insurance challenge platform with real-time features and modern architecture.",
-    contributions: [
-      "Built cross-platform Flutter mobile application for agents",
-      "Developed Node.js backend with Express and Socket.IO for real-time updates",
-      "Implemented JWT authentication and secure API endpoints",
-      "Created admin dashboard using React and Material UI",
-      "Designed and optimized SQLite database schema",
+    bullets: [
+      "Contributed to the development of a full-stack internship management platform using Angular, Flutter, Node.js, Express.js, PostgreSQL, and Python/FastAPI to support application submission and administrative tracking workflows.",
+      "Implemented AI-enabled administrative features, including document verification and an administrative assistant powered by the Google Gemini API, supporting workflow automation and intelligent information processing.",
     ],
-    technologies: ["Flutter", "Node.js", "Socket.IO", "JWT", "React", "Material UI", "SQLite", "Full-Stack", "Front Office", "Back Office"],
+    stack: ["Angular", "Flutter", "Node.js", "Express.js", "PostgreSQL", "Python", "FastAPI", "Google Gemini API"],
   },
   {
-    company: "Tunisie Telecom",
-    role: "Human Resources Internship",
-    duration: "June 2023 - July 2023",
-    location: "Tunis, Tunisia",
-    description:
-      "Contributed to the development of an e-commerce web platform using modern React ecosystem.",
-    contributions: [
-      "Developed responsive UI components with ReactJS",
-      "Implemented product catalog and shopping cart features",
-      "Integrated REST APIs for product data management",
-      "Collaborated with design team to improve user experience",
+    id: "star",
+    role: "Full-Stack Development Intern",
+    company: "STAR Assurances",
+    detail: "Corporate Immersion",
+    dates: "Jun 2025 – Jul 2025",
+    location: "La Goulette, Tunis, Tunisia",
+    bullets: [
+      "Developed a sales challenge management module using Flutter, Node.js, and Express.js, integrating RESTful APIs, JWT-based authentication, and role-based access control (RBAC).",
+      "Implemented real-time performance tracking and leaderboard functionality using WebSocket-based communication to support sales challenge monitoring.",
     ],
-    technologies: ["ReactJS", "JavaScript", "CSS3", "REST APIs"],
+    stack: ["Flutter", "Node.js", "Express.js", "REST APIs", "JWT", "RBAC", "WebSocket"],
+  },
+  {
+    id: "tt",
+    role: "Software Development Intern",
+    company: "Tunisie Telecom",
+    detail: "Human Resources",
+    dates: "Jul 2023",
+    location: "El Ghazala Technopark, Ariana, Tunisia",
+    bullets: [
+      "Developed a React.js e-commerce application featuring product catalog management, interactive user interfaces, and frontend–backend integration to support product browsing and navigation.",
+    ],
+    stack: ["React.js"],
   },
 ];
 
 export function Experience() {
   const root = useRef<HTMLElement>(null);
-  useReveal(root);
+
+  useGsap(({ motion, desktop }) => {
+    const el = root.current;
+    if (!el) return;
+    const q = gsap.utils.selector(el);
+    const list = q("[data-timeline]")[0];
+    const nodes = q("[data-tl-node]");
+
+    if (!motion) {
+      // Reduced motion: line fully drawn, every node lit, nothing moves.
+      nodes.forEach((n) => n.classList.add("is-lit"));
+      return;
+    }
+
+    // The line draws itself with scroll (scaleY only).
+    gsap.fromTo(
+      q("[data-tl-fill]"),
+      { scaleY: 0 },
+      { scaleY: 1, ease: "none", scrollTrigger: { trigger: list, start: "top 65%", end: "bottom 65%", scrub: true } },
+    );
+
+    // Each node lights when the drawing line reaches it (and dims again when scrolling back above it).
+    nodes.forEach((node) =>
+      ScrollTrigger.create({ trigger: node, start: "top 65%", end: "max", toggleClass: { targets: node, className: "is-lit" } }),
+    );
+
+    // Cards slide in from their side; chips follow in a short wave.
+    q("[data-tl-card]").forEach((card, i) => {
+      const fromSide = desktop ? (i % 2 === 0 ? -24 : 24) : 0;
+      gsap
+        .timeline({ scrollTrigger: { trigger: card, start: "top 80%", once: true } })
+        // clearProps hands transform back to CSS so the hover/focus lift works after the entrance
+        .from(card, { x: fromSide, y: desktop ? 0 : 20, opacity: 0, clearProps: "transform" })
+        .from(card.querySelectorAll("[data-chip]"), { y: 10, opacity: 0, stagger: STAGGER * 0.6, duration: 0.5 }, 0.3);
+    });
+  }, root);
 
   return (
     <section ref={root} id="experience" className="section-padding bg-section-alt">
       <div className="container mx-auto">
         <SectionHeading>Experience</SectionHeading>
 
-        <div className="space-y-24 md:space-y-36">
-          {experiences.map((exp) => (
-            <article key={exp.company} data-reveal className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-x-8">
-              <header className="lg:col-span-5">
-                <p className="font-display text-4xl text-primary md:text-5xl">{exp.company}</p>
-                <h3 className="mt-3 text-xl font-semibold text-foreground">{exp.role}</h3>
-                <p className="mt-4 text-foreground">{exp.duration}</p>
-                <p className="text-foreground/80">{exp.location}</p>
-              </header>
+        <ol data-timeline className="relative">
+          {/* Track + scroll-drawn fill: left rail on mobile, centre on desktop */}
+          <span aria-hidden="true" className="absolute bottom-0 left-[11px] top-0 w-px bg-foreground/15 lg:left-1/2" />
+          <span
+            data-tl-fill
+            aria-hidden="true"
+            className="absolute bottom-0 left-[10px] top-0 w-[3px] origin-top rounded-full bg-primary lg:left-[calc(50%-1px)]"
+          />
 
-              <div className="lg:col-span-7">
-                <p className="text-display-md font-display">{exp.description}</p>
-                <ul className="mt-8 space-y-3 text-lg text-foreground">
-                  {exp.contributions.map((contribution) => (
-                    <li key={contribution} className="flex items-start gap-3">
-                      <span className="mt-3 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                      {contribution}
-                    </li>
-                  ))}
-                </ul>
-                <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 font-medium text-foreground">
-                  {exp.technologies.map((tech) => (
-                    <li key={tech} className="transition-colors hover:text-primary">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          ))}
-        </div>
+          {experiences.map((exp, i) => {
+            const right = i % 2 === 1;
+            return (
+              <li key={exp.id} className="relative pb-16 pl-10 last:pb-0 md:pb-20 lg:grid lg:grid-cols-2 lg:gap-x-24 lg:pl-0">
+                <span data-tl-node aria-hidden="true" className="tl-node absolute left-[3px] top-7 lg:left-[calc(50%-8px)]" />
+
+                {/* Desktop: the dates sit opposite the card (decorative duplicate of the card's dates) */}
+                <p
+                  aria-hidden="true"
+                  className={`hidden pt-4 font-display text-display-md text-foreground/70 lg:block ${
+                    right ? "lg:col-start-1 lg:row-start-1 lg:text-right" : "lg:col-start-2 lg:row-start-1"
+                  }`}
+                >
+                  {exp.dates}
+                </p>
+
+                <article
+                  data-tl-card
+                  tabIndex={0}
+                  aria-labelledby={`${exp.id}-role`}
+                  className={`tl-card relative rounded-lg border border-foreground/10 bg-background p-6 md:p-8 ${
+                    right ? "lg:col-start-2 lg:row-start-1" : "lg:col-start-1 lg:row-start-1"
+                  }`}
+                >
+                  <p className="text-sm font-semibold text-primary-text">
+                    {exp.dates}
+                    <span className="mx-2 text-foreground/40" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="font-medium text-foreground/80">{exp.location}</span>
+                  </p>
+                  <h3 id={`${exp.id}-role`} className="mt-3 font-display text-2xl leading-tight md:text-3xl">
+                    {exp.role}
+                  </h3>
+                  <p className="mt-1 text-lg font-medium text-foreground">
+                    {exp.company}
+                    {exp.detail && <span className="font-normal text-foreground/80"> · {exp.detail}</span>}
+                  </p>
+
+                  <ul className="mt-5 space-y-3 text-base leading-relaxed text-foreground">
+                    {exp.bullets.map((b) => (
+                      <li key={b} className="flex gap-3">
+                        <span className="mt-[0.6em] h-1.5 w-1.5 flex-none rounded-full bg-primary" aria-hidden="true" />
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <ul className="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
+                    {exp.stack.map((t) => (
+                      <li
+                        key={t}
+                        data-chip
+                        className="rounded-full border border-foreground/15 px-3 py-1 text-sm font-medium text-foreground"
+                      >
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );
