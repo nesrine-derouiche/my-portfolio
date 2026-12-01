@@ -501,3 +501,23 @@ section[tabindex="-1"]:focus {
   background-position: 0% 85%;
   background-size: 100% 1.5px;
 }
+
+/* ---- Skills: chip hover (fine pointers, motion allowed). Never needed to read content. ---- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .skill-chip {
+    transition:
+      color var(--dur-micro) linear,
+      border-color var(--dur-micro) linear,
+      background-color var(--dur-micro) linear;
+  }
+  /* Others in the same group dim slightly; 70% ink stays above AA (~5.3:1) */
+  .skill-chips:has(.skill-chip:hover) .skill-chip:not(:hover) {
+    color: hsl(var(--foreground) / 0.7);
+    border-color: hsl(var(--foreground) / 0.08);
+  }
+  .skill-chip:hover {
+    color: hsl(var(--primary-text));
+    border-color: hsl(var(--primary));
+    background-color: hsl(var(--primary) / 0.08);
+  }
+}
