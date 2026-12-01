@@ -540,9 +540,15 @@ section[tabindex="-1"]:focus {
   opacity: 1;
   transform: none;
 }
+/* Button press (Phase 3): scale 0.97 while pressed, spring back on release. Works on touch
+   (:active), off under reduced motion. Keeps the colour transitions the buttons already had. */
 @media (prefers-reduced-motion: no-preference) {
   .press-scale {
-    transition: transform var(--dur-base) var(--ease-spring-soft);
+    transition:
+      transform var(--dur-base) var(--ease-spring-soft),
+      color var(--dur-micro) linear,
+      background-color var(--dur-micro) linear,
+      border-color var(--dur-micro) linear;
   }
   .press-scale:active {
     transform: scale(0.97);
