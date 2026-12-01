@@ -15,6 +15,11 @@ Filled in as phases complete. Final version (libraries, Lighthouse before/after,
 - **Certifications:** still the old section (old "CDIO" titles) until it is rebuilt with the corrected certificate titles (AUDIT.md C5).
 - **Canonical domain:** Dev Tunnels URL vs `nesrine-derouiche.is-a.dev`.
 
+## Content notes
+
+- **Skills:** built from the CV only (5 groups, names and order verbatim). Site-only skills were removed: Docker, MongoDB, Flask, Figma, Bootstrap, HTML, CSS, Postman, GitHub, Firebase, Android/iOS (as skills), C and C++ listed separately. Say if any should return; they would need to be added to the CV first.
+- **Skills marquee: skipped.** It would repeat the chip list as visual noise and need extra screen-reader handling, without adding information.
+
 ## Resolved
 
 - **Back-to-top over cards (mobile):** fixed in `Back-to-top: clear project cards on mobile`. It now shows only past the hero while scrolling up or at the footer.
