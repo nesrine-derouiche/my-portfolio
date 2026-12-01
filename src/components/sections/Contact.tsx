@@ -1,93 +1,109 @@
 import { useRef } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useReveal } from "@/hooks/useReveal";
 import { SectionHeading } from "@/components/SectionHeading";
-import { Button } from "@/components/ui/button";
+import { Magnetic } from "@/components/ui/magnetic";
+import { CopyEmailButton } from "@/components/ui/copy-email-button";
 
-const contactLinks = [
-  {
-    label: "Email",
-    value: "nesrine.derouiche15@gmail.com",
-    href: "mailto:nesrine.derouiche15@gmail.com",
-  },
-  {
-    label: "LinkedIn",
-    value: "linkedin.com/in/nesrine-derouiche",
-    href: "https://linkedin.com/in/nesrine-derouiche",
-  },
-  {
-    label: "GitHub",
-    value: "github.com/nesrine77",
-    href: "https://github.com/nesrine77",
-  },
+// Source: CV header only (AUDIT.md §9, row 10). No other contact methods.
+const EMAIL = "nesrine.derouiche15@gmail.com";
+const PHONE = { display: "+216 54 033 861", href: "tel:+21654033861" };
+const LOCATION = "Tunis, Tunisia";
+const AVAILABILITY = [
+  "Open to International Relocation",
+  "Seeking a six-month Final-Year Project internship starting January 2027.",
+];
+const EXTERNAL = [
+  { label: "LinkedIn", text: "linkedin.com/in/nesrine-derouiche", href: "https://www.linkedin.com/in/nesrine-derouiche/" },
+  { label: "GitHub", text: "github.com/nesrine-derouiche", href: "https://github.com/nesrine-derouiche" },
+  { label: "Portfolio", text: "nesrine-derouiche.is-a.dev", href: "https://nesrine-derouiche.is-a.dev/" },
 ];
 
+/*
+ * Contrast: the coral band (#d95448) gives 3.98:1 with dark ink, which passes AA only for large text.
+ * So every piece of text here is >= 24px regular or >= 18.66px bold, and the focus ring turns ink
+ * (a coral ring would vanish on coral). See .contact-band in index.css.
+ */
 export function Contact() {
   const root = useRef<HTMLElement>(null);
   useReveal(root);
 
   return (
-    // Fixed dark ink on the coral field keeps text contrast in both themes
-    <section ref={root} id="contact" className="section-padding bg-primary text-[hsl(0_10%_10%)]">
+    <section
+      ref={root}
+      id="contact"
+      aria-labelledby="contact-title"
+      className="contact-band section-padding bg-primary text-[hsl(0_10%_10%)]"
+    >
       <div className="container mx-auto">
-        <SectionHeading>Get In Touch</SectionHeading>
+        <SectionHeading id="contact-title">Contact</SectionHeading>
 
+        {/* Intro = the CV availability statement, with the Hero's pulse (motion-safe only) */}
+        <p data-reveal className="flex max-w-3xl items-start gap-3 text-2xl leading-snug">
+          <span className="relative mt-2.5 flex h-3 w-3 flex-none" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[hsl(0_10%_10%)] opacity-50 motion-safe:animate-ping" />
+            <span className="relative inline-flex h-3 w-3 rounded-full bg-[hsl(0_10%_10%)]" />
+          </span>
+          <span>
+            {AVAILABILITY[0]}. {AVAILABILITY[1]}
+          </span>
+        </p>
+
+        {/* Oversized headline: the address itself, as a real mailto: link (works without the copy script) */}
         <a
           data-reveal
-          href="mailto:nesrine.derouiche15@gmail.com"
-          className="group block break-words font-display text-[clamp(1.5rem,5.2vw,4.75rem)] leading-[1.1] tracking-tight"
+          href={`mailto:${EMAIL}`}
+          className="link-draw mt-12 inline-block max-w-full break-words font-display text-[clamp(1.75rem,6vw,5rem)] leading-[1.1] tracking-tight [overflow-wrap:anywhere] md:mt-16"
         >
-          nesrine.derouiche15
-          <wbr />
-          @gmail.com
-          <ArrowUpRight
-            className="ml-2 inline h-[0.7em] w-[0.7em] transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1"
-            aria-hidden="true"
-          />
+          {EMAIL}
+          <span className="sr-only"> (send an email)</span>
         </a>
 
-        <div className="mt-16 grid grid-cols-1 gap-10 md:mt-24 lg:grid-cols-12 lg:gap-x-8">
-          <div data-reveal-group className="space-y-5 text-lg leading-relaxed lg:col-span-6">
-            <p className="text-xl md:text-2xl">
-              I am actively seeking opportunities to contribute to innovative software engineering projects,
-              whether through internships, collaborative ventures, or full-time positions.
-            </p>
-            <p>
-              With expertise in mobile development, full-stack engineering, and a commitment to delivering
-              high-quality solutions, I welcome the opportunity to discuss how my skills and passion for
-              technology can add value to your organization or project. I look forward to connecting with
-              industry professionals, academic partners, and forward-thinking companies.
-            </p>
+        <div className="mt-12 grid grid-cols-1 gap-12 md:mt-16 lg:grid-cols-12 lg:gap-x-8">
+          <div data-reveal className="lg:col-span-5">
+            <Magnetic>
+              <CopyEmailButton
+                email={EMAIL}
+                className="min-h-14 rounded-full bg-[hsl(0_10%_10%)] px-8 py-3 text-[1.1875rem] font-bold text-[hsl(0_33%_92%)] transition-colors hover:bg-[hsl(0_10%_20%)]"
+                statusClassName="text-xl font-bold"
+              />
+            </Magnetic>
           </div>
 
-          <div className="lg:col-span-5 lg:col-start-8">
-            <ul data-reveal-group className="space-y-2">
-              {contactLinks.map((link) => (
-                <li key={link.label}>
+          <dl data-reveal-group className="space-y-6 text-2xl lg:col-span-6 lg:col-start-7">
+            <div>
+              <dt className="font-display text-3xl">Phone</dt>
+              <dd>
+                <a href={PHONE.href} className="link-draw inline-flex min-h-11 items-center">
+                  {PHONE.display}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-display text-3xl">Location</dt>
+              <dd>{LOCATION}</dd>
+            </div>
+            {EXTERNAL.map((l) => (
+              <div key={l.label}>
+                <dt className="font-display text-3xl">{l.label}</dt>
+                <dd>
                   <a
-                    href={link.href}
-                    target={link.href.startsWith("http") ? "_blank" : undefined}
-                    rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="group flex items-baseline justify-between gap-4 py-3 transition-transform duration-300 hover:translate-x-2"
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-draw inline-block max-w-full py-2 [overflow-wrap:anywhere]"
                   >
-                    <span className="font-display text-3xl">{link.label}</span>
-                    <span className="min-w-0 truncate text-sm md:text-base">{link.value}</span>
+                    {l.text}
+                    <ArrowUpRight className="ml-1 inline h-5 w-5 align-[-0.15em]" aria-hidden="true" />
+                    <span className="sr-only">
+                      {" "}
+                      ({l.label}, opens in a new tab)
+                    </span>
                   </a>
-                </li>
-              ))}
-            </ul>
-
-            <Button
-              asChild
-              size="lg"
-              className="group mt-10 gap-2 rounded-none bg-[hsl(0_10%_10%)] px-8 text-[hsl(0_33%_92%)] hover:bg-[hsl(0_10%_20%)]"
-            >
-              <a href="mailto:nesrine.derouiche15@gmail.com">
-                Let's Connect
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </a>
-            </Button>
-          </div>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
