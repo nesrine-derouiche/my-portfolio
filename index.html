@@ -18,7 +18,9 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" rel="stylesheet" />
+    <!-- Non-render-blocking: the stylesheet loads in parallel and applies on load (display=swap) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=swap" /></noscript>
     <meta property="og:title" content="Nesrine Derouiche · AI &amp; Software Engineer">
   <meta name="twitter:title" content="Nesrine Derouiche · AI &amp; Software Engineer">
   <meta property="og:description" content="Nesrine Derouiche, AI &amp; Software Engineer. Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered features. Open to a six-month internship from January 2027.">
