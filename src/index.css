@@ -1,86 +1,10 @@
+@import "./styles/tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Nesrine Derouiche Portfolio Design System
-   Primary: #d95448 (coral red)
-   Background: #f2e4e4 (soft blush)
-   All colors in HSL format
-*/
-
-@layer base {
-  :root {
-    /* Brand Colors */
-    --brand-primary: 5 65% 57%;
-    --brand-background: 0 33% 92%;
-    
-    /* Core Colors */
-    --background: 0 33% 92%;
-    --foreground: 0 10% 15%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 0 10% 15%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 10% 15%;
-
-    --primary: 5 65% 57%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 0 20% 85%;
-    --secondary-foreground: 0 10% 20%;
-
-    --muted: 0 15% 88%;
-    --muted-foreground: 0 5% 45%;
-
-    --accent: 5 50% 65%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 0 15% 85%;
-    --input: 0 15% 85%;
-    --ring: 5 65% 57%;
-
-    --radius: 0.75rem;
-
-    /* Section backgrounds */
-    --section-alt: 0 25% 95%;
-  }
-
-  .dark {
-    --background: 0 5% 10%;
-    --foreground: 0 10% 95%;
-
-    --card: 0 5% 15%;
-    --card-foreground: 0 10% 95%;
-
-    --popover: 0 5% 15%;
-    --popover-foreground: 0 10% 95%;
-
-    --primary: 5 65% 57%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 0 10% 20%;
-    --secondary-foreground: 0 10% 90%;
-
-    --muted: 0 5% 20%;
-    --muted-foreground: 0 5% 65%;
-
-    --accent: 5 50% 50%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 0 5% 25%;
-    --input: 0 5% 25%;
-    --ring: 5 65% 57%;
-
-    --section-alt: 0 5% 12%;
-  }
-}
+/* Colour, type, spacing and motion tokens live in src/styles/tokens.css */
 
 @layer base {
   * {
@@ -240,3 +164,91 @@
 .delay-300 { animation-delay: 300ms; }
 .delay-400 { animation-delay: 400ms; }
 .delay-500 { animation-delay: 500ms; }
+
+/* ---- Custom cursor (src/components/CustomCursor.tsx) -------------------- */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+.custom-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out-expo);
+}
+.custom-cursor[data-visible="true"] {
+  opacity: 1;
+}
+.custom-cursor__pos {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.custom-cursor__ring,
+.custom-cursor__dot {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  transition:
+    transform var(--dur-base) var(--ease-out-expo),
+    background-color var(--dur-base) var(--ease-out-expo),
+    opacity var(--dur-base) var(--ease-out-expo);
+}
+.custom-cursor__ring {
+  width: 36px;
+  height: 36px;
+  left: -18px;
+  top: -18px;
+  border: 1.5px solid hsl(var(--primary));
+  background-color: hsl(var(--primary) / 0);
+}
+.custom-cursor__dot {
+  width: 6px;
+  height: 6px;
+  left: -3px;
+  top: -3px;
+  background-color: hsl(var(--primary));
+}
+/* Fixed ink on coral (same treatment as the Contact band) for AA contrast */
+.custom-cursor__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  font: 600 12px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: hsl(0 10% 15%);
+  white-space: nowrap;
+  transition:
+    transform var(--dur-base) var(--ease-out-expo),
+    opacity var(--dur-micro) linear;
+}
+.custom-cursor[data-state="link"] .custom-cursor__ring {
+  transform: scale(2);
+  background-color: hsl(var(--primary) / 0.15);
+}
+.custom-cursor[data-state="link"] .custom-cursor__dot,
+.custom-cursor[data-state="media"] .custom-cursor__dot,
+.custom-cursor[data-state="drag"] .custom-cursor__dot {
+  transform: scale(0);
+}
+.custom-cursor[data-state="text"] .custom-cursor__ring {
+  transform: scale(0.5);
+  opacity: 0.35;
+}
+.custom-cursor[data-state="text"] .custom-cursor__dot {
+  transform: scale(0.34, 3.2);
+}
+.custom-cursor[data-state="media"] .custom-cursor__ring,
+.custom-cursor[data-state="drag"] .custom-cursor__ring {
+  transform: scale(2.4);
+  background-color: hsl(var(--primary));
+}
+.custom-cursor[data-state="media"] .custom-cursor__label,
+.custom-cursor[data-state="drag"] .custom-cursor__label {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}

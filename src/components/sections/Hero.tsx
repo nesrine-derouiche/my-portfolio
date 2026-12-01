@@ -1,13 +1,12 @@
 import { useRef } from "react";
-import { createPortal } from "react-dom";
 import { ArrowDown, Mail, Linkedin, Github, Facebook, Instagram } from "lucide-react";
 import { scrollToTarget } from "@/lib/scroll";
 import { Button } from "@/components/ui/button";
 import { PhoneObject } from "@/components/PhoneObject";
 import { useGsap } from "@/hooks/useGsap";
-import { gsap } from "@/lib/gsap";
-import { revealLines, magnetic } from "@/lib/motion";
-import nesrineLogo from "/assets/nesrine-logo.png";
+import { gsap, SplitText, EASE, DUR, STAGGER } from "@/lib/gsap";
+import { onIntroDone } from "@/lib/intro";
+import { magnetic } from "@/lib/motion";
 
 const socialLinks = [
   { icon: Linkedin, href: "https://linkedin.com/in/nesrine-derouiche", label: "LinkedIn" },
@@ -24,31 +23,24 @@ export function Hero() {
     const el = root.current;
     if (!el) return;
     const q = gsap.utils.selector(el);
-    const loader = document.querySelector<HTMLElement>("[data-loader]");
 
-    if (!motion) {
-      loader?.remove();
-      return;
-    }
+    if (!motion) return;
 
-    // --- Entry sequence: loader wipes up (~1.2s), then the hero assembles ---
-    const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-    if (loader) {
-      intro
-        .fromTo(loader.querySelector("img"), { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.45 })
-        .to(loader, { yPercent: -100, duration: 0.75, ease: "power4.inOut", delay: 0.2 })
-        .set(loader, { display: "none" });
-    }
-    const heroStart = loader ? "-=0.35" : 0;
-    revealLines(q("[data-hero-title]")[0], { trigger: false, delay: loader ? 1.0 : 0.1 });
+    // --- Entry: the hero assembles when the intro hands off (immediately if no intro) ---
+    const title = q("[data-hero-title]")[0];
+    const split = SplitText.create(title, { type: "lines", mask: "lines" });
+    const intro = gsap.timeline({ paused: true, defaults: { ease: EASE.out } });
     intro
-      .from(q("[data-hero-in]"), { y: 24, autoAlpha: 0, stagger: 0.09, duration: 0.8 }, heroStart)
-      .from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1, ease: "power4.out" }, heroStart)
+      .from(split.lines, { yPercent: 110, duration: 1.1, stagger: STAGGER })
+      .from(q("[data-hero-in]"), { y: 24, autoAlpha: 0, stagger: STAGGER, duration: 0.8 }, 0.15)
+      .from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1 }, 0)
       .from(
         q("[data-phone-tilt]"),
-        { rotationY: -40, rotationX: 12, y: 80, autoAlpha: 0, duration: 1.3, ease: "power4.out" },
-        heroStart,
-      );
+        { rotationY: -40, rotationX: 12, y: 80, autoAlpha: 0, duration: DUR.hero },
+        0,
+      )
+      .add(() => split.revert());
+    const stopWaiting = onIntroDone(() => intro.play());
 
     // --- Scroll: the phone turns as the hero leaves (all devices, cheap transform) ---
     gsap.to(q("[data-phone-body]"), {
@@ -58,7 +50,7 @@ export function Hero() {
       scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.6 },
     });
 
-    const cleanups: Array<() => void> = [];
+    const cleanups: Array<() => void> = [stopWaiting];
 
     if (desktop) {
       // --- Pointer-responsive tilt + depth parallax on floating chips ---
@@ -91,18 +83,6 @@ export function Hero() {
 
   return (
     <>
-      {/* Page-entry loader (removed by the intro timeline; reduced-motion removes it immediately) */}
-      {createPortal(
-      <div
-        data-loader
-        className="fixed inset-0 z-[200] flex items-center justify-center bg-primary"
-        aria-hidden="true"
-      >
-        <img src={nesrineLogo} alt="" className="h-20 w-20 object-contain opacity-0" />
-      </div>,
-        document.body,
-      )}
-
       <section ref={root} className="relative flex min-h-screen flex-col overflow-hidden lg:flex-row lg:items-stretch">
         {/* Coral field holding the phone */}
         <div

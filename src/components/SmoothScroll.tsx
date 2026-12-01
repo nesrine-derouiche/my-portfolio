@@ -10,7 +10,21 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
     mm.add(`${MEDIA.desktop} and ${MEDIA.motion}`, () => {
-      ScrollSmoother.create({ wrapper: "#smooth-wrapper", content: "#smooth-content", smooth: 1.1, effects: false });
+      const smoother = ScrollSmoother.create({
+        wrapper: "#smooth-wrapper",
+        content: "#smooth-content",
+        smooth: 1.1,
+        effects: false,
+      });
+      // Keyboard focus: bring an off-screen focused element into view through the smoother.
+      const onFocus = (e: FocusEvent) => {
+        const el = e.target as HTMLElement | null;
+        if (!el?.matches?.(":focus-visible") || !el.closest("#smooth-content")) return;
+        const r = el.getBoundingClientRect();
+        if (r.top < 96 || r.bottom > window.innerHeight - 24) smoother.scrollTo(el, false, "center center");
+      };
+      document.addEventListener("focusin", onFocus);
+      return () => document.removeEventListener("focusin", onFocus);
     });
     refreshOnLoad();
     return () => mm.revert();
