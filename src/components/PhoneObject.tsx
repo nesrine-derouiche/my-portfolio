@@ -1,7 +1,8 @@
 import { forwardRef } from "react";
 import nesrineProfile from "/assets/nesrine-profile.png";
 
-const stack = ["Swift", "Kotlin", "Flutter", "Node.js"];
+// Source: CV skills (AUDIT.md §9)
+const stack = ["Angular", "Next.js", "Flutter", "Node.js"];
 
 /**
  * CSS-3D phone. Structure (outer -> inner):
@@ -39,10 +40,10 @@ export const PhoneObject = forwardRef<HTMLDivElement>(function PhoneObject(_, re
                   className="h-24 w-24 rounded-full object-cover lg:h-28 lg:w-28"
                 />
                 <p className="mt-5 font-display text-2xl leading-tight">Nesrine Derouiche</p>
-                <p className="mt-2 text-xs text-foreground/80">Software &amp; Mobile Engineering Student</p>
+                <p className="mt-2 text-xs text-foreground/80">AI &amp; Software Engineer</p>
                 <ul className="mt-6 flex flex-wrap justify-center gap-2">
                   {stack.map((s) => (
-                    <li key={s} className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+                    <li key={s} className="rounded-full border border-primary px-3 py-1 text-xs font-medium text-primary-text">
                       {s}
                     </li>
                   ))}
@@ -64,7 +65,7 @@ export const PhoneObject = forwardRef<HTMLDivElement>(function PhoneObject(_, re
             className="absolute -right-8 bottom-1/4 hidden rounded-full xl:block bg-foreground px-4 py-2 text-sm font-medium text-background"
             style={{ transform: "translateZ(80px)" }}
           >
-            Mobile first
+            AI Integration
           </div>
         </div>
       </div>

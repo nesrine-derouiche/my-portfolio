@@ -252,3 +252,33 @@ html.has-custom-cursor * {
   transform: translate(-50%, -50%) scale(1);
   opacity: 1;
 }
+
+/* ---- Hero ambient grain (static under reduced motion, paused off-screen) ---- */
+.hero-grain {
+  /* position comes from utilities (relative / lg:absolute) */
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero-grain::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-grain.is-live::before {
+    animation: grain 1.2s steps(6) infinite;
+  }
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-6%, 4%); }
+  40% { transform: translate(5%, -7%); }
+  60% { transform: translate(-3%, 8%); }
+  80% { transform: translate(7%, 2%); }
+  100% { transform: translate(0, 0); }
+}
