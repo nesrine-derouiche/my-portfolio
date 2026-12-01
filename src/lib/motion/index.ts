@@ -29,6 +29,8 @@ export function revealStagger(targets: gsap.TweenTarget, trigger: Element, opts:
     y: opts.y ?? 20,
     // opacity, not autoAlpha: visibility:hidden would drop not-yet-revealed links out of the tab order
     opacity: 0,
+    // hand transform back to CSS afterwards, so hover lifts on revealed cards still work
+    clearProps: "transform",
     stagger: opts.stagger ?? STAGGER,
     scrollTrigger: { trigger, start: "top 80%", once: true },
   });
