@@ -42,3 +42,13 @@ describe("TiltCard", () => {
     expect(container.querySelector("[data-cursor]")).toBeNull(); // implies no link/cursor state
   });
 });
+
+describe("TiltCard layout", () => {
+  it("clips its oversized sheen to the card so it cannot widen the page", () => {
+    mockMedia({ fine: false, reduce: false });
+    const { container } = render(<TiltCard><p>Fight Zone</p></TiltCard>);
+    const clip = container.querySelector("[aria-hidden='true']") as HTMLElement;
+    expect(clip.className).toMatch(/overflow-hidden/);
+    expect(clip.className).toMatch(/inset-0/);
+  });
+});
