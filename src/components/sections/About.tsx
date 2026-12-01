@@ -1,77 +1,133 @@
 import { useRef } from "react";
 import { useReveal } from "@/hooks/useReveal";
+import { useGsap } from "@/hooks/useGsap";
+import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
 
-const focusAreas = [
+// Source: CV summary, experience and projects (AUDIT.md §9, row 2). Each term's evidence is a CV fact.
+const evidence = [
   {
-    title: "Mobile Development",
-    description: "Building cross-platform mobile applications with Flutter and native technologies.",
+    id: "fullstack",
+    title: "Full-stack web & mobile",
+    detail: "STEG internship management platform (Angular, Flutter, Node.js), Fight Zone (Next.js), Farmy (Flutter, Node.js).",
   },
   {
-    title: "Full-Stack Engineering",
-    description: "Creating end-to-end web solutions with modern frameworks and best practices.",
+    id: "ai",
+    title: "AI integration",
+    detail: "Google Gemini API at STEG and in Fight Zone; AI-powered product ranking in Farmy.",
   },
   {
-    title: "Backend Systems",
-    description: "Designing robust APIs and server-side logic with Node.js and Spring Boot.",
+    id: "realtime",
+    title: "Real-time systems",
+    detail: "WebSocket live leaderboard at STAR Assurances; Socket.IO in Farmy; real-time notifications in Fight Zone.",
   },
   {
-    title: "UI/UX Design",
-    description: "Crafting intuitive user interfaces with a focus on user experience.",
-  },
-  {
-    title: "Scalable Architectures",
-    description: "Building systems that grow seamlessly with business needs.",
+    id: "automation",
+    title: "Workflow automation",
+    detail: "AI document verification and an administrative assistant for STEG's internship workflows.",
   },
 ];
+
+function Term({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <span data-term={id} className="about-term">
+      {children}
+    </span>
+  );
+}
 
 export function About() {
   const root = useRef<HTMLElement>(null);
   useReveal(root);
 
+  useGsap(({ motion }) => {
+    const el = root.current;
+    if (!el) return;
+    const q = gsap.utils.selector(el);
+    // Highlights live on the paragraphs (stable); the term spans may be re-created by SplitText.
+    const light = (host: HTMLElement) => {
+      host.dataset.lit = "1";
+      host.querySelectorAll("[data-term]").forEach((t) => t.classList.add("is-lit"));
+    };
+    const hosts = q("[data-term-host]") as HTMLElement[];
+
+    if (!motion) {
+      hosts.forEach(light);
+      return;
+    }
+
+    // Statement brightens line by line, tied to scroll position (not a one-shot).
+    const statement = q("[data-about-statement]")[0] as HTMLElement;
+    SplitText.create(statement, {
+      type: "lines",
+      autoSplit: true,
+      onSplit: (self) => {
+        if (statement.dataset.lit) light(statement);
+        return gsap.fromTo(
+          self.lines,
+          { opacity: 0.18 },
+          {
+            opacity: 1,
+            ease: "none",
+            stagger: 0.5,
+            scrollTrigger: { trigger: statement, start: "top 80%", end: "bottom 45%", scrub: true },
+          },
+        );
+      },
+    });
+
+    // Key terms get a one-time highlight sweep as they reach the reading zone.
+    hosts.forEach((host) =>
+      ScrollTrigger.create({ trigger: host, start: "top 70%", once: true, onEnter: () => light(host) }),
+    );
+
+    // Hovering a term (or its evidence row) links the two. Delegated so split clones work too.
+    const onOver = (e: PointerEvent) => {
+      const hit = (e.target as Element).closest<HTMLElement>("[data-term], [data-term-row]");
+      el.dataset.active = hit?.dataset.term ?? hit?.dataset.termRow ?? "";
+    };
+    el.addEventListener("pointerover", onOver);
+    return () => el.removeEventListener("pointerover", onOver);
+  }, root);
+
   return (
-    <section ref={root} id="about" className="section-padding bg-section-alt">
+    <section ref={root} id="about" className="section-padding relative z-10 bg-section-alt">
       <div className="container mx-auto">
-        <SectionHeading>About Me</SectionHeading>
+        <SectionHeading>About</SectionHeading>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-x-8">
-          <p data-reveal className="text-display-md lg:col-span-8">
-            I'm a passionate <span className="text-primary">Software &amp; Mobile Engineering student</span> with a
-            strong foundation in full-stack development.
+          <p data-about-statement data-term-host className="text-display-md font-display lg:col-span-9">
+            I'm a final-year Computer Engineering student specializing in Computer and Mobile Systems. I build{" "}
+            <Term id="fullstack">full-stack web and mobile applications</Term> and integrate{" "}
+            <Term id="ai">AI-powered features</Term> into them.
           </p>
-          <div data-reveal-group className="space-y-5 text-lg leading-relaxed text-foreground lg:col-span-5 lg:col-start-6">
-            <p>
-              My journey in tech is driven by a desire to create innovative solutions that make a real impact. I thrive
-              in collaborative environments and love tackling complex problems with creative, scalable approaches.
+          <div data-reveal-group className="space-y-5 text-lg leading-relaxed text-foreground lg:col-span-6 lg:col-start-4">
+            <p data-term-host>
+              My experience spans frontend and backend development, RESTful APIs, relational databases,
+              authentication and authorization, <Term id="realtime">real-time communication</Term> and{" "}
+              <Term id="automation">workflow automation</Term>.
             </p>
             <p>
-              With hands-on experience in <span className="font-semibold text-primary">Flutter, React, Node.js, and Python</span>,
-              I bring ideas to life through clean code and thoughtful design. I'm constantly learning and adapting to new
-              technologies, always seeking to improve my craft.
+              I'm looking for a <strong className="font-semibold">six-month Final-Year Project internship</strong>{" "}
+              starting <strong className="font-semibold">January 2027</strong>, and I'm open to international
+              relocation.
             </p>
           </div>
         </div>
 
-        {/* Focus areas: an editorial list, not cards */}
-        <ul data-reveal-group className="mt-20 md:mt-28">
-          {focusAreas.map((area) => (
+        {/* Where each highlighted term comes from: always visible, so nothing depends on hover */}
+        <ul data-reveal-group className="mt-20 md:mt-28" aria-label="Where I've applied this">
+          {evidence.map((row) => (
             <li
-              key={area.title}
-              className="group grid grid-cols-1 gap-2 py-6 transition-colors duration-300 hover:bg-background/60 md:grid-cols-12 md:gap-x-8 md:px-4 md:py-8"
+              key={row.id}
+              data-term-row={row.id}
+              className="about-row grid grid-cols-1 gap-2 border-t border-foreground/10 py-6 md:grid-cols-12 md:gap-x-8 md:py-8"
             >
-              <h3 className="font-display text-3xl transition-transform duration-500 ease-out group-hover:translate-x-2 group-hover:text-primary md:col-span-6 md:text-4xl">
-                {area.title}
-              </h3>
-              <p className="text-lg text-foreground md:col-span-5 md:col-start-8 md:self-center">{area.description}</p>
+              <h3 className="about-row__title w-fit font-display text-3xl md:col-span-5 md:text-4xl">{row.title}</h3>
+              <p className="text-lg text-foreground md:col-span-6 md:col-start-7 md:self-center">{row.detail}</p>
             </li>
           ))}
         </ul>
-
-        <p data-reveal className="mt-16 max-w-3xl text-lg text-foreground">
-          Beyond technical skills, I bring <span className="font-medium text-primary">adaptability</span>,{" "}
-          <span className="font-medium text-primary">problem-solving mindset</span>, and{" "}
-          <span className="font-medium text-primary">excellent teamwork</span> to every project.
-        </p>
       </div>
     </section>
   );
