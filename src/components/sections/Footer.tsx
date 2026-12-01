@@ -1,19 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ScrollTrigger } from "@/lib/gsap";
-import { ArrowUp, Mail, Linkedin, Github, Facebook, Instagram } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { scrollToTarget } from "@/lib/scroll";
+import { scrollToTarget, jumpToSection, SECTION_LINKS } from "@/lib/scroll";
 
-const socialLinks = [
-  { icon: Linkedin, href: "https://linkedin.com/in/nesrine-derouiche", label: "LinkedIn" },
-  { icon: Github, href: "https://github.com/nesrine77", label: "GitHub" },
-  { icon: Facebook, href: "https://facebook.com/derouiche.nesrine", label: "Facebook" },
-  { icon: Instagram, href: "https://instagram.com/derouiche.nesrine", label: "Instagram" },
+// Source: CV header only (AUDIT.md §9). Same accessible names as the Contact section.
+const EXTERNAL = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/nesrine-derouiche/" },
+  { label: "GitHub", href: "https://github.com/nesrine-derouiche" },
 ];
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const [links, setLinks] = useState(SECTION_LINKS);
+  // Link only the sections present on the page (same rule as the header nav).
+  useLayoutEffect(() => {
+    setLinks(SECTION_LINKS.filter(({ href }) => document.querySelector(href)));
+  }, []);
   const footer = useRef<HTMLElement>(null);
   const [pastHero, setPastHero] = useState(false);
   const [inFooter, setInFooter] = useState(false);
@@ -57,32 +61,45 @@ export function Footer() {
         {/* The name returns at full width */}
         <p className="font-display text-[clamp(2.5rem,11vw,10rem)] leading-[1.05] tracking-tight">Nesrine Derouiche</p>
 
-        <div className="mt-16 flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-          <a
-            href="mailto:nesrine.derouiche15@gmail.com"
-            className="flex items-center gap-2 py-3 text-lg transition-opacity hover:opacity-70"
-          >
-            <Mail className="h-5 w-5" />
-            nesrine.derouiche15@gmail.com
-          </a>
+        <div className="mt-16 grid grid-cols-1 gap-10 md:grid-cols-2">
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1">
+              {links.map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      jumpToSection(l.href);
+                    }}
+                    className="link-draw inline-flex min-h-11 items-center text-lg"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          <div className="flex items-center gap-3">
-            {socialLinks.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full bg-background/10 p-3 transition-colors duration-300 hover:bg-primary hover:text-primary-foreground"
-                aria-label={social.label}
-              >
-                <social.icon className="h-5 w-5" />
-              </a>
+          <ul className="flex flex-wrap gap-x-6 gap-y-1 md:justify-end">
+            {EXTERNAL.map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-draw inline-flex min-h-11 items-center gap-1 text-lg"
+                >
+                  {l.label}
+                  <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+                  <span className="sr-only"> ({l.label}, opens in a new tab)</span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
-        <p className="mt-16 text-sm opacity-80">© {currentYear} Nesrine Derouiche. All rights reserved.</p>
+        <p className="mt-16 text-sm text-background/80">© {currentYear} Nesrine Derouiche</p>
       </div>
 
       {/* Portalled: position:fixed inside the smooth-scroll content would not stay on screen */}

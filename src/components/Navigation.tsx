@@ -1,27 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Menu, X, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { scrollToTarget } from "@/lib/scroll";
+import { scrollToTarget, jumpToSection, SECTION_LINKS } from "@/lib/scroll";
 import { useTheme } from "@/components/ThemeProvider";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger, ScrollSmoother, EASE, DUR, MEDIA } from "@/lib/gsap";
 import { magnetic } from "@/lib/motion";
 import nesrineLogo from "/assets/nesrine-logo.png";
 
-// Approved section order (AUDIT.md §9). Only sections present on the page are linked.
-const ALL_LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
-  { href: "#skills", label: "Skills" },
-  { href: "#education", label: "Education" },
-  { href: "#languages", label: "Languages" },
-  { href: "#contact", label: "Contact" },
-];
 const SCROLLED_AT = 40;
 
 export function Navigation() {
-  const [links, setLinks] = useState(ALL_LINKS);
+  const [links, setLinks] = useState(SECTION_LINKS);
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [active, setActive] = useState("");
@@ -37,7 +27,7 @@ export function Navigation() {
 
   // Drop links whose section is not on the page (before first paint).
   useLayoutEffect(() => {
-    setLinks(ALL_LINKS.filter(({ href }) => document.querySelector(href)));
+    setLinks(SECTION_LINKS.filter(({ href }) => document.querySelector(href)));
   }, []);
 
   // Scroll state, hide-on-down / show-on-up, active-section tracking, menu timeline, magnetic links.
@@ -186,23 +176,7 @@ export function Navigation() {
   const goTo = (href: string) => {
     const wasOpen = isOpen;
     setIsOpen(false);
-    window.setTimeout(() => {
-      scrollToTarget(href);
-      // Move focus only once the section is visibly in view: focusing an off-screen element makes
-      // ScrollSmoother jump and desync. (Native scroll settles instantly; the smoothed view lags.)
-      const section = document.querySelector<HTMLElement>(href);
-      if (!section) return;
-      const started = performance.now();
-      const waitInView = () => {
-        const top = section.getBoundingClientRect().top;
-        if ((top > -2 && top < window.innerHeight / 2) || performance.now() - started > 3000) {
-          gsap.ticker.remove(waitInView);
-          section.tabIndex = -1;
-          section.focus({ preventScroll: true });
-        }
-      };
-      gsap.ticker.add(waitInView);
-    }, wasOpen ? 60 : 0);
+    window.setTimeout(() => jumpToSection(href), wasOpen ? 60 : 0);
   };
 
   const themeButton = (
