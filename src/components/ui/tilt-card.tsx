@@ -64,14 +64,16 @@ export function TiltCard({ children, max = 8, className }: TiltCardProps) {
 
   return (
     <div ref={root} className={cn("relative", className)}>
-      <div ref={plane} className="relative h-full w-full [transform-style:preserve-3d]">
+      <div ref={plane} className="relative h-full w-full rounded-[inherit] [transform-style:preserve-3d]">
         {children}
-        {/* Sheen: a soft light spot over the content, opacity 0 until the pointer is over it */}
-        <span
-          ref={sheen}
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-1/2 rounded-[inherit] bg-[radial-gradient(circle_at_center,hsl(0_0%_100%/0.22),transparent_45%)] opacity-0"
-        />
+        {/* Sheen: a soft light spot over the content, opacity 0 until the pointer is over it.
+            Oversized so it can travel, but clipped to the card: it must never widen the page. */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+          <span
+            ref={sheen}
+            className="absolute -inset-1/2 bg-[radial-gradient(circle_at_center,hsl(0_0%_100%/0.22),transparent_45%)] opacity-0"
+          />
+        </span>
       </div>
     </div>
   );
