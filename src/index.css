@@ -337,3 +337,49 @@ html.has-custom-cursor * {
 section[tabindex="-1"]:focus {
   outline: none;
 }
+
+/* ---- Experience timeline ------------------------------------------------ */
+.tl-node {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid hsl(var(--foreground) / 0.25);
+  background: hsl(var(--section-alt));
+  transition:
+    background-color var(--dur-base) var(--ease-out-expo),
+    border-color var(--dur-base) var(--ease-out-expo),
+    transform var(--dur-base) var(--ease-spring-soft);
+}
+.tl-node.is-lit {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  transform: scale(1.15);
+}
+/* Soft accent glow lives on a pseudo-element so only its opacity animates */
+.tl-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: var(--glow-accent);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out-expo);
+}
+.tl-card:focus-visible::after {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .tl-card:hover::after {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tl-card {
+    transition: transform var(--dur-base) var(--ease-out-expo);
+  }
+  .tl-card:hover,
+  .tl-card:focus-visible {
+    transform: translateY(-4px);
+  }
+}
