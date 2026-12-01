@@ -123,7 +123,7 @@ export function Experience() {
                 >
                   <p className="text-sm font-semibold text-primary-text">
                     {exp.dates}
-                    <span className="mx-2 text-foreground/40" aria-hidden="true">
+                    <span className="mx-2 text-foreground/70" aria-hidden="true">
                       ·
                     </span>
                     <span className="font-medium text-foreground/80">{exp.location}</span>

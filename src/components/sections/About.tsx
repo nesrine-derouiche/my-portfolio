@@ -68,8 +68,9 @@ export function About() {
         if (statement.dataset.lit) light(statement);
         return gsap.fromTo(
           self.lines,
-          // Floor 0.55 keeps not-yet-brightened lines >= 3:1 (28px+ text) at any scroll position.
-          { opacity: 0.55 },
+          // Floor 0.7 keeps not-yet-brightened lines >= 3:1 (28px+ text) at any scroll position,
+          // including the coral key terms (#b13125 needs >= 0.66).
+          { opacity: 0.7 },
           {
             opacity: 1,
             ease: "none",
