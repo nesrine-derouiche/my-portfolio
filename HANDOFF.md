@@ -108,7 +108,7 @@ Mobile was 76 (LCP 5.4 s) at the start of Phase 4; the fixes below brought it to
 | Chromium desktop + mobile emulation | Pass (all checks above) |
 | WebKit desktop 1440 | Pass: intro once/skip, fixed nav hide/show, progress bar, back-to-top, nav jump + focus, copy + fallback, reduced motion, no errors |
 | WebKit iPhone emulation (390, touch, iOS UA) | Pass: same, plus mobile menu jump; back-to-top fully on screen |
-| Firefox | **Not tested.** The installed Playwright needs Firefox r1578; only r1555 is cached and it fails to launch with this Playwright. Needs `npx playwright install firefox` (~90 MB download), which was not done without approval. |
+| Firefox | **Not tested: launch blocked.** Playwright's Firefox 159 (r1578) was installed to `~/Library/Caches/ms-playwright/firefox-1578` (outside the repo). The binary runs (`--version` works), but every headless launch from the agent's shell exits with "Could not find profile folder", including a plain `firefox -headless -profile <dir>` and `-CreateProfile` without Playwright. It is an environment restriction of the agent shell, not the site. Run the Firefox pass from a normal terminal. |
 
 ### Functionality and links
 
@@ -139,7 +139,7 @@ Mobile was 76 (LCP 5.4 s) at the start of Phase 4; the fixes below brought it to
 
 | Item | Status |
 |---|---|
-| Firefox not tested (browser version mismatch; needs a ~90 MB download) | Open, needs owner approval to install |
+| Firefox not tested: Firefox installed, but it cannot launch from the agent's shell ("Could not find profile folder") | Open, run from a normal terminal; blocking until done if Firefox support is required |
 | No real-device testing (iPhone/Android, Safari on macOS proper); WebKit and Chromium were emulated in headless browsers | Open, needs a human pass |
 | No screen-reader pass with VoiceOver/NVDA; axe-core used instead | Open, needs a human pass |
 | LinkedIn links not verifiable by script | Accepted (profile page reached in a browser earlier) |
