@@ -1,4 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useRef } from "react";
+import { useReveal } from "@/hooks/useReveal";
+import { SectionHeading } from "@/components/SectionHeading";
 
 // Skill categories based on the GitHub README source of truth
 const skillCategories = [
@@ -35,45 +37,29 @@ const skillCategories = [
 ];
 
 export function Skills() {
-  return (
-    <section id="skills" className="section-padding">
-      <div className="container mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">
-            Skills & Expertise
-          </h2>
-          <div className="w-20 h-1 bg-primary mx-auto rounded-full" />
-        </div>
+  const root = useRef<HTMLElement>(null);
+  useReveal(root);
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  return (
+    <section ref={root} id="skills" className="section-padding">
+      <div className="container mx-auto">
+        <SectionHeading>Skills &amp; Expertise</SectionHeading>
+
+        <div data-reveal-group className="space-y-14 md:space-y-20">
           {skillCategories.map((category) => (
-            <Card
-              key={category.title}
-              className="border-none bg-card/50 backdrop-blur-sm hover-lift"
-            >
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full ${
-                      category.accentColor === "primary" ? "bg-primary" : "bg-accent"
-                    }`}
-                  />
-                  {category.title}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-wrap gap-2">
-                  {category.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-3 py-1.5 text-sm font-medium rounded-md bg-muted/80 text-foreground border border-border/50 hover:border-primary/50 hover:bg-primary/10 transition-all duration-200 cursor-default"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <div key={category.title} className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-x-8">
+              <h3 className="font-display text-3xl lg:col-span-4 lg:text-4xl">{category.title}</h3>
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-2xl text-foreground md:text-3xl lg:col-span-8">
+                {category.skills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="cursor-default transition-[color,transform] duration-300 ease-out hover:-translate-y-1 hover:text-primary"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </div>

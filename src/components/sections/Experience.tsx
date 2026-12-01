@@ -1,6 +1,6 @@
-import { MapPin, Calendar, Briefcase } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { useRef } from "react";
+import { useReveal } from "@/hooks/useReveal";
+import { SectionHeading } from "@/components/SectionHeading";
 
 const experiences = [
   {
@@ -37,84 +37,44 @@ const experiences = [
 ];
 
 export function Experience() {
+  const root = useRef<HTMLElement>(null);
+  useReveal(root);
+
   return (
-    <section id="experience" className="section-padding bg-section-alt">
+    <section ref={root} id="experience" className="section-padding bg-section-alt">
       <div className="container mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">
-            Experience
-          </h2>
-          <div className="w-20 h-1 bg-primary mx-auto rounded-full" />
-        </div>
+        <SectionHeading>Experience</SectionHeading>
 
-        <div className="max-w-4xl mx-auto">
-          <div className="relative">
-            {/* Timeline line */}
-            <div className="absolute left-0 md:left-1/2 top-0 bottom-0 w-0.5 bg-border md:-translate-x-1/2" />
+        <div className="space-y-24 md:space-y-36">
+          {experiences.map((exp) => (
+            <article key={exp.company} data-reveal className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-x-8">
+              <header className="lg:col-span-5">
+                <p className="font-display text-4xl text-primary md:text-5xl">{exp.company}</p>
+                <h3 className="mt-3 text-xl font-semibold text-foreground">{exp.role}</h3>
+                <p className="mt-4 text-foreground">{exp.duration}</p>
+                <p className="text-foreground/80">{exp.location}</p>
+              </header>
 
-            {experiences.map((exp, index) => (
-              <div
-                key={exp.company}
-                className={`relative mb-12 last:mb-0 ${
-                  index % 2 === 0 ? "md:pr-[50%]" : "md:pl-[50%]"
-                }`}
-              >
-                {/* Timeline dot */}
-                <div
-                  className={`absolute w-4 h-4 bg-primary rounded-full border-4 border-background left-[-7px] md:left-1/2 md:-translate-x-1/2 top-8`}
-                />
-
-                <Card
-                  className={`ml-6 md:ml-0 ${
-                    index % 2 === 0 ? "md:mr-8" : "md:ml-8"
-                  } hover-lift border-none bg-card/80 backdrop-blur-sm`}
-                >
-                  <CardContent className="p-6">
-                    <div className="flex flex-col gap-2 mb-4">
-                      <div className="flex items-center gap-2 text-primary">
-                        <Briefcase className="w-4 h-4" />
-                        <span className="font-semibold text-lg">{exp.company}</span>
-                      </div>
-                      <h3 className="text-xl font-bold text-foreground">{exp.role}</h3>
-                      <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          {exp.duration}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <MapPin className="w-4 h-4" />
-                          {exp.location}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p className="text-muted-foreground mb-4">{exp.description}</p>
-
-                    <ul className="space-y-2 mb-4">
-                      {exp.contributions.map((contribution, i) => (
-                        <li key={i} className="flex items-start gap-2 text-sm text-foreground">
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                          {contribution}
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="flex flex-wrap gap-2">
-                      {exp.technologies.map((tech) => (
-                        <Badge
-                          key={tech}
-                          variant="secondary"
-                          className="text-xs"
-                        >
-                          {tech}
-                        </Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+              <div className="lg:col-span-7">
+                <p className="text-display-md font-display">{exp.description}</p>
+                <ul className="mt-8 space-y-3 text-lg text-foreground">
+                  {exp.contributions.map((contribution) => (
+                    <li key={contribution} className="flex items-start gap-3">
+                      <span className="mt-3 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                      {contribution}
+                    </li>
+                  ))}
+                </ul>
+                <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 font-medium text-foreground">
+                  {exp.technologies.map((tech) => (
+                    <li key={tech} className="transition-colors hover:text-primary">
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            ))}
-          </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
