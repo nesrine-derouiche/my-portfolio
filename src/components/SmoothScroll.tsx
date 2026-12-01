@@ -19,7 +19,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       // Keyboard focus: bring an off-screen focused element into view through the smoother.
       const onFocus = (e: FocusEvent) => {
         const el = e.target as HTMLElement | null;
-        if (!el?.matches?.(":focus-visible") || !el.closest("#smooth-content")) return;
+        // Skip programmatic targets (tabindex=-1, e.g. a section after a nav jump): the caller scrolls those.
+        if (!el?.matches?.(":focus-visible") || el.tabIndex < 0 || !el.closest("#smooth-content")) return;
         const r = el.getBoundingClientRect();
         if (r.top < 96 || r.bottom > window.innerHeight - 24) smoother.scrollTo(el, false, "center center");
       };

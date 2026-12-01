@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { ScrollTrigger } from "@/lib/gsap";
 import { ArrowUp, Mail, Linkedin, Github, Facebook, Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { scrollToTarget } from "@/lib/scroll";
@@ -12,6 +14,18 @@ const socialLinks = [
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const [pastHero, setPastHero] = useState(false);
+
+  // Back-to-top appears only once the hero has scrolled out of view.
+  useEffect(() => {
+    const st = ScrollTrigger.create({
+      trigger: "main section",
+      start: "bottom top",
+      end: "max",
+      onToggle: (self) => setPastHero(self.isActive),
+    });
+    return () => st.kill();
+  }, []);
 
   return (
     <footer className="bg-foreground text-background">
@@ -53,7 +67,9 @@ export function Footer() {
           variant="outline"
           size="icon"
           onClick={() => scrollToTarget(0)}
-          className="fixed bottom-6 right-6 z-40 rounded-full bg-background"
+          className={`fixed bottom-6 right-6 z-40 h-11 w-11 rounded-full bg-background transition-[opacity,visibility] duration-300 ${
+            pastHero ? "visible opacity-100" : "invisible opacity-0"
+          }`}
           aria-label="Scroll to top"
         >
           <ArrowUp className="h-5 w-5" />

@@ -332,3 +332,8 @@ html.has-custom-cursor * {
   transform: scaleX(1);
   transform-origin: left;
 }
+
+/* Sections receive programmatic focus after nav jumps; the heading context is enough */
+section[tabindex="-1"]:focus {
+  outline: none;
+}
