@@ -30,6 +30,8 @@
   --input: 0 15% 85%;
   --ring: 5 65% 57%;
   --section-alt: 0 25% 95%;
+  /* Coral for small text: same hue, darkened to pass AA (5.1:1 on blush). Fills stay --primary. */
+  --primary-text: 5 65% 42%;   /* #b13125 */
 
   /* ---- Shape ---------------------------------------------------------- */
   --radius: 0.75rem;               /* lg; md = radius-2px, sm = radius-4px */
@@ -87,6 +89,7 @@
   --input: 0 5% 25%;
   --ring: 5 65% 57%;
   --section-alt: 0 5% 12%;
+  --primary-text: 5 65% 57%;   /* coral already passes on the dark ground (4.5:1) */
 }
 
 @media (prefers-reduced-motion: reduce) {

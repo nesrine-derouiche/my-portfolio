@@ -1,19 +1,17 @@
 import { useRef } from "react";
-import { ArrowDown, Mail, Linkedin, Github, Facebook, Instagram } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Mail, Github } from "lucide-react";
 import { scrollToTarget } from "@/lib/scroll";
 import { Button } from "@/components/ui/button";
 import { PhoneObject } from "@/components/PhoneObject";
 import { useGsap } from "@/hooks/useGsap";
-import { gsap, SplitText, EASE, DUR, STAGGER } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, EASE, DUR, STAGGER } from "@/lib/gsap";
 import { onIntroDone } from "@/lib/intro";
 import { magnetic } from "@/lib/motion";
 
-const socialLinks = [
-  { icon: Linkedin, href: "https://linkedin.com/in/nesrine-derouiche", label: "LinkedIn" },
-  { icon: Github, href: "https://github.com/nesrine77", label: "GitHub" },
-  { icon: Facebook, href: "https://facebook.com/derouiche.nesrine", label: "Facebook" },
-  { icon: Instagram, href: "https://instagram.com/derouiche.nesrine", label: "Instagram" },
-];
+// Source: CV header (AUDIT.md §9, row 1)
+const LINKEDIN = "https://www.linkedin.com/in/nesrine-derouiche/";
+const GITHUB = "https://github.com/nesrine-derouiche";
+const EMAIL = "nesrine.derouiche15@gmail.com";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -21,18 +19,16 @@ export function Hero() {
 
   useGsap(({ motion, desktop }) => {
     const el = root.current;
-    if (!el) return;
+    if (!el || !motion) return;
     const q = gsap.utils.selector(el);
 
-    if (!motion) return;
-
-    // --- Entry: the hero assembles when the intro hands off (immediately if no intro) ---
-    const title = q("[data-hero-title]")[0];
-    const split = SplitText.create(title, { type: "lines", mask: "lines" });
+    // --- Entry: name rises from its mask, identity follows, CTAs last ---
+    const split = SplitText.create(q("[data-hero-title]")[0], { type: "lines", mask: "lines" });
     const intro = gsap.timeline({ paused: true, defaults: { ease: EASE.out } });
     intro
-      .from(split.lines, { yPercent: 110, duration: 1.1, stagger: STAGGER })
-      .from(q("[data-hero-in]"), { y: 24, autoAlpha: 0, stagger: STAGGER, duration: 0.8 }, 0.15)
+      .from(q("[data-hero-badge]"), { y: 16, autoAlpha: 0, duration: 0.8 }, 0)
+      .from(split.lines, { yPercent: 110, duration: 1.1, stagger: STAGGER }, 0.05)
+      .from(q("[data-hero-in]"), { y: 20, autoAlpha: 0, stagger: STAGGER, duration: 0.8 }, 0.35)
       .from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1 }, 0)
       .from(
         q("[data-phone-tilt]"),
@@ -40,7 +36,15 @@ export function Hero() {
         0,
       )
       .add(() => split.revert());
-    const stopWaiting = onIntroDone(() => intro.play());
+    const cleanups: Array<() => void> = [onIntroDone(() => intro.play())];
+
+    // --- Ambient grain on the coral field: runs only while the hero is on screen ---
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top bottom",
+      end: "bottom top",
+      toggleClass: { targets: q("[data-hero-panel]"), className: "is-live" },
+    });
 
     // --- Scroll: the phone turns as the hero leaves (all devices, cheap transform) ---
     gsap.to(q("[data-phone-body]"), {
@@ -50,9 +54,15 @@ export function Hero() {
       scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.6 },
     });
 
-    const cleanups: Array<() => void> = [stopWaiting];
-
     if (desktop) {
+      // --- Type tracks at ~0.6x page speed and fades; About slides over it ---
+      gsap.to(q("[data-hero-type]"), {
+        y: () => el.offsetHeight * 0.4,
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+      });
+
       // --- Pointer-responsive tilt + depth parallax on floating chips ---
       const tiltEl = q("[data-phone-tilt]")[0];
       const rx = gsap.quickTo(tiltEl, "rotationX", { duration: 0.9, ease: "power3.out" });
@@ -82,79 +92,102 @@ export function Hero() {
   }, root);
 
   return (
-    <>
-      <section ref={root} className="relative flex min-h-screen flex-col overflow-hidden lg:flex-row lg:items-stretch">
-        {/* Coral field holding the phone */}
-        <div
-          data-hero-panel
-          className="order-2 flex items-center justify-center bg-primary py-20 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[42%] lg:py-0"
+    <section ref={root} className="relative flex min-h-screen flex-col overflow-hidden lg:flex-row lg:items-stretch">
+      {/* Coral field holding the phone */}
+      <div
+        data-hero-panel
+        className="hero-grain relative order-2 flex items-center justify-center bg-primary py-20 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[42%] lg:py-0"
+      >
+        <PhoneObject ref={phone} />
+      </div>
+
+      {/* Type */}
+      <div
+        data-hero-type
+        className="order-1 flex flex-col justify-center px-4 pb-16 pt-32 md:px-8 lg:w-[58%] lg:pb-20 lg:pr-12"
+      >
+        <a
+          data-hero-badge
+          href="#contact"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToTarget("#contact");
+          }}
+          className="mb-8 inline-flex min-h-11 w-fit items-center gap-3 rounded-full border border-foreground/15 px-4 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:border-primary"
         >
-          <PhoneObject ref={phone} />
-        </div>
+          <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
+          </span>
+          Open to international relocation · Available January 2027
+        </a>
 
-        {/* Type */}
-        <div className="order-1 flex flex-col justify-center px-4 pb-16 pt-32 md:px-8 lg:w-[58%] lg:pb-20 lg:pr-12">
-          <h1 data-hero-title className="text-display-xl font-display">
-            Nesrine
-            <br />
-            Derouiche
-          </h1>
-          <p data-hero-in className="mt-8 max-w-2xl text-lg text-foreground md:text-xl">
-            Software &amp; Mobile Engineering Student | Full-Stack Developer
-            <br />
-            <span className="font-medium text-primary">Swift, Kotlin, Flutter, Node.js</span>
-          </p>
+        <h1 data-hero-title className="text-display-xl font-display">
+          Nesrine
+          <br />
+          Derouiche
+        </h1>
+        <p data-hero-in className="mt-6 font-display text-display-md text-primary-text">
+          AI &amp; Software Engineer
+        </p>
+        <p data-hero-in className="mt-5 max-w-xl text-lg text-foreground md:text-xl">
+          Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered
+          features.
+        </p>
 
-          <div data-hero-in className="mt-8 flex flex-col gap-4 sm:flex-row">
-            <span data-magnetic className="inline-block">
-              <Button size="lg" onClick={() => scrollToTarget("#projects")} className="w-full font-semibold sm:w-auto">
-                View Projects
-              </Button>
-            </span>
-            <span data-magnetic className="inline-block">
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => scrollToTarget("#contact")}
-                className="w-full font-semibold sm:w-auto"
-              >
-                Contact Me
-              </Button>
-            </span>
-          </div>
-
-          <div data-hero-in className="mt-10 flex flex-wrap items-center gap-3">
-            {socialLinks.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full bg-muted p-3 transition-colors duration-300 hover:bg-primary hover:text-primary-foreground"
-                aria-label={social.label}
-              >
-                <social.icon className="h-5 w-5" />
-              </a>
-            ))}
-            <a
-              href="mailto:nesrine.derouiche15@gmail.com"
-              className="flex items-center gap-2 rounded-full bg-muted px-4 py-3 transition-colors duration-300 hover:bg-primary hover:text-primary-foreground"
+        <div data-hero-in className="mt-9 flex flex-col gap-4 sm:flex-row">
+          {/* Labels are 19px bold: "large text" for WCAG, so the coral fill stays on-brand at AA */}
+          <span data-magnetic className="inline-block">
+            <Button
+              size="lg"
+              onClick={() => scrollToTarget("#projects")}
+              className="h-12 w-full text-[1.1875rem] font-bold sm:w-auto"
             >
-              <Mail className="h-4 w-4" />
-              <span className="hidden text-sm font-medium sm:inline">Email Me</span>
-              <span className="sr-only sm:hidden">Email Me</span>
-            </a>
-          </div>
+              View my work
+            </Button>
+          </span>
+          <span data-magnetic className="inline-block">
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="h-12 w-full text-[1.1875rem] font-bold hover:bg-foreground hover:text-background sm:w-auto"
+            >
+              <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+                LinkedIn
+                <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+              </a>
+            </Button>
+          </span>
         </div>
 
-        <button
-          onClick={() => scrollToTarget("#about")}
-          className="absolute bottom-6 left-4 hidden rounded-full bg-muted/60 p-3 transition-colors hover:bg-muted md:left-8 lg:block"
-          aria-label="Scroll to about section"
-        >
-          <ArrowDown className="h-5 w-5 text-foreground" />
-        </button>
-      </section>
-    </>
+        <div data-hero-in className="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href={GITHUB}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full bg-muted p-3 transition-colors duration-300 hover:bg-foreground hover:text-background"
+            aria-label="GitHub"
+          >
+            <Github className="h-5 w-5" />
+          </a>
+          <a
+            href={`mailto:${EMAIL}`}
+            className="flex min-h-11 items-center gap-2 rounded-full bg-muted px-4 py-3 transition-colors duration-300 hover:bg-foreground hover:text-background"
+          >
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            <span className="text-sm font-medium">{EMAIL}</span>
+          </a>
+        </div>
+      </div>
+
+      <button
+        onClick={() => scrollToTarget("#about")}
+        className="absolute bottom-6 left-4 hidden rounded-full bg-muted/60 p-3 transition-colors hover:bg-muted md:left-8 lg:block"
+        aria-label="Scroll to about section"
+      >
+        <ArrowDown className="h-5 w-5 text-foreground" />
+      </button>
+    </section>
   );
 }
