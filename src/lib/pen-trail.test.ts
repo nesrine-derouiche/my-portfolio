@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PenTrail, TRAIL, fadeFor, prune, smoothPath, widthForSpeed, type TrailPoint, type Vec } from "./pen-trail";
+import { PenTrail, TRAIL, fadeFor, idleFadeFor, prune, smoothPath, widthForSpeed, type TrailPoint, type Vec } from "./pen-trail";
 
 /** Largest change of direction (degrees) between consecutive segments of a polyline. */
 function maxTurn(pts: Vec[]): number {
@@ -68,6 +68,13 @@ describe("pen trail fade", () => {
     expect(pts).toHaveLength(0);
   });
 
+  it("fades the whole stroke within the idle time once the pointer stops", () => {
+    expect(idleFadeFor(0)).toBe(1);
+    expect(idleFadeFor(TRAIL.idleFade / 2)).toBeCloseTo(0.5);
+    expect(idleFadeFor(TRAIL.idleFade)).toBe(0);
+    expect(TRAIL.idleFade).toBeLessThanOrEqual(1000);
+  });
+
   it("keeps the buffer bounded", () => {
     const pts: TrailPoint[] = Array.from({ length: 500 }, (_, i) => ({ x: i, y: 0, t: 1000, w: 2, start: false }));
     prune(pts, 1000);
@@ -85,8 +92,13 @@ describe("pen trail loop", () => {
     expect(trail.running).toBe(true);
     for (let i = 0; i < 20; i++) clock.frame();
     expect(trail.points.length).toBeGreaterThan(1);
-    // Pointer at rest: the stroke fades out, then the loop stops on its own.
-    for (let i = 0; i < 120 && clock.pending(); i++) clock.frame();
+    // Pointer at rest: the stroke is gone within ~1 s (pen catch-up + idle fade), then the loop stops.
+    let frames = 0;
+    while (clock.pending() && frames < 200) {
+      clock.frame();
+      frames++;
+    }
+    expect(frames * 16).toBeLessThanOrEqual(1100);
     expect(trail.points).toHaveLength(0);
     expect(clock.pending()).toBe(0);
     expect(trail.running).toBe(false);

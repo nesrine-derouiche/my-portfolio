@@ -8,10 +8,12 @@ export type TrailPoint = { x: number; y: number; t: number; w: number; start: bo
 export type Vec = { x: number; y: number };
 
 export const TRAIL = {
-  /** ms a point stays visible (reference fades over ~0.8–1 s) */
-  life: 900,
-  /** hard cap on stored points; the oldest go first */
-  maxPoints: 160,
+  /** ms a point stays visible while the pointer keeps moving (the tail fades by age) */
+  life: 1400,
+  /** ms for the whole stroke to fade once the pen stops adding points (reference: ~0.8 s) */
+  idleFade: 800,
+  /** hard cap on stored points; the oldest go first (~1.6 s at 120 Hz) */
+  maxPoints: 200,
   /** pen follow per 60fps frame (0..1): lower = more drag behind the pointer */
   follow: 0.38,
   /** stroke width at the head, CSS px */
@@ -31,6 +33,12 @@ export function widthForSpeed(speed: number, base: number = TRAIL.width): number
 export function fadeFor(age: number, life: number = TRAIL.life): { alpha: number; width: number } {
   const k = Math.max(0, 1 - age / life);
   return { alpha: Math.pow(k, 0.8), width: 0.55 + 0.45 * k };
+}
+
+/** Whole-stroke opacity `since` ms after the last new point: 1 while drawing, 0 after `idleFade`. */
+export function idleFadeFor(since: number, idleFade: number = TRAIL.idleFade): number {
+  const k = Math.max(0, Math.min(1, 1 - since / idleFade));
+  return k * k * (3 - 2 * k);
 }
 
 /** Drop points older than `life` and keep at most `max` (oldest first). Mutates and returns. */
@@ -207,6 +215,8 @@ export class PenTrail {
       this.pen = { x: nx, y: ny };
     }
     prune(this.points, now);
+    const lastT = this.points.length ? this.points[this.points.length - 1].t : now;
+    if (now - lastT >= TRAIL.idleFade) this.points.length = 0; // stopped: the whole stroke is gone
     this.draw(now);
     const settled = Math.hypot(this.target.x - this.pen.x, this.target.y - this.pen.y) < 0.4;
     return this.points.length > 0 || !settled;
@@ -230,9 +240,10 @@ export class PenTrail {
     const color = `hsl(${this.colorValue})`;
     ctx.strokeStyle = color;
     const brighten = 1 + 0.25 * this.hover;
+    const idle = idleFadeFor(now - this.points[this.points.length - 1].t);
     // Echo first (under the main stroke), then the main stroke.
-    this.pass(ctx, now, TRAIL.echoOffset, TRAIL.echoWidth, this.echoAlphaValue);
-    this.pass(ctx, now, { x: 0, y: 0 }, 1, Math.min(1, 0.9 * brighten));
+    this.pass(ctx, now, TRAIL.echoOffset, TRAIL.echoWidth, this.echoAlphaValue * idle);
+    this.pass(ctx, now, { x: 0, y: 0 }, 1, Math.min(1, 0.9 * brighten) * idle);
   }
 
   private pass(ctx: CanvasRenderingContext2D, now: number, off: Vec, wScale: number, aScale: number) {
