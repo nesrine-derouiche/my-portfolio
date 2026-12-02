@@ -1,7 +1,9 @@
 import { Fragment, useRef } from "react";
-import { ArrowDown, ArrowUpRight, Mail, Github } from "lucide-react";
+import { ArrowDown, Copy, Github, Linkedin, Mail } from "lucide-react";
 import { scrollToTarget } from "@/lib/scroll";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { CopyEmailButton } from "@/components/ui/copy-email-button";
+import { cn } from "@/lib/utils";
 import { PhoneObject } from "@/components/PhoneObject";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger, EASE } from "@/lib/gsap";
@@ -25,6 +27,12 @@ const LINKEDIN = "https://www.linkedin.com/in/nesrine-derouiche/";
 const GITHUB = "https://github.com/nesrine-derouiche";
 const EMAIL = "nesrine.derouiche15@gmail.com";
 const IDENTITY = "AI & Software Engineer";
+
+/** Social row buttons: the hero's outline button style, 44px tall, icon + visible label. */
+const SOCIAL = cn(
+  buttonVariants({ variant: "outline" }),
+  "h-auto min-h-11 px-4 py-2 text-[0.9375rem] font-semibold hover:bg-foreground hover:text-background [&_svg]:size-[1.125rem]",
+);
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -164,20 +172,14 @@ export function Hero() {
   }, root);
 
   return (
-    <section ref={root} className="relative flex min-h-screen flex-col overflow-hidden lg:flex-row lg:items-stretch">
+    <section ref={root} className="hero">
       {/* Coral field holding the phone */}
-      <div
-        data-hero-panel
-        className="hero-grain relative order-2 flex items-center justify-center bg-primary py-20 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[42%] lg:py-0"
-      >
+      <div data-hero-panel className="hero-panel hero-grain bg-primary">
         <PhoneObject ref={phone} />
       </div>
 
       {/* Type */}
-      <div
-        data-hero-type
-        className="order-1 flex flex-col justify-center px-4 pb-16 pt-32 md:px-8 lg:w-[58%] lg:pb-20 lg:pr-12"
-      >
+      <div data-hero-type className="hero-type">
         <a
           data-hero-badge
           href="#contact"
@@ -185,26 +187,26 @@ export function Hero() {
             e.preventDefault();
             scrollToTarget("#contact");
           }}
-          className="mb-8 inline-flex min-h-11 w-fit items-center gap-3 rounded-full border border-foreground/15 px-4 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:border-primary"
+          className="hero-badge inline-flex min-h-11 w-fit items-center gap-3 rounded-full border border-foreground/15 px-4 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:border-primary"
         >
-          <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+          <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
             <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
           </span>
           Open to international relocation · Available January 2027
         </a>
 
-        <h1 data-hero-title className="text-display-xl font-display">
-          <span data-hero-line className="block">
+        <h1 data-hero-title className="hero-name font-display">
+          <span data-hero-line className="hero-name-line">
             Nesrine
           </span>{" "}
-          <span data-hero-line className="block">
+          <span data-hero-line className="hero-name-line">
             Derouiche
           </span>
         </h1>
         {/* Each word rises from its own mask. One accessible string; the split words are hidden from
             assistive tech. The fixed line-height keeps the box the same height whether or not it moves. */}
-        <p data-hero-identity className="hero-identity mt-6 font-display text-display-md text-primary-text">
+        <p data-hero-identity className="hero-identity font-display text-primary-text">
           <span className="sr-only">{IDENTITY}</span>
           <span aria-hidden="true">
             {IDENTITY.split(" ").map((w, i, all) => (
@@ -219,60 +221,60 @@ export function Hero() {
             ))}
           </span>
         </p>
-        <p data-hero-in className="mt-5 max-w-xl text-lg text-foreground md:text-xl">
+        <p data-hero-in className="hero-lede max-w-xl text-foreground">
           Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered
           features.
         </p>
 
-        <div data-hero-in className="mt-9 flex flex-col gap-4 sm:flex-row">
-          {/* Labels are 19px bold: "large text" for WCAG, so the coral fill stays on-brand at AA */}
+        <div data-hero-in className="hero-actions flex">
+          {/* Label is 19px bold: "large text" for WCAG, so the coral fill stays on-brand at AA */}
           <span data-magnetic className="inline-block">
-            <Button
-              size="lg"
-              onClick={() => scrollToTarget("#projects")}
-              className="h-12 w-full text-[1.1875rem] font-bold sm:w-auto"
-            >
+            <Button size="lg" onClick={() => scrollToTarget("#projects")} className="h-12 text-[1.1875rem] font-bold">
               View my work
-            </Button>
-          </span>
-          <span data-magnetic className="inline-block">
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="h-12 w-full text-[1.1875rem] font-bold hover:bg-foreground hover:text-background sm:w-auto"
-            >
-              <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
-                LinkedIn
-                <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
-              </a>
             </Button>
           </span>
         </div>
 
-        <div data-hero-in className="mt-8 flex flex-wrap items-center gap-3">
-          <a
-            href={GITHUB}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full bg-muted p-3 transition-colors duration-300 hover:bg-foreground hover:text-background"
-            aria-label="GitHub"
-          >
-            <Github className="h-5 w-5" />
-          </a>
-          <a
-            href={`mailto:${EMAIL}`}
-            className="flex min-h-11 items-center gap-2 rounded-full bg-muted px-4 py-3 transition-colors duration-300 hover:bg-foreground hover:text-background"
-          >
-            <Mail className="h-4 w-4" aria-hidden="true" />
-            <span className="text-sm font-medium">{EMAIL}</span>
-          </a>
-        </div>
+        {/* Profiles and email: one row of 44px outline buttons with visible labels. The address is shown
+            in full; below 768px it may wrap inside its button. Copy uses the same control as Contact. */}
+        <ul data-hero-in className="hero-social flex flex-wrap items-start gap-2" aria-label="Profiles and email">
+          <li>
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className={SOCIAL}>
+              <Github aria-hidden="true" />
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className={SOCIAL}>
+              <Linkedin aria-hidden="true" />
+              LinkedIn
+            </a>
+          </li>
+          <li className="min-w-0 max-w-full">
+            <a href={`mailto:${EMAIL}`} className={cn(SOCIAL, "hero-email")}>
+              <Mail aria-hidden="true" />
+              <span className="min-w-0">{EMAIL}</span>
+            </a>
+          </li>
+          <li className="relative">
+            <CopyEmailButton
+              email={EMAIL}
+              label={
+                <>
+                  <Copy aria-hidden="true" />
+                  Copy<span className="sr-only"> email address</span>
+                </>
+              }
+              className={SOCIAL}
+              statusClassName="absolute left-0 top-full mt-1 whitespace-nowrap text-sm font-medium"
+            />
+          </li>
+        </ul>
       </div>
 
       <button
         onClick={() => scrollToTarget("#about")}
-        className="absolute bottom-6 left-4 hidden rounded-full bg-muted/60 p-3 transition-colors hover:bg-muted md:left-8 lg:block"
+        className="hero-scroll-cue absolute bottom-6 left-4 hidden rounded-full bg-muted/60 p-3 transition-colors hover:bg-muted md:left-8 lg:block"
         aria-label="Scroll to about section"
       >
         <ArrowDown className="h-5 w-5 text-foreground" />

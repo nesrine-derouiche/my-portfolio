@@ -136,7 +136,7 @@ describe("Hero assembly accessibility", () => {
     render(<Hero />);
     const first = heroText();
     expect(first).toMatch(
-      /^Open to international relocation · Available January 2027 ?Nesrine Derouiche ?AI & Software Engineer.*Final-year Computer Engineering student.*View my work ?LinkedIn.*nesrine\.derouiche15@gmail\.com/,
+      /^Open to international relocation · Available January 2027 ?Nesrine Derouiche ?AI & Software Engineer.*Final-year Computer Engineering student.*View my work ?GitHub ?LinkedIn ?nesrine\.derouiche15@gmail\.com ?Copy email address/,
     );
     await flush();
     expect(heroText()).toBe(first);
