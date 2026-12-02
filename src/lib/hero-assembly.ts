@@ -20,7 +20,10 @@ export const HERO_ASSEMBLY_ENABLED = true;
 /** The cursor sequence needs room and a real mouse: 768px+ with a fine, hovering pointer. */
 export const CURSOR_MEDIA = "(min-width: 768px) and (hover: hover) and (pointer: fine)";
 
-/** Pieces in the order the cursors take them (DOM order differs: the phone panel comes first). */
+/**
+ * Pieces in the order the cursors take them (DOM order differs: the phone panel comes first).
+ * The identity line ([data-hero-identity]) is not dragged: its words rise from their masks instead.
+ */
 export const PIECES = ["[data-hero-badge]", "[data-hero-line]", "[data-hero-in]", "[data-hero-phone]", "[data-phone-float]"];
 
 /** Demo cursor labels: roles only, never names. A fourth cursor (if any) has no label. */
@@ -286,7 +289,10 @@ export function resetAssemblyForTests() {
   played = false;
 }
 
-/** Mobile / touch fallback: fade and rise, no cursors, no hover. 8 pieces finish in 1.4 s (< 2 s). */
+/** Identity line: each word rises from below its mask (yPercent), staggered. Same in the assembly and the fade-up. */
+export const REVEAL = { from: 110, duration: 0.7, stagger: 0.08, ease: "expo.out" } as const;
+
+/** Mobile / touch fallback: fade and rise, no cursors, no hover. 7 pieces finish in 1.3 s (< 2 s). */
 export const FADE = { rise: 12, duration: 0.7, stagger: 0.1 } as const;
 
 /** Pieces for the fade-up: the tags ride along with the phone instead of moving on their own. */
@@ -477,9 +483,18 @@ export function createAssembly(
     tl.to(cur.el, { scale: 1, autoAlpha: 0, duration: TIMING.release, ease: "power1.out" }, r);
   });
 
+  // Identity line: the words rise from their masks once the name lines have landed (it is not dragged:
+  // its words are what moves). Reverses with everything else.
+  const words = Array.from(hero.querySelectorAll<HTMLElement>("[data-identity-word]"));
+  if (words.length) {
+    const at = pieces.filter((p) => p.el.hasAttribute("data-hero-line")).at(-1)?.release ?? 0;
+    tl.fromTo(words, { yPercent: REVEAL.from }, { yPercent: 0, duration: REVEAL.duration, stagger: REVEAL.stagger, ease: REVEAL.ease }, at);
+  }
+
   // Rest states. At 1 the pieces are cleared to their untouched layout; below 1 they are layers.
   let atRest = false;
   const toRest = () => {
+    gsap.set(words, { clearProps: "transform" });
     pieces.forEach((p) => {
       p.el.style.willChange = "";
       if (p.keep) gsap.set(p.el, { x: 0, y: 0, rotation: 0 });
