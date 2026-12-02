@@ -40,6 +40,15 @@ export const ITEM_DURATION = TIMING.approach + TIMING.grab + TIMING.drag + TIMIN
 /** Overshoot of the drag ease: back.out(0.6) peaks ~1.25% past the target (limit 2%). */
 export const DRAG_EASE = "back.out(0.6)";
 
+/** Hero off screen for longer than this (ms): snap to the final layout instead of resuming. */
+export const OFFSCREEN_SNAP_MS = 2000;
+
+/** Same skip inputs as the intro: click, key, wheel, touch. */
+export const SKIP_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+
+/** Pressing one of these holds the sequence still; it skips on release, so the click lands where it began. */
+const INTERACTIVE = "a[href], button, [role='button'], summary, label, select, input, textarea";
+
 export type Vec = { x: number; y: number };
 export type Box = { left: number; top: number; right: number; bottom: number };
 export type Displacement = { x: number; y: number; rotation: number };
@@ -139,6 +148,8 @@ export type Assembly = {
   layer: HTMLElement;
   /** jump to the final layout at once (cursors fade out) */
   skip: () => void;
+  /** pause reasons in effect ("offscreen", "hidden", "press") */
+  readonly paused: ReadonlySet<string>;
   /** undo everything without calling onDone (unmount / breakpoint change) */
   destroy: () => void;
   readonly done: boolean;
@@ -162,6 +173,24 @@ export const FADE = { rise: 12, duration: 0.7, stagger: 0.1 } as const;
 /** Pieces for the fade-up: the tags ride along with the phone instead of moving on their own. */
 export function fadePieces(hero: HTMLElement): HTMLElement[] {
   return collectPieces(hero).filter((el) => !el.hasAttribute("data-phone-float"));
+}
+
+/**
+ * Layout of the pieces relative to the hero, ignoring transforms and scroll (offset* values).
+ * Changes only when the layout itself changes (resize, rotation, reflow).
+ */
+export function layoutSignature(hero: HTMLElement, els: HTMLElement[]): string {
+  return els
+    .map((el) => {
+      let x = 0;
+      let y = 0;
+      for (let e: HTMLElement | null = el; e && e !== hero; e = e.offsetParent as HTMLElement | null) {
+        x += e.offsetLeft;
+        y += e.offsetTop;
+      }
+      return [x, y, el.offsetWidth, el.offsetHeight].map(Math.round).join(",");
+    })
+    .join("|");
 }
 
 /** The hero pieces in assembly order. */
@@ -250,6 +279,13 @@ export function createAssembly(hero: HTMLElement, onDone: () => void): Assembly 
     gsap.set(p.el, { x: p.d.x, y: p.d.y, rotation: p.d.rotation });
   });
 
+  const els = pieces.map((p) => p.el);
+  const signature = layoutSignature(hero, els);
+  const paused = new Set<string>();
+  const shift: Vec = { x: 0, y: 0 }; // how far the hero has moved since the start (scroll)
+  let lastScroll = -Infinity;
+  let offscreenSince = 0;
+
   let done = false;
   const reset = () => {
     pieces.forEach((p) => {
@@ -264,6 +300,7 @@ export function createAssembly(hero: HTMLElement, onDone: () => void): Assembly 
     if (done) return;
     done = true;
     played = true;
+    unlisten();
     tl.kill();
     reset();
     if (fadeCursors) gsap.to(layer, { autoAlpha: 0, duration: 0.15, ease: "none", onComplete: () => layer.remove() });
@@ -271,7 +308,105 @@ export function createAssembly(hero: HTMLElement, onDone: () => void): Assembly 
     onDone();
   };
 
-  const tl = gsap.timeline({ onComplete: () => finish(false) });
+  // Re-read where each piece's untransformed box is now (fonts settling, reflow): one batch of reads.
+  // Centre = box centre minus the live translate (rotation is about the centre, so it drops out).
+  const remeasure = () => {
+    const h = hero.getBoundingClientRect();
+    shift.x = h.left - hr.left;
+    shift.y = h.top - hr.top;
+    const boxes = pieces.map((p) => ({ r: p.el.getBoundingClientRect(), w: p.el.offsetWidth }));
+    pieces.forEach((p, i) => {
+      const { r, w } = boxes[i];
+      if (!r.width) return;
+      const x = Number(gsap.getProperty(p.el, "x")) || 0;
+      const y = Number(gsap.getProperty(p.el, "y")) || 0;
+      p.c = { x: r.left + r.width / 2 - x - shift.x, y: r.top + r.height / 2 - y - shift.y };
+      p.g = grabPoint(p.c, w);
+    });
+  };
+
+  const setPaused = (reason: string, on: boolean) => {
+    if (on) paused.add(reason);
+    else paused.delete(reason);
+    tl.paused(paused.size > 0);
+  };
+
+  // ---- Skip: same inputs as the intro ----
+  const onSkip = (e: Event) => {
+    const target = e.target as Element | null;
+    if (e.type === "pointerdown" && target?.closest?.(INTERACTIVE)) {
+      setPaused("press", true); // hold still under the press; skip on release
+      return;
+    }
+    finish(true);
+  };
+  const onRelease = () => paused.has("press") && finish(true);
+
+  // ---- Off screen: pause; back within 2 s resumes, longer snaps to the end ----
+  const io =
+    typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([entry]) => {
+          if (!entry) return;
+          if (!entry.isIntersecting) {
+            if (!paused.has("offscreen")) offscreenSince = performance.now();
+            setPaused("offscreen", true);
+          } else if (paused.has("offscreen")) {
+            if (performance.now() - offscreenSince > OFFSCREEN_SNAP_MS) finish(false);
+            else setPaused("offscreen", false);
+          }
+        })
+      : null;
+
+  // ---- Hidden tab: pause, resume when visible ----
+  const onVisibility = () => setPaused("hidden", document.hidden);
+
+  // ---- Resize / rotation: re-read the layout; if it changed, snap to the final layout ----
+  let resizeFrame = 0;
+  const onResize = () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      if (layoutSignature(hero, els) !== signature) finish(false);
+      else remeasure();
+    });
+  };
+  // Size changes without a window resize (web fonts arriving): re-read the targets, keep going.
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => !done && remeasure()) : null;
+
+  // ---- Scroll: the layer follows the hero so cursors stay on their pieces ----
+  const onScroll = () => {
+    lastScroll = performance.now();
+  };
+  const track = () => {
+    if (performance.now() - lastScroll > 1200) return; // smooth scrolling settles within ~1 s
+    const h = hero.getBoundingClientRect();
+    shift.x = h.left - hr.left;
+    shift.y = h.top - hr.top;
+    gsap.set(layer, { x: shift.x, y: shift.y });
+  };
+
+  SKIP_EVENTS.forEach((t) => window.addEventListener(t, onSkip, { passive: true, capture: true }));
+  window.addEventListener("pointerup", onRelease, true);
+  window.addEventListener("pointercancel", onRelease, true);
+  window.addEventListener("resize", onResize);
+  window.addEventListener("orientationchange", onResize);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("visibilitychange", onVisibility);
+  io?.observe(hero);
+  els.forEach((el) => ro?.observe(el));
+  function unlisten() {
+    SKIP_EVENTS.forEach((t) => window.removeEventListener(t, onSkip, true));
+    window.removeEventListener("pointerup", onRelease, true);
+    window.removeEventListener("pointercancel", onRelease, true);
+    window.removeEventListener("resize", onResize);
+    window.removeEventListener("orientationchange", onResize);
+    window.removeEventListener("scroll", onScroll);
+    document.removeEventListener("visibilitychange", onVisibility);
+    cancelAnimationFrame(resizeFrame);
+    io?.disconnect();
+    ro?.disconnect();
+  }
+
+  const tl = gsap.timeline({ onComplete: () => finish(false), onUpdate: track });
   pieces.forEach((p, i) => {
     const cur = cursors[i % plan.cursors];
     const follow = () => cur.place(handle(p));
@@ -291,7 +426,7 @@ export function createAssembly(hero: HTMLElement, onDone: () => void): Assembly 
         ease: "power2.inOut",
         onStart: () => {
           const end = handle(p);
-          from = entryPoint(end, view, i);
+          from = entryPoint(end, view, i); // `view` and `end` share the start frame (layer follows scroll)
           ctrl = controlPoint(from, end, i);
         },
         onUpdate: () => cur.place(quad(from, ctrl, handle(p), proxy.t)),
@@ -318,10 +453,12 @@ export function createAssembly(hero: HTMLElement, onDone: () => void): Assembly 
     timeline: tl,
     layer,
     skip: () => finish(true),
+    paused,
     destroy: () => {
       if (done) return;
       done = true;
       if (tl.time() > 0.05) played = true; // a sequence that was under way does not start over
+      unlisten();
       tl.kill();
       reset();
       layer.remove();

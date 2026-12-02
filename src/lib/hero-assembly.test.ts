@@ -107,3 +107,87 @@ describe("assembly sequence", () => {
     expect(createAssembly(hero, () => {})).toBeNull();
   });
 });
+
+describe("assembly skip, pause and resize", () => {
+  const isFinal = (pieces: HTMLElement[]) => pieces.every((el) => el.style.transform === "");
+
+  it.each(["pointerdown", "keydown", "wheel", "touchstart"])("%s skips to the final layout", (type) => {
+    const { hero, pieces } = buildHero();
+    const onDone = vi.fn();
+    createAssembly(hero, onDone);
+    hero.querySelector("[data-hero-title]")!.dispatchEvent(new Event(type, { bubbles: true }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(isFinal(pieces)).toBe(true);
+  });
+
+  it("a press on a button holds the sequence still and skips on release, so the click lands", () => {
+    const { hero, pieces } = buildHero();
+    const a = createAssembly(hero, () => {})!;
+    const button = hero.querySelector("button")!;
+    button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(a.timeline.paused()).toBe(true);
+    expect(isFinal(pieces)).toBe(false);
+    window.dispatchEvent(new Event("pointerup"));
+    expect(a.done).toBe(true);
+    expect(isFinal(pieces)).toBe(true);
+  });
+
+  it("pauses while the tab is hidden and resumes when visible", () => {
+    const { hero } = buildHero();
+    const a = createAssembly(hero, () => {})!;
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(a.timeline.paused()).toBe(true);
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(a.timeline.paused()).toBe(false);
+  });
+
+  it("pauses off screen; back within 2 s resumes, after 2 s snaps to the end", () => {
+    let cb: IntersectionObserverCallback = () => {};
+    class IO {
+      constructor(fn: IntersectionObserverCallback) {
+        cb = fn;
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal("IntersectionObserver", IO);
+    const now = vi.spyOn(performance, "now");
+    const fire = (isIntersecting: boolean) =>
+      cb([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
+
+    const { hero } = buildHero();
+    const a = createAssembly(hero, () => {})!;
+    now.mockReturnValue(1000);
+    fire(false);
+    expect(a.timeline.paused()).toBe(true);
+    now.mockReturnValue(2500);
+    fire(true);
+    expect(a.timeline.paused()).toBe(false);
+    expect(a.done).toBe(false);
+
+    now.mockReturnValue(3000);
+    fire(false);
+    now.mockReturnValue(5500);
+    fire(true);
+    expect(a.done).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  it("snaps to the final layout when a resize changes the layout, keeps going when it does not", async () => {
+    const { hero, pieces } = buildHero();
+    const a = createAssembly(hero, () => {})!;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+    window.dispatchEvent(new Event("resize"));
+    await frame();
+    await frame();
+    expect(a.done).toBe(false);
+    Object.defineProperty(pieces[3], "offsetWidth", { configurable: true, value: 320 });
+    window.dispatchEvent(new Event("orientationchange"));
+    await frame();
+    await frame();
+    expect(a.done).toBe(true);
+    expect(isFinal(pieces)).toBe(true);
+  });
+});

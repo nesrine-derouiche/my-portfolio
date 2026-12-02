@@ -17,6 +17,7 @@ function decide(): boolean {
 export const introWillPlay = decide();
 
 let done = !introWillPlay;
+let skipped = false;
 const listeners = new Set<() => void>();
 
 /** Run `cb` when the intro hands off to the page (immediately if there is no intro). */
@@ -29,9 +30,15 @@ export function onIntroDone(cb: () => void): () => void {
   return () => listeners.delete(cb);
 }
 
-export function markIntroDone() {
+/** True when the visitor skipped the intro (click, key, wheel, touch): the hero skips its entrance too. */
+export function wasIntroSkipped() {
+  return skipped;
+}
+
+export function markIntroDone(byUser = false) {
   if (done) return;
   done = true;
+  skipped = byUser;
   listeners.forEach((cb) => cb());
   listeners.clear();
 }

@@ -4,6 +4,8 @@ import { mockMedia } from "@/test/media";
 import { gsap } from "@/lib/gsap";
 import { resetAssemblyForTests, FADE } from "@/lib/hero-assembly";
 
+const intro = vi.hoisted(() => ({ skipped: false }));
+
 // No intro in these tests: the hero entrance starts at once.
 vi.mock("@/lib/intro", () => ({
   introWillPlay: false,
@@ -12,7 +14,7 @@ vi.mock("@/lib/intro", () => ({
     return () => {};
   },
   markIntroDone: () => {},
-  wasIntroSkipped: () => false,
+  wasIntroSkipped: () => intro.skipped,
 }));
 
 const { Hero } = await import("./Hero");
@@ -23,6 +25,7 @@ const pieces = () => Array.from(document.querySelectorAll<HTMLElement>(PIECES));
 const flush = () => Promise.resolve();
 
 afterEach(() => {
+  intro.skipped = false;
   cleanup();
   resetAssemblyForTests();
   document.body.innerHTML = "";
@@ -46,5 +49,16 @@ describe("Hero entrance on touch / mobile", () => {
       { timeout: 2500, interval: 50 },
     );
     expect(document.querySelector(".hero-cursors")).toBeNull();
+  });
+});
+
+describe("Hero entrance when the intro was skipped", () => {
+  it("skips the assembly too: final layout, no cursors, identity line still scrambles", async () => {
+    mockMedia({ fine: true, reduce: false });
+    intro.skipped = true;
+    render(<Hero />);
+    await flush();
+    expect(document.querySelector(".hero-cursors")).toBeNull();
+    expect(pieces().every((el) => el.style.transform === "")).toBe(true);
   });
 });
