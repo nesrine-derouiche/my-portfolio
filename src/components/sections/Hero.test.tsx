@@ -119,9 +119,10 @@ describe("Hero assembly accessibility", () => {
     expect(layer.getAttribute("aria-hidden")).toBe("true");
     expect(layer.querySelectorAll(FOCUSABLE)).toHaveLength(0);
     expect(document.querySelectorAll(FOCUSABLE).length).toBe(stopsBefore);
-    // Labels are roles, not people.
+    // Labels are what the pieces stand for, from the CV; never people.
     const labels = Array.from(layer.querySelectorAll(".hero-cursor-label"), (l) => l.textContent);
-    labels.forEach((l) => expect(["Designer", "Engineer", "Reviewer"]).toContain(l));
+    expect(labels.length).toBeGreaterThan(0);
+    labels.forEach((l) => expect(["Full-stack", "AI integration", "Mobile", "Node.js"]).toContain(l));
     // No piece is hidden from assistive tech while it is out of place.
     pieces().forEach((el) => {
       expect(el.closest("[aria-hidden='true']") === null || el.hasAttribute("data-hero-phone")).toBe(true);

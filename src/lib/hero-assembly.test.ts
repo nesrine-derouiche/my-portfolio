@@ -67,8 +67,8 @@ describe("assembly plan", () => {
     }
   });
 
-  it("uses role labels only", () => {
-    expect([...LABELS]).toEqual(["Designer", "Engineer", "Reviewer"]);
+  it("labels cursors with the CV's own wording only", () => {
+    expect([...LABELS]).toEqual(["Full-stack", "AI integration", "Mobile", "Node.js"]);
   });
 });
 
