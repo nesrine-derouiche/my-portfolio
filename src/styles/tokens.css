@@ -97,8 +97,9 @@
   --section-alt: 0 5% 12%;
   --primary-text: 5 65% 57%;   /* coral already passes on the dark ground (4.5:1) */
   --focus-ring: var(--primary-text);
-  --trail: var(--primary);
-  --trail-echo-alpha: 0.5;
+  /* Blush, not coral: the hero panel and buttons stay coral in dark mode and would hide it */
+  --trail: var(--brand-background);
+  --trail-echo-alpha: 0.4;
 }
 
 @media (prefers-reduced-motion: reduce) {
