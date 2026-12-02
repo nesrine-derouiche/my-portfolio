@@ -108,7 +108,7 @@ Mobile was 76 (LCP 5.4 s) at the start of Phase 4; the fixes below brought it to
 | Chromium desktop + mobile emulation | Pass (all checks above) |
 | WebKit desktop 1440 | Pass: intro once/skip, fixed nav hide/show, progress bar, back-to-top, nav jump + focus, copy + fallback, reduced motion, no errors |
 | WebKit iPhone emulation (390, touch, iOS UA) | Pass: same, plus mobile menu jump; back-to-top fully on screen |
-| Firefox | **Not tested: launch blocked.** Playwright's Firefox 159 (r1578) was installed to `~/Library/Caches/ms-playwright/firefox-1578` (outside the repo). The binary runs (`--version` works), but every headless launch from the agent's shell exits with "Could not find profile folder", including a plain `firefox -headless -profile <dir>` and `-CreateProfile` without Playwright. It is an environment restriction of the agent shell, not the site. Run the Firefox pass from a normal terminal. |
+| Firefox | **Not tested yet.** Correction: the Playwright that `npx playwright` resolves here is 1.64.0 (in `~/node_modules`), which expects **firefox-1555 (Firefox 157)**; that build is installed and runs (`--version` prints 157.0). An earlier note said it expected r1578: that came from a different, cached 1.66 alpha and was wrong. Headless launches from the agent's shell still exit with "Could not find profile folder". The owner runs `qa/firefox-check.mjs` locally (steps in QA-FIREFOX.md, both git-ignored); the script prints a header before launching and, if launch fails, exits 2 with unverified results and the browser log. |
 
 ### Functionality and links
 
