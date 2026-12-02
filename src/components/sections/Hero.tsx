@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Mail, Github } from "lucide-react";
 import { scrollToTarget } from "@/lib/scroll";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { gsap, ScrollTrigger, SplitText, EASE, DUR, STAGGER } from "@/lib/gsap";
 import { introWillPlay, onIntroDone } from "@/lib/intro";
 import { TextScramble } from "@/components/ui/text-scramble";
 import { magnetic } from "@/lib/motion";
+import { CURSOR_MEDIA, HERO_ASSEMBLY_ENABLED, assemblyPlayed, createAssembly, type Assembly } from "@/lib/hero-assembly";
 
 // Source: CV header (AUDIT.md §9, row 1)
 const LINKEDIN = "https://www.linkedin.com/in/nesrine-derouiche/";
@@ -17,35 +18,68 @@ const EMAIL = "nesrine.derouiche15@gmail.com";
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const phone = useRef<HTMLDivElement>(null);
-  const [introDone, setIntroDone] = useState(!introWillPlay);
-  useEffect(() => onIntroDone(() => setIntroDone(true)), []);
+  // The identity line scrambles once the entrance has landed (reduced motion: final text at once).
+  const [scramble, setScramble] = useState({ on: false, delay: 450 });
 
   useGsap(({ motion, desktop }) => {
     const el = root.current;
     if (!el || !motion) return;
     const q = gsap.utils.selector(el);
+    const cleanups: Array<() => void> = [];
+    // Pointer tilt and tag parallax wait until the pieces are home (they share those transforms).
+    let settled = true;
 
-    // --- Entry ---
-    // When the intro plays, its curtain covers the hero, so the type is left fully composed
-    // underneath and the wipe reveals it: the text paints on first render (keeps mobile LCP early).
-    // Without the intro (repeat visits) the name rises from its mask, identity follows, CTAs last.
-    const intro = gsap.timeline({ paused: true, defaults: { ease: EASE.out } });
-    if (!introWillPlay) {
-      const split = SplitText.create(q("[data-hero-title]")[0], { type: "lines", mask: "lines" });
-      intro
-        .from(q("[data-hero-badge]"), { y: 16, autoAlpha: 0, duration: 0.8 }, 0)
-        .from(split.lines, { yPercent: 110, duration: 1.1, stagger: STAGGER }, 0.05)
-        .from(q("[data-hero-in]"), { y: 20, autoAlpha: 0, stagger: STAGGER, duration: 0.8 }, 0.35)
-        .add(() => split.revert(), 1.5);
-    }
-    intro
-      .from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1 }, 0)
-      .from(
-        q("[data-phone-tilt]"),
-        { rotationY: -40, rotationX: 12, y: 80, autoAlpha: 0, duration: DUR.hero },
-        0,
+    if (HERO_ASSEMBLY_ENABLED && window.matchMedia(CURSOR_MEDIA).matches) {
+      // --- Entry (desktop): demo cursors assemble the hero; replaces the text/phone entrance ---
+      // The text stays painted from first render (transform only), so LCP is unaffected.
+      settled = false;
+      const land = () => {
+        settled = true;
+        setScramble({ on: true, delay: 120 });
+      };
+      const panel = gsap.timeline({ paused: true }).from(q("[data-hero-panel]"), { autoAlpha: 0, duration: 1, ease: EASE.out });
+      let assembly: Assembly | null = null;
+      let cancelled = false;
+      cleanups.push(
+        onIntroDone(() => {
+          panel.play();
+          // A microtask (still before the next paint): the hand-off runs inside the intro's GSAP
+          // callback, and tweens created there would belong to the intro and be reverted with it.
+          queueMicrotask(() => {
+            if (cancelled) return;
+            assembly = assemblyPlayed() ? null : createAssembly(el, land);
+            if (!assembly) land();
+          });
+        }),
+        () => {
+          cancelled = true;
+          assembly?.destroy();
+        },
       );
-    const cleanups: Array<() => void> = [onIntroDone(() => intro.play())];
+    } else {
+      cleanups.push(onIntroDone(() => setScramble({ on: true, delay: 450 })));
+      // --- Entry ---
+      // When the intro plays, its curtain covers the hero, so the type is left fully composed
+      // underneath and the wipe reveals it: the text paints on first render (keeps mobile LCP early).
+      // Without the intro (repeat visits) the name rises from its mask, identity follows, CTAs last.
+      const intro = gsap.timeline({ paused: true, defaults: { ease: EASE.out } });
+      if (!introWillPlay) {
+        const split = SplitText.create(q("[data-hero-title]")[0], { type: "lines", mask: "lines" });
+        intro
+          .from(q("[data-hero-badge]"), { y: 16, autoAlpha: 0, duration: 0.8 }, 0)
+          .from(split.lines, { yPercent: 110, duration: 1.1, stagger: STAGGER }, 0.05)
+          .from(q("[data-hero-in]"), { y: 20, autoAlpha: 0, stagger: STAGGER, duration: 0.8 }, 0.35)
+          .add(() => split.revert(), 1.5);
+      }
+      intro
+        .from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1 }, 0)
+        .from(
+          q("[data-phone-tilt]"),
+          { rotationY: -40, rotationX: 12, y: 80, autoAlpha: 0, duration: DUR.hero },
+          0,
+        );
+      cleanups.push(onIntroDone(() => intro.play()));
+    }
 
     // --- Ambient grain on the coral field: runs only while the hero is on screen ---
     ScrollTrigger.create({
@@ -82,6 +116,7 @@ export function Hero() {
         depth: 18 + i * 10,
       }));
       const onMove = (e: PointerEvent) => {
+        if (!settled) return;
         const nx = e.clientX / window.innerWidth - 0.5;
         const ny = e.clientY / window.innerHeight - 0.5;
         ry(nx * 24);
@@ -132,13 +167,16 @@ export function Hero() {
         </a>
 
         <h1 data-hero-title className="text-display-xl font-display">
-          Nesrine
-          <br />
-          Derouiche
+          <span data-hero-line className="block">
+            Nesrine
+          </span>{" "}
+          <span data-hero-line className="block">
+            Derouiche
+          </span>
         </h1>
         <p data-hero-in className="mt-6 font-display text-display-md text-primary-text">
           {/* Scrambles once the intro has handed off and the line has faded in */}
-          <TextScramble text="AI & Software Engineer" active={introDone} delay={450} />
+          <TextScramble text="AI & Software Engineer" active={scramble.on} delay={scramble.delay} />
         </p>
         <p data-hero-in className="mt-5 max-w-xl text-lg text-foreground md:text-xl">
           Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered

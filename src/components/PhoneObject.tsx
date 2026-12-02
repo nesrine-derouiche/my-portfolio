@@ -13,7 +13,7 @@ const stack = ["Angular", "Next.js", "Flutter", "Node.js"];
  */
 export const PhoneObject = forwardRef<HTMLDivElement>(function PhoneObject(_, ref) {
   return (
-    <div ref={ref} className="[perspective:1400px]" aria-hidden="true">
+    <div ref={ref} data-hero-phone className="[perspective:1400px]" aria-hidden="true">
       <div data-phone-tilt className="[transform-style:preserve-3d] will-change-transform">
         <div
           data-phone-body

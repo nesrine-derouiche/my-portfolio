@@ -38,6 +38,8 @@
      darker than the coral hero panel; the echo pass is drawn at this fraction of it. */
   --trail: var(--primary-text);
   --trail-echo-alpha: 0.35;
+  /* Hero demo cursors use --trail too; a held piece gets this soft lift shadow (CSS drop-shadow). */
+  --grab-shadow: 0 10px 14px hsl(var(--trail) / 0.28);
 
   /* ---- Shape ---------------------------------------------------------- */
   --radius: 0.75rem;               /* lg; md = radius-2px, sm = radius-4px */
@@ -100,6 +102,7 @@
   /* Blush, not coral: the hero panel and buttons stay coral in dark mode and would hide it */
   --trail: var(--brand-background);
   --trail-echo-alpha: 0.4;
+  --grab-shadow: 0 10px 16px hsl(var(--trail) / 0.18);
 }
 
 @media (prefers-reduced-motion: reduce) {
