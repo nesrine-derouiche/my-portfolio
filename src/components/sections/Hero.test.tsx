@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { mockMedia } from "@/test/media";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { fakeScroll } from "@/test/scroll";
 import { resetAssemblyForTests, FADE } from "@/lib/hero-assembly";
 
 const intro = vi.hoisted(() => ({ skipped: false }));
@@ -25,6 +26,7 @@ const pieces = () => Array.from(document.querySelectorAll<HTMLElement>(PIECES));
 const flush = () => Promise.resolve();
 
 afterEach(() => {
+  ScrollTrigger.getAll().forEach((t) => t.kill());
   intro.skipped = false;
   vi.restoreAllMocks();
   cleanup();
@@ -66,6 +68,26 @@ describe("Hero entrance when the intro was skipped", () => {
   });
 });
 
+describe("Hero on touch while scrolling", () => {
+  it("fades the pieces out as the hero leaves and back in on the way up, with the same values and no jump", async () => {
+    mockMedia({ fine: false, reduce: false });
+    render(<Hero />);
+    await flush();
+    await runAll();
+    const scroll = fakeScroll(document.querySelector("section")!, { width: 390, height: 844 });
+    ScrollTrigger.refresh();
+    const stops = Array.from({ length: 85 }, (_, k) => k * 10).concat(844);
+    const read = () => pieces().map((el) => Math.round(Number(el.style.opacity || 1) * 1000) / 1000);
+    const down = stops.map((y) => (scroll.to(y), read()));
+    const up = [...stops].reverse().map((y) => (scroll.to(y), read())).reverse();
+    expect(up).toEqual(down);
+    expect(down[0].every((o) => o === 1)).toBe(true);
+    expect(down.at(-1)!.every((o) => o === 0)).toBe(true);
+    // Each 10px of scroll moves any piece's opacity by at most 0.2: a fade, not a cut.
+    down.slice(1).forEach((row, k) => row.forEach((o, i) => expect(Math.abs(o - down[k][i])).toBeLessThanOrEqual(0.2)));
+  });
+});
+
 /** jsdom has no layout: give every element the same on-screen box so the assembly has pieces. */
 function fakeLayout() {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -104,6 +126,39 @@ describe("Hero under reduced motion", () => {
     });
     document.querySelectorAll<HTMLElement>("[data-identity-word]").forEach((w) => expect(w.style.transform).toBe(""));
     expect(document.querySelector("[data-hero-identity] .sr-only")!.textContent).toBe("AI & Software Engineer");
+  });
+});
+
+describe("Hero under reduced motion while scrolling", () => {
+  it("sets up no scroll animation and moves nothing at any scroll position", async () => {
+    mockMedia({ fine: true, reduce: true });
+    fakeLayout();
+    render(<Hero />);
+    await flush();
+    expect(ScrollTrigger.getAll()).toHaveLength(0);
+    const scroll = fakeScroll(document.querySelector("section")!);
+    for (const y of [0, 300, 600, 900, 0]) {
+      scroll.to(y);
+      pieces().forEach((el) => expect(el.style.transform).toBe(""));
+      document.querySelectorAll<HTMLElement>("[data-identity-word]").forEach((w) => expect(w.style.transform).toBe(""));
+    }
+  });
+});
+
+describe("Hero identity line", () => {
+  it("gives assistive tech one string while the words are split for the reveal", async () => {
+    mockMedia({ fine: true, reduce: false });
+    fakeLayout();
+    render(<Hero />);
+    await flush();
+    const line = document.querySelector<HTMLElement>("[data-hero-identity]")!;
+    const spoken = line.cloneNode(true) as HTMLElement;
+    spoken.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove());
+    expect(spoken.textContent).toBe("AI & Software Engineer");
+    expect(line.querySelectorAll("[data-identity-word]")).toHaveLength(4);
+    expect(line.querySelector("[data-identity-word]")!.closest("[aria-hidden='true']")).not.toBeNull();
+    // Mid-assembly the words are below their masks, yet the spoken string is unchanged.
+    expect(heroText()).toMatch(/Nesrine Derouiche ?AI & Software Engineer ?Final-year/);
   });
 });
 
