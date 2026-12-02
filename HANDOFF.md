@@ -34,7 +34,7 @@ What changed
 - Theme: `--trail` and `--trail-echo-alpha` in tokens.css. Light: `--primary-text` deep coral (#b13125), visible on blush and darker than the coral hero panel. Dark: blush (`--brand-background`), because the hero panel and primary buttons stay coral in dark mode and a coral trail vanished there. A MutationObserver on `<html>` re-reads the tokens, so a fading stroke recolours on a theme switch without a reload.
 - States: links/buttons make new stroke slightly thicker (+35%) and brighter; pressing thickens it briefly (+45%, eased back on release); text, project media and drag areas leave it unchanged. No ring, circle or label.
 
-Native cursor decision: **the native arrow stays visible.** In the reference recording the system arrow is drawn at the head of the line and the two are easy to tell apart, so nothing hides the cursor.
+Native cursor decision: **the native arrow stays visible** (confirmed by the owner, 2026-12-02). In the reference recording the system arrow is drawn at the head of the line and the two are easy to tell apart, so nothing hides the cursor.
 
 Reduced motion and touch: with `prefers-reduced-motion: reduce` the trail is not drawn at all and no canvas is created; the normal system cursor is all there is. Touch / coarse pointers: no canvas, no listeners doing work. Switching either setting mid-session tears the trail down or brings it back.
 
@@ -68,7 +68,6 @@ Differences from the reference that were kept
 - **Award issuer:** "2nd Place - Best Video Game Design" still shows the site's issuer "Competition 2023". There's no certificate image, so the competition name can't be checked. Please name it or supply the certificate (AUDIT.md C6).
 - **Generative AI certificate:** "Career Essentials in Generative AI" (Microsoft & LinkedIn, 2024) has no image in the repo. The site text and its LinkedIn Learning link are kept unverified.
 - **Canonical domain:** Dev Tunnels URL vs `nesrine-derouiche.is-a.dev`.
-- **Pen trail, native cursor:** kept visible (see the pen-trail section). Say if you would rather hide it while the trail is active.
 - **Pen trail, echo layer:** the brief describes a faint offset second line, but I could not see one in the reference recording at full resolution. It is implemented at low strength; set `--trail-echo-alpha: 0` in tokens.css to remove it.
 - **Pen trail, Firefox:** not run in Firefox from here (same launch problem as above). QA check 9 in `qa/firefox-check.mjs` and the manual list in QA-FIREFOX.md now test the trail.
 
