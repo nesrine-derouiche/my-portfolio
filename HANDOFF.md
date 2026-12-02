@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Magnetic | `magnetic.tsx` | Contact copy-email button | ~80px reach, elastic return; fine pointer + motion only |
 | CopyEmailButton | `copy-email-button.tsx` | Contact | Polite live region; mailto fallback, never claims a failed copy |
-| TiltCard | `tilt-card.tsx` | Featured project panels | ≤8°, sheen; replaces the old TiltField (removed); sets no cursor state |
+| TiltCard | `tilt-card.tsx` | Featured project panels | ≤8°, sheen; replaces the old TiltField (removed); sets no cursor state (the dot + ring cursor was later replaced by the pen trail) |
 | TextReveal | `text-reveal.tsx` | Every section heading (via SectionHeading) | Splits an aria-hidden copy only; sr-only full string |
 | TextScramble | `text-scramble.tsx` | Hero "AI & Software Engineer" | Once per view, after the intro; sr-only final text; no layout shift |
 | ImageReveal | `image-reveal.tsx` | Not used yet | Ready for real project screenshots (alt + width/height required) |
@@ -24,6 +24,39 @@ Shared helpers: `lib/pointer.ts` (`fineMotionEnabled`, `prefersReducedMotion`, `
 - Focus ring: animates `outline-offset` on focus. Outline is not layout, so nothing shifts; static under reduced motion.
 - ImageReveal: `clip-path` wipe, as the brief specifies; once per image on enter, off under reduced motion.
 
+## Pen-trail cursor (2026-12-02, replaces the dot + ring cursor)
+
+What changed
+- Removed the dot + ring cursor, its link/text/media/drag states and CSS (`ff44ad3`). Magnetic, tilt, text and press components untouched.
+- New: `src/lib/pen-trail.ts` (engine) + `src/components/PenTrailCursor.tsx` (mount). One fixed full-viewport canvas, `pointer-events: none`, `aria-hidden`, z-index 90 (above content, header and progress bar; below the intro). Own `requestAnimationFrame` loop, separate from GSAP/ScrollSmoother; reads the raw pointer.
+- Stroke: a pen point eases toward the pointer (about 26 ms behind: 13 px at 0.5 px/ms, 27 px at 1 px/ms); samples joined with midpoint quadratic curves (no corners); width 2.8 px, slightly thicker when slow and thinner when fast (0.8–1.15×), tapering with age; points age out over 1.4 s while moving (buffer 200 points); once the pen stops adding points the whole stroke fades over 0.8 s (measured: gone 0.75 s after stopping). A faint echo pass sits 1.6/1.3 px offset under the main stroke.
+- Clears on scroll (same frame the page moves, so it reads as part of the scroll) and when the tab is hidden; redraws at once on resize; canvas matches devicePixelRatio (capped at 2). The loop stops when nothing is left to draw.
+- Theme: `--trail` and `--trail-echo-alpha` in tokens.css. Light: `--primary-text` deep coral (#b13125), visible on blush and darker than the coral hero panel. Dark: blush (`--brand-background`), because the hero panel and primary buttons stay coral in dark mode and a coral trail vanished there. A MutationObserver on `<html>` re-reads the tokens, so a fading stroke recolours on a theme switch without a reload.
+- States: links/buttons make new stroke slightly thicker (+35%) and brighter; pressing thickens it briefly (+45%, eased back on release); text, project media and drag areas leave it unchanged. No ring, circle or label.
+
+Native cursor decision: **the native arrow stays visible.** In the reference recording the system arrow is drawn at the head of the line and the two are easy to tell apart, so nothing hides the cursor.
+
+Reduced motion and touch: with `prefers-reduced-motion: reduce` the trail is not drawn at all and no canvas is created; the normal system cursor is all there is. Touch / coarse pointers: no canvas, no listeners doing work. Switching either setting mid-session tears the trail down or brings it back.
+
+Not added: no sparkle or other shape. The four-point star in the reference belongs to that template's hero orbit decoration, not to the cursor.
+
+Licence: no library, component or code used. The trail was written from scratch after studying the reference recording only (21st.dev template, technique only). No new npm dependency.
+
+Measured (production build, headless Chromium 1440x900, 120 Hz)
+- Drawing a ~3 s loop + figure-eight: 361 frames, average 8.3 ms, p95 9.2 ms (light) / 8.6 ms (dark), worst 9.4 ms, no frame over 20 ms, 0 long tasks, 0 layouts.
+- Idle (5 s after the stroke faded): 74 ms/s task time, the same as a page where the mouse never moved (73.6 ms/s). That cost is the existing hero/GSAP animation, not the trail; the trail requests no frames while idle.
+- Clicks through a live trail: nav link (jumps to Contact and focuses it), Contact links, "Copy email address" ("Email copied"), four project GitHub links (each opened). No canvas under reduced motion or with touch emulation.
+- Recordings and stills (not committed): `qa/trail-recordings/` (trail-light.webm, trail-dark.webm, side-by-side-*.png, still-1440/390-*.png, scroll-clear-sequence.png).
+
+Differences from the reference that were kept
+| Reference | Here | Why |
+|---|---|---|
+| Straight segments with visible darker joints | Smoothed curves, no joint dots | The brief asks for smooth, hand-drawn curves |
+| Periwinkle blue | Deep coral (light) / blush (dark) | Site palette; the reference colours are not to be copied |
+| No offset echo line visible at full resolution | Faint echo pass (0.35 light / 0.4 dark) | Requested in the brief; kept subtle. Can be removed by setting `--trail-echo-alpha: 0` (see open question) |
+| Width response to speed not measurable in the video | Subtle (0.8–1.15×) | Requested in the brief |
+| Thin line, about 2.5 px at the head | 2.8 px at the head | A little heavier so it reads at normal brightness on blush and on dark |
+
 ## Open questions for the owner
 
 - **`twitter:site` handle:** `@nesrine_derouiche` was in `index.html` with no source (not in the CV, LinkedIn not readable, no link on GitHub). It was removed in `9956e86`. Restore it if you confirm the account is hers.
@@ -35,6 +68,9 @@ Shared helpers: `lib/pointer.ts` (`fineMotionEnabled`, `prefersReducedMotion`, `
 - **Award issuer:** "2nd Place - Best Video Game Design" still shows the site's issuer "Competition 2023". There's no certificate image, so the competition name can't be checked. Please name it or supply the certificate (AUDIT.md C6).
 - **Generative AI certificate:** "Career Essentials in Generative AI" (Microsoft & LinkedIn, 2024) has no image in the repo. The site text and its LinkedIn Learning link are kept unverified.
 - **Canonical domain:** Dev Tunnels URL vs `nesrine-derouiche.is-a.dev`.
+- **Pen trail, native cursor:** kept visible (see the pen-trail section). Say if you would rather hide it while the trail is active.
+- **Pen trail, echo layer:** the brief describes a faint offset second line, but I could not see one in the reference recording at full resolution. It is implemented at low strength; set `--trail-echo-alpha: 0` in tokens.css to remove it.
+- **Pen trail, Firefox:** not run in Firefox from here (same launch problem as above). QA check 9 in `qa/firefox-check.mjs` and the manual list in QA-FIREFOX.md now test the trail.
 
 ## Content notes
 
@@ -85,7 +121,7 @@ Mobile was 76 (LCP 5.4 s) at the start of Phase 4; the fixes below brought it to
 
 - Scripted scroll through the whole page: 423 frames, average 8.3 ms, p95 9.0 ms, p99 10.1 ms, worst 10.4 ms; no frame over 20 ms, no long tasks during scroll.
 - Intro: one 73 ms long task at page start (initial React render + GSAP setup, unthrottled). Accepted; Lighthouse TBT is 0–70 ms.
-- CLS over load, intro, scramble, reveals, cursor and a full scroll: 0.0015 (nav text on web-font swap).
+- CLS over load, intro, scramble, reveals, cursor (then dot + ring; the pen trail is a canvas and adds no layout) and a full scroll: 0.0015 (nav text on web-font swap).
 
 ### Accessibility
 
@@ -93,12 +129,12 @@ Mobile was 76 (LCP 5.4 s) at the start of Phase 4; the fixes below brought it to
 - Contrast checker (every visible text node, real background, inherited opacity) at 1440 and 390, light and dark, including the coral Contact band, blush sections, ink footer and the open mobile menu: **0 failures** after fixes. Before fixes: About dimmed lines 1.42:1, dimmed coral terms 2.49:1, date separators 2.31:1.
 - Headings: one h1, eight h2, h3/h4 below, no skipped levels. Images: logo and profile photo decorative (alt=""), project placeholders aria-hidden.
 - Keyboard, whole page: 49 stops forward and backward, every stop has the 2px ring and is in view; no hidden-but-focusable elements. Mobile menu traps focus, page behind is inert, Escape returns focus to the menu button.
-- Reduced motion: no intro, native scroll, no pins, no hidden text, no infinite animations, cursor follows the pointer exactly.
+- Reduced motion: no intro, native scroll, no pins, no hidden text, no infinite animations, system cursor only (originally "cursor follows the pointer exactly"; the pen trail now draws nothing and creates no canvas under reduced motion).
 
 ### Responsive and touch
 
 - 360, 390, 768 (touch), 1024, 1280, 1440 and landscape 844x390: no horizontal overflow (measured as scrollWidth vs clientWidth and innerWidth vs viewport, which also catches mobile zoom-out).
-- Touch: no custom cursor, no tilt, no magnetic pull; nothing is hover-only.
+- Touch: no custom cursor or pen-trail canvas, no tilt, no magnetic pull; nothing is hover-only.
 - Tap targets on touch layouts: all >= 44px (inline text links inside paragraphs excepted).
 
 ### Browsers
