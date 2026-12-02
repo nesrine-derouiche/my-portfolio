@@ -180,6 +180,14 @@
 .delay-400 { animation-delay: 400ms; }
 .delay-500 { animation-delay: 500ms; }
 
+/* ---- Pen-trail cursor (src/components/PenTrailCursor.tsx) --------------- */
+.pen-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 90; /* above content, header (70) and progress bar (80); below the intro (400) */
+  pointer-events: none;
+}
+
 /* ---- Hero ambient grain (static under reduced motion, paused off-screen) ---- */
 .hero-grain {
   /* position comes from utilities (relative / lg:absolute) */

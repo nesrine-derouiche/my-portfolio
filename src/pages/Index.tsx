@@ -1,6 +1,7 @@
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Intro } from "@/components/Intro";
+import { PenTrailCursor } from "@/components/PenTrailCursor";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { Navigation } from "@/components/Navigation";
 import { Hero } from "@/components/sections/Hero";
@@ -21,6 +22,7 @@ const Index = () => {
         <Intro />
         <ScrollProgress />
         <Navigation />
+        <PenTrailCursor />
         <SmoothScroll>
         <main>
           <Hero />
