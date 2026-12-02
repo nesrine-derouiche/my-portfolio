@@ -1,6 +1,5 @@
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { CustomCursor } from "@/components/CustomCursor";
 import { Intro } from "@/components/Intro";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { Navigation } from "@/components/Navigation";
@@ -22,7 +21,6 @@ const Index = () => {
         <Intro />
         <ScrollProgress />
         <Navigation />
-        <CustomCursor />
         <SmoothScroll>
         <main>
           <Hero />
