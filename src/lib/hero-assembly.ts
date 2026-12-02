@@ -156,6 +156,14 @@ export function resetAssemblyForTests() {
   played = false;
 }
 
+/** Mobile / touch fallback: fade and rise, no cursors, no hover. 8 pieces finish in 1.4 s (< 2 s). */
+export const FADE = { rise: 12, duration: 0.7, stagger: 0.1 } as const;
+
+/** Pieces for the fade-up: the tags ride along with the phone instead of moving on their own. */
+export function fadePieces(hero: HTMLElement): HTMLElement[] {
+  return collectPieces(hero).filter((el) => !el.hasAttribute("data-phone-float"));
+}
+
 /** The hero pieces in assembly order. */
 export function collectPieces(hero: HTMLElement): HTMLElement[] {
   return PIECES.flatMap((sel) => Array.from(hero.querySelectorAll<HTMLElement>(sel)));
