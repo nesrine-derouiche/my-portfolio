@@ -15,10 +15,10 @@ export const TRAIL = {
   /** pen follow per 60fps frame (0..1): lower = more drag behind the pointer */
   follow: 0.38,
   /** stroke width at the head, CSS px */
-  width: 2.4,
+  width: 2.8,
   /** echo: offset in CSS px, width factor */
-  echoOffset: { x: 1.4, y: 1.1 },
-  echoWidth: 0.55,
+  echoOffset: { x: 1.6, y: 1.3 },
+  echoWidth: 0.6,
 } as const;
 
 /** Subtle speed response: slow = slightly thicker, fast = slightly thinner. speed in px/ms. */
@@ -30,7 +30,7 @@ export function widthForSpeed(speed: number, base: number = TRAIL.width): number
 /** Opacity and width factor for a point of the given age (0 = new, life = gone). */
 export function fadeFor(age: number, life: number = TRAIL.life): { alpha: number; width: number } {
   const k = Math.max(0, 1 - age / life);
-  return { alpha: k * k * (3 - 2 * k), width: 0.4 + 0.6 * k };
+  return { alpha: Math.pow(k, 0.8), width: 0.55 + 0.45 * k };
 }
 
 /** Drop points older than `life` and keep at most `max` (oldest first). Mutates and returns. */
@@ -232,7 +232,7 @@ export class PenTrail {
     const brighten = 1 + 0.25 * this.hover;
     // Echo first (under the main stroke), then the main stroke.
     this.pass(ctx, now, TRAIL.echoOffset, TRAIL.echoWidth, this.echoAlphaValue);
-    this.pass(ctx, now, { x: 0, y: 0 }, 1, Math.min(1, 0.85 * brighten));
+    this.pass(ctx, now, { x: 0, y: 0 }, 1, Math.min(1, 0.9 * brighten));
   }
 
   private pass(ctx: CanvasRenderingContext2D, now: number, off: Vec, wScale: number, aScale: number) {

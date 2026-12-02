@@ -34,6 +34,10 @@
   --primary-text: 5 65% 42%;   /* #b13125 */
   /* Focus ring colour (HSL channels). Scoped overrides: ink on coral, page ground in the ink footer. */
   --focus-ring: var(--primary-text);
+  /* Pen-trail cursor (decorative, HSL channels): deep coral reads on blush and stays
+     darker than the coral hero panel; the echo pass is drawn at this fraction of it. */
+  --trail: var(--primary-text);
+  --trail-echo-alpha: 0.35;
 
   /* ---- Shape ---------------------------------------------------------- */
   --radius: 0.75rem;               /* lg; md = radius-2px, sm = radius-4px */
@@ -93,6 +97,8 @@
   --section-alt: 0 5% 12%;
   --primary-text: 5 65% 57%;   /* coral already passes on the dark ground (4.5:1) */
   --focus-ring: var(--primary-text);
+  --trail: var(--primary);
+  --trail-echo-alpha: 0.5;
 }
 
 @media (prefers-reduced-motion: reduce) {
