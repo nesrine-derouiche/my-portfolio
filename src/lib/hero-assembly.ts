@@ -26,8 +26,12 @@ export const CURSOR_MEDIA = "(min-width: 768px) and (hover: hover) and (pointer:
  */
 export const PIECES = ["[data-hero-badge]", "[data-hero-line]", "[data-hero-in]", "[data-hero-phone]", "[data-phone-float]"];
 
-/** Demo cursor labels: roles only, never names. A fourth cursor (if any) has no label. */
-export const LABELS = ["Designer", "Engineer", "Reviewer"] as const;
+/**
+ * Demo cursor labels: what the pieces stand for, in the CV's own words (Nesrine-Derouiche-Resume.md):
+ * "full-stack web and mobile applications" (Summary), "AI Integration" (Skills), "Mobile Development"
+ * (Skills), "Node.js" (Skills and every experience entry). Never a name, a photo or a job title.
+ */
+export const LABELS = ["Full-stack", "AI integration", "Mobile", "Node.js"] as const;
 
 /** Seconds. One piece = approach + grab + drag + release; pieces start `gap` apart. */
 export const TIMING = {
