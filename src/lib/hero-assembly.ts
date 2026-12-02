@@ -139,6 +139,8 @@ type Piece = {
   /** untransformed centre and hold point, viewport coords */
   c: Vec;
   g: Vec;
+  /** the piece this one sits inside (the tags ride on the phone), if any */
+  parent?: Piece;
 };
 
 type Cursor = { el: HTMLElement; place: (p: Vec) => void };
@@ -233,14 +235,47 @@ function makeLayer(count: number): { layer: HTMLElement; cursors: Cursor[] } {
   return { layer, cursors };
 }
 
-/** Current hold point of a piece, following its live transform (from GSAP's cache: no layout read). */
+/** Live translate/rotation of a piece, from GSAP's cache (no layout read). */
+function live(p: Piece) {
+  return {
+    x: Number(gsap.getProperty(p.el, "x")) || 0,
+    y: Number(gsap.getProperty(p.el, "y")) || 0,
+    r: ((Number(gsap.getProperty(p.el, "rotation")) || 0) * Math.PI) / 180,
+  };
+}
+
+/** Where `pt` (untransformed) is drawn once `p` and the pieces it sits in apply their transforms. */
+function place(pt: Vec, p: Piece | undefined): Vec {
+  for (let q = p; q; q = q.parent) {
+    const { x, y, r } = live(q);
+    const ox = pt.x - q.c.x;
+    const oy = pt.y - q.c.y;
+    pt = { x: q.c.x + x + ox * Math.cos(r) - oy * Math.sin(r), y: q.c.y + y + ox * Math.sin(r) + oy * Math.cos(r) };
+  }
+  return pt;
+}
+
+/** Inverse of `place` for a centre: rotation about the centre drops out, so only translations remain. */
+function unplace(pt: Vec, p: Piece | undefined): Vec {
+  const chain: Piece[] = [];
+  for (let q = p; q; q = q.parent) chain.push(q);
+  for (let i = chain.length - 1; i >= 0; i--) {
+    const q = chain[i];
+    const { x, y, r } = live(q);
+    if (q === p) {
+      pt = { x: pt.x - x, y: pt.y - y };
+      continue;
+    }
+    const ox = pt.x - x - q.c.x;
+    const oy = pt.y - y - q.c.y;
+    pt = { x: q.c.x + ox * Math.cos(-r) - oy * Math.sin(-r), y: q.c.y + ox * Math.sin(-r) + oy * Math.cos(-r) };
+  }
+  return pt;
+}
+
+/** Current hold point of a piece, following its own and its parent's live transforms. */
 function handle(p: Piece): Vec {
-  const x = Number(gsap.getProperty(p.el, "x")) || 0;
-  const y = Number(gsap.getProperty(p.el, "y")) || 0;
-  const r = ((Number(gsap.getProperty(p.el, "rotation")) || 0) * Math.PI) / 180;
-  const ox = p.g.x - p.c.x;
-  const oy = p.g.y - p.c.y;
-  return { x: p.c.x + x + ox * Math.cos(r) - oy * Math.sin(r), y: p.c.y + y + ox * Math.sin(r) + oy * Math.cos(r) };
+  return place(p.g, p);
 }
 
 /**
@@ -270,6 +305,7 @@ export function createAssembly(hero: HTMLElement, onDone: () => void): Assembly 
     pieces.push({ el, keep: el.hasAttribute("data-phone-float"), d: displacementFor(pieces.length), c, g });
   });
   if (!pieces.length) return null;
+  pieces.forEach((p) => (p.parent = pieces.find((q) => q !== p && q.el.contains(p.el))));
 
   // ---- Write ----
   const plan = schedule(pieces.length);
@@ -318,9 +354,7 @@ export function createAssembly(hero: HTMLElement, onDone: () => void): Assembly 
     pieces.forEach((p, i) => {
       const { r, w } = boxes[i];
       if (!r.width) return;
-      const x = Number(gsap.getProperty(p.el, "x")) || 0;
-      const y = Number(gsap.getProperty(p.el, "y")) || 0;
-      p.c = { x: r.left + r.width / 2 - x - shift.x, y: r.top + r.height / 2 - y - shift.y };
+      p.c = unplace({ x: r.left + r.width / 2 - shift.x, y: r.top + r.height / 2 - shift.y }, p);
       p.g = grabPoint(p.c, w);
     });
   };
