@@ -53,19 +53,16 @@ export const PhoneObject = forwardRef<HTMLDivElement>(function PhoneObject(_, re
             </div>
           </div>
           {/* floating layer, closer to the viewer */}
-          <div
-            data-phone-float
-            className="absolute -left-10 top-1/4 hidden rounded-full xl:block bg-background px-4 py-2 text-sm font-medium text-foreground"
-            style={{ transform: "translateZ(60px)" }}
-          >
-            Full-Stack
+          {/* The tag itself is moved by the hero assembly; the inner layer takes the pointer parallax. */}
+          <div data-phone-float className="absolute -left-10 top-1/4 hidden xl:block" style={{ transform: "translateZ(60px)" }}>
+            <div data-float-inner className="rounded-full bg-background px-4 py-2 text-sm font-medium text-foreground">
+              Full-Stack
+            </div>
           </div>
-          <div
-            data-phone-float
-            className="absolute -right-8 bottom-1/4 hidden rounded-full xl:block bg-foreground px-4 py-2 text-sm font-medium text-background"
-            style={{ transform: "translateZ(80px)" }}
-          >
-            AI Integration
+          <div data-phone-float className="absolute -right-8 bottom-1/4 hidden xl:block" style={{ transform: "translateZ(80px)" }}>
+            <div data-float-inner className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background">
+              AI Integration
+            </div>
           </div>
         </div>
       </div>

@@ -191,9 +191,9 @@
 /* Hero assembly: simulated demo cursors (decorative, see src/lib/hero-assembly.ts). Colours follow
    the pen-trail token, so a theme switch recolours them at once. Below the header (70). */
 .hero-cursors {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 60;
+  z-index: 30;
   pointer-events: none;
   overflow: hidden;
   contain: strict;

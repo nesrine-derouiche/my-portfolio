@@ -1,13 +1,18 @@
 /**
  * Hero "assembly": on desktop the hero's pieces start slightly out of place and simulated
- * demo cursors (Figma-style, neutral labels, no real people) drag each one home.
+ * demo cursors (Figma-style, no real people) drag each one home.
  *
- * Only transforms and opacity are animated. Final positions are the untouched layout: every
- * displacement goes back to exactly 0 and is cleared at the end. The cursors live in one fixed,
- * aria-hidden, pointer-events:none layer and never dispatch pointer events (so the pen trail,
- * which listens to real pointer moves only, never draws for them).
+ * One paused timeline describes displaced (progress 0) → assembled (progress 1). Two inputs drive it:
+ * the load play (0 → 1 once, on every page load) and the scroll position (assembled at the top,
+ * displaced once the hero has left). The progress shown is the smaller of the two, so the two inputs
+ * never fight: an early scroll simply holds the pieces back, and scrolling up plays the same timeline
+ * forward again. See `driveByScroll`.
+ *
+ * Only transforms and opacity are animated. At progress 1 every displacement is cleared, so the
+ * final layout is the untouched layout. The cursors live in one aria-hidden, pointer-events:none
+ * layer inside the hero and never dispatch pointer events (so the pen trail never draws for them).
  */
-import { gsap } from "@/lib/gsap";
+import { gsap, type ScrollTrigger } from "@/lib/gsap";
 
 /** Set to false to turn the sequence off: the hero then uses the plain fade-up entrance. */
 export const HERO_ASSEMBLY_ENABLED = true;
@@ -27,7 +32,7 @@ export const TIMING = {
   grab: 0.1,
   drag: 0.54,
   release: 0.18,
-  /** target length of the whole assembly (the scramble follows it) */
+  /** target length of the whole assembly */
   total: 5.1,
   gapMin: 0.4,
   gapMax: 0.7,
@@ -40,13 +45,23 @@ export const ITEM_DURATION = TIMING.approach + TIMING.grab + TIMING.drag + TIMIN
 /** Overshoot of the drag ease: back.out(0.6) peaks ~1.25% past the target (limit 2%). */
 export const DRAG_EASE = "back.out(0.6)";
 
-/** Hero off screen for longer than this (ms): snap to the final layout instead of resuming. */
+/**
+ * Seconds the scrubbed progress takes to catch up with the native scroll position. Chosen over
+ * reading ScrollSmoother's eased position: measured on the same wheel scroll down and up at 1440x900,
+ * the scrub's frame-to-frame jerk was about half (see HANDOFF.md, "Scroll-linked assembly").
+ */
+export const SCRUB = 0.8;
+
+/** A scroll that moves the target progress by more than this at once is a jump: snap to it. */
+export const JUMP = 0.5;
+
+/** Hero off screen for longer than this (ms) during the load play: finish the load play at once. */
 export const OFFSCREEN_SNAP_MS = 2000;
 
-/** Same skip inputs as the intro: click, key, wheel, touch. */
-export const SKIP_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+/** Skip inputs during the load play: click or key. Wheel and touch scroll, and scrolling hands over to the scrub. */
+export const SKIP_EVENTS = ["pointerdown", "keydown"] as const;
 
-/** Pressing one of these holds the sequence still; it skips on release, so the click lands where it began. */
+/** Pressing one of these holds the load play still; it skips on release, so the click lands where it began. */
 const INTERACTIVE = "a[href], button, [role='button'], summary, label, select, input, textarea";
 
 export type Vec = { x: number; y: number };
@@ -136,30 +151,132 @@ type Piece = {
   /** floats keep their own translateZ, so their transform is zeroed rather than cleared */
   keep: boolean;
   d: Displacement;
-  /** untransformed centre and hold point, viewport coords */
+  /** untransformed centre and hold point, hero-local coords */
   c: Vec;
   g: Vec;
   /** the piece this one sits inside (the tags ride on the phone), if any */
   parent?: Piece;
+  /** cursor path in: start outside the hero, curve control */
+  from: Vec;
+  ctrl: Vec;
+  /** timeline seconds: grabbed from `grab` until `release` */
+  grab: number;
+  release: number;
 };
 
 type Cursor = { el: HTMLElement; place: (p: Vec) => void };
 
+/** Scroll and load inputs for one paused timeline. */
+export type Drive = {
+  /** progress shown: min(load, 1 - scroll) */
+  readonly progress: number;
+  /** load play still running (or paused) */
+  readonly loading: boolean;
+  /** jump the load play to its end (skip) */
+  finishLoad: () => void;
+  /** hold the load play still for a reason ("offscreen", "hidden", "press"); scrolling still works */
+  holdLoad: (reason: string, on: boolean) => void;
+  readonly held: ReadonlySet<string>;
+  /** the ScrollTrigger that measures the hero's exit (start: hero top at top, end: hero bottom at top) */
+  readonly trigger: ScrollTrigger;
+  kill: () => void;
+};
+
+/**
+ * Drive `tl` (paused) from a load play and the scroll position. Load: 0 → 1 over the timeline's own
+ * duration (skipped when `play` is false). Scroll: 0 with the hero's top at the viewport top, 1 once
+ * its bottom has passed the top. Shown progress = min(load, 1 - scroll), so it is exact at both ends.
+ */
+export function driveByScroll(
+  tl: gsap.core.Timeline,
+  hero: HTMLElement,
+  { play, onRender, onLoaded }: { play: boolean; onRender?: (p: number) => void; onLoaded?: () => void },
+): Drive {
+  const state = { load: play ? 0 : 1, scroll: 0 };
+  let shown = -1;
+  const render = () => {
+    const p = Math.min(state.load, 1 - state.scroll);
+    if (p === shown) return;
+    shown = p;
+    tl.progress(p);
+    onRender?.(p);
+  };
+
+  const held = new Set<string>();
+  const load = play
+    ? gsap.to(state, {
+        load: 1,
+        duration: tl.duration(),
+        ease: "none",
+        onUpdate: render,
+        onComplete: () => {
+          render();
+          onLoaded?.();
+        },
+      })
+    : null;
+  if (!play) queueMicrotask(() => onLoaded?.());
+
+  const scrollTween = gsap.fromTo(
+    state,
+    { scroll: 0 },
+    {
+      scroll: 1,
+      ease: "none",
+      onUpdate: render,
+      scrollTrigger: {
+        trigger: hero,
+        start: "top top",
+        end: "bottom top",
+        scrub: SCRUB,
+        // A jump (anchor link, End key, a very fast fling): snap instead of sweeping through.
+        onUpdate: (self) => {
+          if (Math.abs(self.progress - state.scroll) > JUMP) self.getTween()?.progress(1);
+        },
+      },
+    },
+  );
+  const trigger = scrollTween.scrollTrigger!;
+  render();
+
+  return {
+    get progress() {
+      return Math.max(0, shown);
+    },
+    get loading() {
+      return !!load && load.progress() < 1;
+    },
+    finishLoad: () => {
+      if (load && load.progress() < 1) load.progress(1);
+    },
+    holdLoad: (reason, on) => {
+      if (on) held.add(reason);
+      else held.delete(reason);
+      load?.paused(held.size > 0);
+    },
+    held,
+    trigger,
+    kill: () => {
+      load?.kill();
+      trigger.kill();
+      scrollTween.kill();
+    },
+  };
+}
+
 export type Assembly = {
   timeline: gsap.core.Timeline;
   layer: HTMLElement;
-  /** jump to the final layout at once (cursors fade out) */
+  drive: Drive;
+  /** jump the load play to its end (the scroll position still applies) */
   skip: () => void;
-  /** pause reasons in effect ("offscreen", "hidden", "press") */
-  readonly paused: ReadonlySet<string>;
-  /** undo everything without calling onDone (unmount / breakpoint change) */
+  /** undo everything (unmount / breakpoint change): final layout, layer removed */
   destroy: () => void;
-  readonly done: boolean;
 };
 
 let played = false;
 
-/** True once a sequence has run (or been skipped) on this page load: it never replays. */
+/** True once the load play has run (or been skipped) on this page load. A reload plays it again. */
 export function assemblyPlayed() {
   return played;
 }
@@ -203,7 +320,8 @@ export function collectPieces(hero: HTMLElement): HTMLElement[] {
 const ARROW =
   '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M2 2v17.5l4.9-4.6 3.6 7.6 3.1-1.4-3.5-7.4H17z"/></svg>';
 
-function makeLayer(count: number): { layer: HTMLElement; cursors: Cursor[] } {
+/** The cursor layer sits inside the hero, so it scrolls with it (no tracking needed). */
+function makeLayer(hero: HTMLElement, count: number): { layer: HTMLElement; cursors: Cursor[] } {
   const layer = document.createElement("div");
   layer.className = "hero-cursors";
   layer.setAttribute("aria-hidden", "true");
@@ -231,7 +349,7 @@ function makeLayer(count: number): { layer: HTMLElement; cursors: Cursor[] } {
       },
     });
   }
-  document.body.appendChild(layer);
+  hero.appendChild(layer);
   return { layer, cursors };
 }
 
@@ -278,199 +396,76 @@ function handle(p: Piece): Vec {
   return place(p.g, p);
 }
 
-/**
- * Start the sequence on `hero`. Reads every layout value in one batch, then writes. Returns null
- * when there is nothing to assemble (already played, or no piece on screen).
- */
-export function createAssembly(hero: HTMLElement, onDone: () => void): Assembly | null {
-  if (played) return null;
+/** The displaced hold point (where the cursor first heads), from the plan: no live read. */
+function displacedHold(p: Piece): Vec {
+  let pt = { x: p.g.x + p.d.x, y: p.g.y + p.d.y };
+  for (let q = p.parent; q; q = q.parent) pt = { x: pt.x + q.d.x, y: pt.y + q.d.y };
+  return pt;
+}
 
+/**
+ * Build the sequence on `hero` and drive it by the load play (`play`) and the scroll position.
+ * Reads every layout value in one batch, then writes. Returns null when no piece is visible.
+ */
+export function createAssembly(
+  hero: HTMLElement,
+  { play = !played, onRender, onLoaded }: { play?: boolean; onRender?: (p: number) => void; onLoaded?: () => void } = {},
+): Assembly | null {
   // ---- Read (one batch, before any write) ----
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const hr = hero.getBoundingClientRect();
-  const view: Box = { left: Math.max(0, hr.left), top: Math.max(0, hr.top), right: Math.min(vw, hr.right), bottom: Math.min(vh, hr.bottom) };
   const measured = collectPieces(hero).map((el) => {
     const r = el.getBoundingClientRect();
     return { el, r, w: el.offsetWidth, h: el.offsetHeight };
   });
 
-  const onScreen = (p: Vec) => p.x >= 0 && p.x <= vw && p.y >= 0 && p.y <= vh;
+  // Hero-local coordinates. Only pieces in the hero's first screen take part.
+  let view: Box = { left: 0, top: 0, right: Math.min(hr.width, vw), bottom: Math.min(hr.height, vh) };
+  const inView = (p: Vec) => p.x >= 0 && p.x <= view.right && p.y >= 0 && p.y <= view.bottom;
   const pieces: Piece[] = [];
   measured.forEach(({ el, r, w, h }) => {
     if (!w || !h || !r.width || !r.height) return; // hidden (e.g. the tags below xl)
-    const c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    const c = { x: r.left + r.width / 2 - hr.left, y: r.top + r.height / 2 - hr.top };
     const g = grabPoint(c, w);
-    if (!onScreen(c) || !onScreen(g)) return; // below the fold: left in place
-    pieces.push({ el, keep: el.hasAttribute("data-phone-float"), d: displacementFor(pieces.length), c, g });
+    if (!inView(c) || !inView(g)) return; // below the first screen: left in place
+    const zero = { x: 0, y: 0 };
+    pieces.push({ el, keep: el.hasAttribute("data-phone-float"), d: displacementFor(pieces.length), c, g, from: zero, ctrl: zero, grab: 0, release: 0 });
   });
   if (!pieces.length) return null;
   pieces.forEach((p) => (p.parent = pieces.find((q) => q !== p && q.el.contains(p.el))));
+  const route = () =>
+    pieces.forEach((p, i) => {
+      const end = displacedHold(p);
+      p.from = entryPoint(end, view, i);
+      p.ctrl = controlPoint(p.from, end, i);
+    });
+  route();
 
   // ---- Write ----
   const plan = schedule(pieces.length);
-  const { layer, cursors } = makeLayer(plan.cursors);
-  pieces.forEach((p) => {
-    p.el.style.willChange = "transform";
-    gsap.set(p.el, { x: p.d.x, y: p.d.y, rotation: p.d.rotation });
-  });
-
+  const { layer, cursors } = makeLayer(hero, plan.cursors);
   const els = pieces.map((p) => p.el);
-  const signature = layoutSignature(hero, els);
-  const paused = new Set<string>();
-  const shift: Vec = { x: 0, y: 0 }; // how far the hero has moved since the start (scroll)
-  let lastScroll = -Infinity;
-  let offscreenSince = 0;
+  let signature = layoutSignature(hero, els);
 
-  let done = false;
-  const reset = () => {
-    pieces.forEach((p) => {
-      gsap.killTweensOf(p.el);
-      p.el.removeAttribute("data-grabbed");
-      p.el.style.willChange = "";
-      if (p.keep) gsap.set(p.el, { x: 0, y: 0, rotation: 0 });
-      else gsap.set(p.el, { clearProps: "transform" });
-    });
-  };
-  const finish = (fadeCursors: boolean) => {
-    if (done) return;
-    done = true;
-    played = true;
-    unlisten();
-    tl.kill();
-    reset();
-    if (fadeCursors) gsap.to(layer, { autoAlpha: 0, duration: 0.15, ease: "none", onComplete: () => layer.remove() });
-    else layer.remove();
-    onDone();
-  };
-
-  // Re-read where each piece's untransformed box is now (fonts settling, reflow): one batch of reads.
-  // Centre = box centre minus the live translate (rotation is about the centre, so it drops out).
-  const remeasure = () => {
-    const h = hero.getBoundingClientRect();
-    shift.x = h.left - hr.left;
-    shift.y = h.top - hr.top;
-    const boxes = pieces.map((p) => ({ r: p.el.getBoundingClientRect(), w: p.el.offsetWidth }));
-    pieces.forEach((p, i) => {
-      const { r, w } = boxes[i];
-      if (!r.width) return;
-      p.c = unplace({ x: r.left + r.width / 2 - shift.x, y: r.top + r.height / 2 - shift.y }, p);
-      p.g = grabPoint(p.c, w);
-    });
-  };
-
-  const setPaused = (reason: string, on: boolean) => {
-    if (on) paused.add(reason);
-    else paused.delete(reason);
-    tl.paused(paused.size > 0);
-  };
-
-  // ---- Skip: same inputs as the intro ----
-  const onSkip = (e: Event) => {
-    const target = e.target as Element | null;
-    if (e.type === "pointerdown" && target?.closest?.(INTERACTIVE)) {
-      setPaused("press", true); // hold still under the press; skip on release
-      return;
-    }
-    finish(true);
-  };
-  const onRelease = () => paused.has("press") && finish(true);
-
-  // ---- Off screen: pause; back within 2 s resumes, longer snaps to the end ----
-  const io =
-    typeof IntersectionObserver !== "undefined"
-      ? new IntersectionObserver(([entry]) => {
-          if (!entry) return;
-          if (!entry.isIntersecting) {
-            if (!paused.has("offscreen")) offscreenSince = performance.now();
-            setPaused("offscreen", true);
-          } else if (paused.has("offscreen")) {
-            if (performance.now() - offscreenSince > OFFSCREEN_SNAP_MS) finish(false);
-            else setPaused("offscreen", false);
-          }
-        })
-      : null;
-
-  // ---- Hidden tab: pause, resume when visible ----
-  const onVisibility = () => setPaused("hidden", document.hidden);
-
-  // ---- Resize / rotation: re-read the layout; if it changed, snap to the final layout ----
-  let resizeFrame = 0;
-  const onResize = () => {
-    cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => {
-      if (layoutSignature(hero, els) !== signature) finish(false);
-      else remeasure();
-    });
-  };
-  // Size changes without a window resize (web fonts arriving): re-read the targets, keep going.
-  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => !done && remeasure()) : null;
-
-  // ---- Scroll: the layer follows the hero so cursors stay on their pieces ----
-  const onScroll = () => {
-    lastScroll = performance.now();
-  };
-  const track = () => {
-    if (performance.now() - lastScroll > 1200) return; // smooth scrolling settles within ~1 s
-    const h = hero.getBoundingClientRect();
-    shift.x = h.left - hr.left;
-    shift.y = h.top - hr.top;
-    gsap.set(layer, { x: shift.x, y: shift.y });
-  };
-
-  SKIP_EVENTS.forEach((t) => window.addEventListener(t, onSkip, { passive: true, capture: true }));
-  window.addEventListener("pointerup", onRelease, true);
-  window.addEventListener("pointercancel", onRelease, true);
-  window.addEventListener("resize", onResize);
-  window.addEventListener("orientationchange", onResize);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  document.addEventListener("visibilitychange", onVisibility);
-  io?.observe(hero);
-  els.forEach((el) => ro?.observe(el));
-  function unlisten() {
-    SKIP_EVENTS.forEach((t) => window.removeEventListener(t, onSkip, true));
-    window.removeEventListener("pointerup", onRelease, true);
-    window.removeEventListener("pointercancel", onRelease, true);
-    window.removeEventListener("resize", onResize);
-    window.removeEventListener("orientationchange", onResize);
-    window.removeEventListener("scroll", onScroll);
-    document.removeEventListener("visibilitychange", onVisibility);
-    cancelAnimationFrame(resizeFrame);
-    io?.disconnect();
-    ro?.disconnect();
-  }
-
-  const tl = gsap.timeline({ onComplete: () => finish(false), onUpdate: track });
+  const tl = gsap.timeline({ paused: true });
   pieces.forEach((p, i) => {
     const cur = cursors[i % plan.cursors];
     const follow = () => cur.place(handle(p));
     const s = i * plan.gap;
     const g = s + TIMING.approach;
     const r = g + TIMING.grab + TIMING.drag;
+    p.grab = g;
+    p.release = r;
     const proxy = { t: 0 };
-    let from: Vec = p.g;
-    let ctrl: Vec = p.g;
+
+    tl.fromTo(p.el, { x: p.d.x, y: p.d.y, rotation: p.d.rotation }, { x: p.d.x, y: p.d.y, rotation: p.d.rotation, duration: 0 }, 0);
 
     // Approach: in from outside the hero on a curve, fading in.
-    tl.to(
-      proxy,
-      {
-        t: 1,
-        duration: TIMING.approach,
-        ease: "power2.inOut",
-        onStart: () => {
-          const end = handle(p);
-          from = entryPoint(end, view, i); // `view` and `end` share the start frame (layer follows scroll)
-          ctrl = controlPoint(from, end, i);
-        },
-        onUpdate: () => cur.place(quad(from, ctrl, handle(p), proxy.t)),
-      },
-      s,
-    );
+    tl.to(proxy, { t: 1, duration: TIMING.approach, ease: "power2.inOut", onUpdate: () => cur.place(quad(p.from, p.ctrl, handle(p), proxy.t)) }, s);
     tl.fromTo(cur.el, { autoAlpha: 0, scale: 1 }, { autoAlpha: 1, duration: 0.15, ease: "none", immediateRender: false }, s);
 
-    // Grab: the cursor presses (0.9), the piece lifts with a soft shadow.
-    tl.call(() => p.el.setAttribute("data-grabbed", ""), undefined, g);
+    // Grab: the cursor presses (0.9), the piece lifts.
     tl.to(cur.el, { scale: 0.9, duration: TIMING.grab, ease: "power2.out" }, g);
     tl.to(p.el, { y: p.d.y - TIMING.lift, duration: TIMING.grab, ease: "power2.out", onUpdate: follow }, g);
 
@@ -478,27 +473,150 @@ export function createAssembly(hero: HTMLElement, onDone: () => void): Assembly 
     tl.to(p.el, { x: 0, y: -TIMING.lift, rotation: 0, duration: TIMING.drag, ease: DRAG_EASE, onUpdate: follow }, g + TIMING.grab);
 
     // Release: the piece settles, the cursor lets go and fades.
-    tl.call(() => p.el.removeAttribute("data-grabbed"), undefined, r);
     tl.to(p.el, { y: 0, duration: TIMING.release, ease: "power2.out", onUpdate: follow }, r);
     tl.to(cur.el, { scale: 1, autoAlpha: 0, duration: TIMING.release, ease: "power1.out" }, r);
   });
 
+  // Rest states. At 1 the pieces are cleared to their untouched layout; below 1 they are layers.
+  let atRest = false;
+  const toRest = () => {
+    pieces.forEach((p) => {
+      p.el.style.willChange = "";
+      if (p.keep) gsap.set(p.el, { x: 0, y: 0, rotation: 0 });
+      else gsap.set(p.el, { clearProps: "transform" });
+    });
+  };
+  const onProgress = (prog: number) => {
+    const rest = prog >= 1;
+    if (rest !== atRest) {
+      atRest = rest;
+      if (rest) toRest();
+      else pieces.forEach((p) => (p.el.style.willChange = "transform"));
+    }
+    // Grabbed (lift shadow) is a state of the playhead, so it is right in both directions.
+    const t = tl.time();
+    pieces.forEach((p) => {
+      const on = !rest && t >= p.grab && t < p.release;
+      if (on !== p.el.hasAttribute("data-grabbed")) p.el.toggleAttribute("data-grabbed", on);
+    });
+    onRender?.(prog);
+  };
+
+  const drive = driveByScroll(tl, hero, {
+    play,
+    onRender: onProgress,
+    onLoaded: () => {
+      played = true;
+      unlistenLoad();
+      onLoaded?.();
+    },
+  });
+
+  // Re-read where each piece's untransformed box is now (fonts settling, reflow): one batch of reads.
+  const remeasure = () => {
+    const h = hero.getBoundingClientRect();
+    const boxes = pieces.map((p) => ({ r: p.el.getBoundingClientRect(), w: p.el.offsetWidth }));
+    view = { left: 0, top: 0, right: Math.min(h.width, window.innerWidth), bottom: Math.min(h.height, window.innerHeight) };
+    pieces.forEach((p, i) => {
+      const { r, w } = boxes[i];
+      if (!r.width) return;
+      p.c = unplace({ x: r.left + r.width / 2 - h.left, y: r.top + r.height / 2 - h.top }, p);
+      p.g = grabPoint(p.c, w);
+    });
+    route();
+  };
+
+  // ---- Load play only: click or key skips it; a press on a control holds it and skips on release ----
+  const onSkip = (e: Event) => {
+    const target = e.target as Element | null;
+    if (e.type === "pointerdown" && target?.closest?.(INTERACTIVE)) {
+      drive.holdLoad("press", true);
+      return;
+    }
+    drive.finishLoad();
+  };
+  const onRelease = () => drive.held.has("press") && drive.finishLoad();
+
+  // ---- Off screen during the load play: hold; back within 2 s resumes, longer finishes it ----
+  let offscreenSince = 0;
+  const io =
+    play && typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([entry]) => {
+          if (!entry) return;
+          if (!entry.isIntersecting) {
+            if (!drive.held.has("offscreen")) offscreenSince = performance.now();
+            drive.holdLoad("offscreen", true);
+          } else if (drive.held.has("offscreen")) {
+            drive.holdLoad("offscreen", false);
+            if (performance.now() - offscreenSince > OFFSCREEN_SNAP_MS) drive.finishLoad();
+          }
+        })
+      : null;
+
+  // ---- Hidden tab: hold the load play, resume when visible ----
+  const onVisibility = () => drive.holdLoad("hidden", document.hidden);
+
+  // ---- Resize / rotation: re-read the layout; a changed layout also ends the load play ----
+  let resizeFrame = 0;
+  const onResize = () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      const next = layoutSignature(hero, els);
+      if (next !== signature) {
+        signature = next;
+        drive.finishLoad();
+      }
+      remeasure();
+    });
+  };
+  // Size changes without a window resize (web fonts arriving): re-read the targets, keep going.
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => remeasure()) : null;
+
+  let loadListening = false;
+  if (play) {
+    loadListening = true;
+    SKIP_EVENTS.forEach((t) => window.addEventListener(t, onSkip, { passive: true, capture: true }));
+    window.addEventListener("pointerup", onRelease, true);
+    window.addEventListener("pointercancel", onRelease, true);
+    document.addEventListener("visibilitychange", onVisibility);
+    io?.observe(hero);
+  }
+  function unlistenLoad() {
+    if (!loadListening) return;
+    loadListening = false;
+    SKIP_EVENTS.forEach((t) => window.removeEventListener(t, onSkip, true));
+    window.removeEventListener("pointerup", onRelease, true);
+    window.removeEventListener("pointercancel", onRelease, true);
+    document.removeEventListener("visibilitychange", onVisibility);
+    io?.disconnect();
+  }
+  window.addEventListener("resize", onResize);
+  window.addEventListener("orientationchange", onResize);
+  els.forEach((el) => ro?.observe(el));
+
+  let destroyed = false;
   return {
     timeline: tl,
     layer,
-    skip: () => finish(true),
-    paused,
+    drive,
+    skip: () => drive.finishLoad(),
     destroy: () => {
-      if (done) return;
-      done = true;
+      if (destroyed) return;
+      destroyed = true;
       if (tl.time() > 0.05) played = true; // a sequence that was under way does not start over
-      unlisten();
+      unlistenLoad();
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      cancelAnimationFrame(resizeFrame);
+      ro?.disconnect();
+      drive.kill();
       tl.kill();
-      reset();
+      pieces.forEach((p) => {
+        gsap.killTweensOf(p.el);
+        p.el.removeAttribute("data-grabbed");
+      });
+      toRest();
       layer.remove();
-    },
-    get done() {
-      return done;
     },
   };
 }

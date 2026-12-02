@@ -54,12 +54,14 @@ describe("Hero entrance on touch / mobile", () => {
 });
 
 describe("Hero entrance when the intro was skipped", () => {
-  it("skips the assembly too: final layout, no cursors", async () => {
+  it("skips the load play too: final layout, no cursor showing", async () => {
     mockMedia({ fine: true, reduce: false });
+    fakeLayout();
     intro.skipped = true;
     render(<Hero />);
     await flush();
-    expect(document.querySelector(".hero-cursors")).toBeNull();
+    const shown = Array.from(document.querySelectorAll<HTMLElement>(".hero-cursor")).filter((c) => c.style.visibility === "visible");
+    expect(shown).toHaveLength(0);
     expect(pieces().every((el) => el.style.transform === "")).toBe(true);
   });
 });
@@ -76,7 +78,12 @@ function fakeLayout() {
 }
 
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
-const runAll = () => gsap.globalTimeline.getChildren(false, false, true).forEach((t) => t.progress(1));
+/** Play everything time-based to its end: the load play runs 1000x faster for a moment. */
+const runAll = async () => {
+  gsap.globalTimeline.timeScale(1000);
+  await new Promise((r) => setTimeout(r, 120));
+  gsap.globalTimeline.timeScale(1);
+};
 // The type column: what assistive tech reads (the phone mock before it is aria-hidden).
 const heroText = () => document.querySelector("[data-hero-type]")!.textContent!.replace(/\s+/g, " ").trim();
 
@@ -128,7 +135,7 @@ describe("Hero assembly accessibility", () => {
     );
     await flush();
     expect(heroText()).toBe(first);
-    runAll();
+    await runAll();
     expect(heroText()).toBe(first);
   });
 
@@ -146,7 +153,7 @@ describe("Hero assembly accessibility", () => {
       render(<Hero />);
       await flush();
       expect(document.querySelector(".hero-cursors")).not.toBeNull();
-      if (end === "played") runAll();
+      if (end === "played") await runAll();
       else window.dispatchEvent(new Event("keydown"));
       const clean = (s: string | null) => (s ?? "").replace(/(translate|rotate|scale): none;\s*/g, "").trim();
       expect(pieces().map((el) => clean(el.getAttribute("style")))).toEqual(off.map(clean));
@@ -172,9 +179,8 @@ describe("Hero assembly accessibility", () => {
       </>,
     );
     await flush();
-    gsap.globalTimeline.getChildren(false, false, true).forEach((t) => t.progress(0.5));
     await new Promise((r) => setTimeout(r, 100));
-    runAll();
+    await runAll();
     expect(seen).not.toHaveBeenCalled();
     expect(move).not.toHaveBeenCalled();
     expect(document.querySelector("canvas.pen-trail")).toBeNull();

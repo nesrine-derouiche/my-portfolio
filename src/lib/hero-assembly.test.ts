@@ -72,6 +72,9 @@ describe("assembly plan", () => {
   });
 });
 
+const hiddenCursors = () =>
+  Array.from(document.querySelectorAll<HTMLElement>(".hero-cursor")).every((c) => c.style.visibility !== "visible" || c.style.opacity === "0");
+
 describe("assembly sequence", () => {
   beforeEach(() => {
     resetAssemblyForTests();
@@ -79,71 +82,85 @@ describe("assembly sequence", () => {
 
   it("displaces the on-screen pieces, then returns every one to its untouched layout", () => {
     const { hero, pieces } = buildHero();
-    const onDone = vi.fn();
-    const a = createAssembly(hero, onDone)!;
+    const onLoaded = vi.fn();
+    const a = createAssembly(hero, { onLoaded })!;
     expect(a).not.toBeNull();
     pieces.forEach((el) => expect(el.style.transform).not.toBe(""));
     expect(document.querySelectorAll(".hero-cursor").length).toBeGreaterThanOrEqual(2);
-    a.timeline.progress(1);
-    expect(onDone).toHaveBeenCalledTimes(1);
+    a.skip();
+    expect(onLoaded).toHaveBeenCalledTimes(1);
     pieces.forEach((el) => {
       expect(el.style.transform).toBe("");
       expect(el.hasAttribute("data-grabbed")).toBe(false);
     });
-    expect(document.querySelector(".hero-cursors")).toBeNull();
+    // The layer stays for the scroll scrub, with every cursor hidden.
+    expect(hiddenCursors()).toBe(true);
   });
 
   it("leaves hidden and off-screen pieces alone", () => {
     const { hero, pieces } = buildHero({ hidden: [1], offscreen: [2] });
-    createAssembly(hero, () => {});
+    createAssembly(hero);
     expect(pieces[1].style.transform).toBe("");
     expect(pieces[2].style.transform).toBe("");
     expect(pieces[0].style.transform).not.toBe("");
   });
 
-  it("plays once per page load", () => {
-    const { hero } = buildHero();
-    createAssembly(hero, () => {})!.timeline.progress(1);
-    expect(createAssembly(hero, () => {})).toBeNull();
+  it("plays the load play once per page load; a rebuild (breakpoint change) is scroll-only", () => {
+    const { hero, pieces } = buildHero();
+    const a = createAssembly(hero)!;
+    a.skip();
+    a.destroy();
+    const b = createAssembly(hero)!;
+    expect(b).not.toBeNull();
+    expect(b.drive.loading).toBe(false);
+    expect(pieces.every((el) => el.style.transform === "")).toBe(true);
   });
 });
 
 describe("assembly skip, pause and resize", () => {
   const isFinal = (pieces: HTMLElement[]) => pieces.every((el) => el.style.transform === "");
 
-  it.each(["pointerdown", "keydown", "wheel", "touchstart"])("%s skips to the final layout", (type) => {
+  it.each(["pointerdown", "keydown"])("%s skips the load play to the final layout", (type) => {
     const { hero, pieces } = buildHero();
-    const onDone = vi.fn();
-    createAssembly(hero, onDone);
+    const onLoaded = vi.fn();
+    createAssembly(hero, { onLoaded });
     hero.querySelector("[data-hero-title]")!.dispatchEvent(new Event(type, { bubbles: true }));
-    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onLoaded).toHaveBeenCalledTimes(1);
     expect(isFinal(pieces)).toBe(true);
   });
 
-  it("a press on a button holds the sequence still and skips on release, so the click lands", () => {
+  it.each(["wheel", "touchstart"])("%s does not skip: scrolling hands over to the scrub", (type) => {
     const { hero, pieces } = buildHero();
-    const a = createAssembly(hero, () => {})!;
+    const a = createAssembly(hero)!;
+    hero.querySelector("[data-hero-title]")!.dispatchEvent(new Event(type, { bubbles: true }));
+    expect(a.drive.loading).toBe(true);
+    expect(isFinal(pieces)).toBe(false);
+  });
+
+  it("a press on a button holds the load play still and skips on release, so the click lands", () => {
+    const { hero, pieces } = buildHero();
+    const a = createAssembly(hero)!;
     const button = hero.querySelector("button")!;
     button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    expect(a.timeline.paused()).toBe(true);
+    expect(a.drive.held.has("press")).toBe(true);
     expect(isFinal(pieces)).toBe(false);
     window.dispatchEvent(new Event("pointerup"));
-    expect(a.done).toBe(true);
+    expect(a.drive.loading).toBe(false);
     expect(isFinal(pieces)).toBe(true);
   });
 
-  it("pauses while the tab is hidden and resumes when visible", () => {
+  it("holds the load play while the tab is hidden and resumes when visible", () => {
     const { hero } = buildHero();
-    const a = createAssembly(hero, () => {})!;
+    const a = createAssembly(hero)!;
     const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
     document.dispatchEvent(new Event("visibilitychange"));
-    expect(a.timeline.paused()).toBe(true);
+    expect(a.drive.held.has("hidden")).toBe(true);
     hidden.mockReturnValue(false);
     document.dispatchEvent(new Event("visibilitychange"));
-    expect(a.timeline.paused()).toBe(false);
+    expect(a.drive.held.size).toBe(0);
   });
 
-  it("pauses off screen; back within 2 s resumes, after 2 s snaps to the end", () => {
+  it("holds off screen; back within 2 s resumes, after 2 s finishes the load play", () => {
     let cb: IntersectionObserverCallback = () => {};
     class IO {
       constructor(fn: IntersectionObserverCallback) {
@@ -158,36 +175,36 @@ describe("assembly skip, pause and resize", () => {
       cb([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
 
     const { hero } = buildHero();
-    const a = createAssembly(hero, () => {})!;
+    const a = createAssembly(hero)!;
     now.mockReturnValue(1000);
     fire(false);
-    expect(a.timeline.paused()).toBe(true);
+    expect(a.drive.held.has("offscreen")).toBe(true);
     now.mockReturnValue(2500);
     fire(true);
-    expect(a.timeline.paused()).toBe(false);
-    expect(a.done).toBe(false);
+    expect(a.drive.held.size).toBe(0);
+    expect(a.drive.loading).toBe(true);
 
     now.mockReturnValue(3000);
     fire(false);
     now.mockReturnValue(5500);
     fire(true);
-    expect(a.done).toBe(true);
+    expect(a.drive.loading).toBe(false);
     vi.unstubAllGlobals();
   });
 
-  it("snaps to the final layout when a resize changes the layout, keeps going when it does not", async () => {
+  it("a resize that changes the layout finishes the load play; one that does not keeps it going", async () => {
     const { hero, pieces } = buildHero();
-    const a = createAssembly(hero, () => {})!;
+    const a = createAssembly(hero)!;
     const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
     window.dispatchEvent(new Event("resize"));
     await frame();
     await frame();
-    expect(a.done).toBe(false);
+    expect(a.drive.loading).toBe(true);
     Object.defineProperty(pieces[3], "offsetWidth", { configurable: true, value: 320 });
     window.dispatchEvent(new Event("orientationchange"));
     await frame();
     await frame();
-    expect(a.done).toBe(true);
+    expect(a.drive.loading).toBe(false);
     expect(isFinal(pieces)).toBe(true);
   });
 });

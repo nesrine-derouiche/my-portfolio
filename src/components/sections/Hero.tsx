@@ -14,8 +14,10 @@ import {
   HERO_ASSEMBLY_ENABLED,
   assemblyPlayed,
   createAssembly,
+  driveByScroll,
   fadePieces,
   type Assembly,
+  type Drive,
 } from "@/lib/hero-assembly";
 
 // Source: CV header (AUDIT.md §9, row 1)
@@ -34,17 +36,21 @@ export function Hero() {
     if (!el || !motion) return;
     const q = gsap.utils.selector(el);
     const cleanups: Array<() => void> = [];
-    // Pointer tilt and tag parallax wait until the pieces are home (they share those transforms).
-    let settled = true;
+    const assemblyOn = HERO_ASSEMBLY_ENABLED && window.matchMedia(CURSOR_MEDIA).matches;
+    // Pointer tilt and tag parallax run only while the pieces are home (progress 1); they ease back
+    // to rest as soon as a scroll starts taking the hero apart.
+    let settled = !assemblyOn;
+    let unsettle = () => {};
+    const onProgress = (p: number) => {
+      const s = p >= 1;
+      if (s === settled) return;
+      settled = s;
+      if (!s) unsettle();
+    };
 
-    if (HERO_ASSEMBLY_ENABLED && window.matchMedia(CURSOR_MEDIA).matches) {
-      // --- Entry (desktop): demo cursors assemble the hero; replaces the text/phone entrance ---
+    if (assemblyOn) {
+      // --- Entry (desktop): demo cursors assemble the hero, then the scroll scrubs the same timeline ---
       // The text stays painted from first render (transform only), so LCP is unaffected.
-      settled = false;
-      const land = () => {
-        settled = true;
-        setScramble({ on: true, delay: 120 });
-      };
       const panel = gsap.timeline({ paused: true }).from(q("[data-hero-panel]"), { autoAlpha: 0, duration: 1, ease: EASE.out });
       let assembly: Assembly | null = null;
       let cancelled = false;
@@ -55,9 +61,16 @@ export function Hero() {
           // callback, and tweens created there would belong to the intro and be reverted with it.
           queueMicrotask(() => {
             if (cancelled) return;
-            // A skipped intro skips the assembly too: straight to the final layout.
-            assembly = assemblyPlayed() || wasIntroSkipped() ? null : createAssembly(el, land);
-            if (!assembly) land();
+            // A skipped intro skips the load play too: the scroll scrub alone, from the final layout.
+            assembly = createAssembly(el, {
+              play: !assemblyPlayed() && !wasIntroSkipped(),
+              onRender: onProgress,
+              onLoaded: () => setScramble({ on: true, delay: 120 }),
+            });
+            if (!assembly) {
+              settled = true;
+              setScramble({ on: true, delay: 120 });
+            }
           });
         }),
         () => {
@@ -69,21 +82,27 @@ export function Hero() {
       // --- Entry (mobile, touch, or assembly off): each piece fades and rises 12px, no hover needed ---
       // With the intro, the text is painted fully composed under its curtain (keeps mobile LCP early)
       // and only fades at the hand-off. Started in a microtask for the same reason as the assembly.
+      // The same timeline then follows the scroll: it plays in reverse as the hero leaves.
+      let drive: Drive | null = null;
       let fade: gsap.core.Timeline | null = null;
+      let panel: gsap.core.Tween | null = null;
       let cancelled = false;
       cleanups.push(
         onIntroDone(() =>
           queueMicrotask(() => {
             if (cancelled) return;
+            panel = gsap.from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1, ease: EASE.out });
             fade = gsap
-              .timeline({ defaults: { ease: EASE.out }, onComplete: () => setScramble({ on: true, delay: 450 }) })
-              .from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1 }, 0)
+              .timeline({ paused: true, defaults: { ease: EASE.out } })
               .from(fadePieces(el), { y: FADE.rise, opacity: 0, duration: FADE.duration, stagger: FADE.stagger }, 0);
+            drive = driveByScroll(fade, el, { play: true, onLoaded: () => setScramble({ on: true, delay: 450 }) });
           }),
         ),
         () => {
           cancelled = true;
+          drive?.kill();
           fade?.revert();
+          panel?.revert();
         },
       );
     }
@@ -106,32 +125,37 @@ export function Hero() {
 
     if (desktop) {
       // --- Type tracks at ~0.6x page speed and fades; About slides over it ---
-      gsap.to(q("[data-hero-type]"), {
-        y: () => el.offsetHeight * 0.4,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
-      });
+      // Only with the assembly off: with it on, the scroll takes the pieces apart instead.
+      if (!assemblyOn) {
+        gsap.to(q("[data-hero-type]"), {
+          y: () => el.offsetHeight * 0.4,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+        });
+      }
 
-      // --- Pointer-responsive tilt + depth parallax on floating chips ---
+      // --- Pointer-responsive tilt + depth parallax on floating chips (inner layer: the assembly owns the tag itself) ---
       const tiltEl = q("[data-phone-tilt]")[0];
       const rx = gsap.quickTo(tiltEl, "rotationX", { duration: 0.9, ease: "power3.out" });
       const ry = gsap.quickTo(tiltEl, "rotationY", { duration: 0.9, ease: "power3.out" });
-      const floats = q("[data-phone-float]").map((f, i) => ({
+      const floats = q("[data-float-inner]").map((f, i) => ({
         x: gsap.quickTo(f, "x", { duration: 1.1, ease: "power3.out" }),
         y: gsap.quickTo(f, "y", { duration: 1.1, ease: "power3.out" }),
         depth: 18 + i * 10,
       }));
-      const onMove = (e: PointerEvent) => {
-        if (!settled) return;
-        const nx = e.clientX / window.innerWidth - 0.5;
-        const ny = e.clientY / window.innerHeight - 0.5;
+      const aim = (nx: number, ny: number) => {
         ry(nx * 24);
         rx(-ny * 16);
         floats.forEach((f) => {
           f.x(nx * f.depth);
           f.y(ny * f.depth);
         });
+      };
+      unsettle = () => aim(0, 0);
+      const onMove = (e: PointerEvent) => {
+        if (!settled) return;
+        aim(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
       };
       el.addEventListener("pointermove", onMove);
       cleanups.push(() => el.removeEventListener("pointermove", onMove));
