@@ -26,6 +26,7 @@ const flush = () => Promise.resolve();
 
 afterEach(() => {
   intro.skipped = false;
+  vi.restoreAllMocks();
   cleanup();
   resetAssemblyForTests();
   document.body.innerHTML = "";
@@ -53,12 +54,130 @@ describe("Hero entrance on touch / mobile", () => {
 });
 
 describe("Hero entrance when the intro was skipped", () => {
-  it("skips the assembly too: final layout, no cursors, identity line still scrambles", async () => {
+  it("skips the assembly too: final layout, no cursors", async () => {
     mockMedia({ fine: true, reduce: false });
     intro.skipped = true;
     render(<Hero />);
     await flush();
     expect(document.querySelector(".hero-cursors")).toBeNull();
     expect(pieces().every((el) => el.style.transform === "")).toBe(true);
+  });
+});
+
+/** jsdom has no layout: give every element the same on-screen box so the assembly has pieces. */
+function fakeLayout() {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const big = this.tagName === "SECTION";
+    const [left, top, width, height] = big ? [0, 0, 1440, 900] : [120, 200, 300, 48];
+    return { left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) } as DOMRect;
+  });
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(300);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+}
+
+const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
+const runAll = () => gsap.globalTimeline.getChildren(false, false, true).forEach((t) => t.progress(1));
+// The type column: what assistive tech reads (the phone mock before it is aria-hidden).
+const heroText = () => document.querySelector("[data-hero-type]")!.textContent!.replace(/\s+/g, " ").trim();
+
+describe("Hero under reduced motion", () => {
+  it("renders the final layout at once: no displacement, cursors, fade or scramble", async () => {
+    mockMedia({ fine: true, reduce: true });
+    fakeLayout();
+    render(<Hero />);
+    await flush();
+    expect(document.querySelector(".hero-cursors")).toBeNull();
+    pieces().forEach((el) => {
+      expect(el.style.transform).toBe("");
+      expect(el.style.opacity).toBe("");
+    });
+    expect(document.querySelector("[data-scramble-overlay]")!.textContent).toBe("AI & Software Engineer");
+  });
+});
+
+describe("Hero assembly accessibility", () => {
+  it("keeps cursors decorative: aria-hidden, nothing focusable, no new focus stops", async () => {
+    mockMedia({ fine: true, reduce: false });
+    fakeLayout();
+    render(<Hero />);
+    const stopsBefore = document.querySelectorAll(FOCUSABLE).length;
+    await flush();
+    const layer = document.querySelector<HTMLElement>(".hero-cursors")!;
+    expect(layer).not.toBeNull();
+    expect(layer.getAttribute("aria-hidden")).toBe("true");
+    expect(layer.querySelectorAll(FOCUSABLE)).toHaveLength(0);
+    expect(document.querySelectorAll(FOCUSABLE).length).toBe(stopsBefore);
+    // Labels are roles, not people.
+    const labels = Array.from(layer.querySelectorAll(".hero-cursor-label"), (l) => l.textContent);
+    labels.forEach((l) => expect(["Designer", "Engineer", "Reviewer"]).toContain(l));
+    // No piece is hidden from assistive tech while it is out of place.
+    pieces().forEach((el) => {
+      expect(el.closest("[aria-hidden='true']") === null || el.hasAttribute("data-hero-phone")).toBe(true);
+      expect(el.style.visibility).not.toBe("hidden");
+      expect(el.style.display).not.toBe("none");
+    });
+  });
+
+  it("keeps the text in its final order from first render to the end", async () => {
+    mockMedia({ fine: true, reduce: false });
+    fakeLayout();
+    render(<Hero />);
+    const first = heroText();
+    expect(first).toMatch(
+      /^Open to international relocation · Available January 2027 ?Nesrine Derouiche ?AI & Software Engineer.*Final-year Computer Engineering student.*View my work ?LinkedIn.*nesrine\.derouiche15@gmail\.com/,
+    );
+    await flush();
+    expect(heroText()).toBe(first);
+    runAll();
+    expect(heroText()).toBe(first);
+  });
+
+  it("ends (played through or skipped) exactly like the sequence-off version", async () => {
+    mockMedia({ fine: true, reduce: true });
+    fakeLayout();
+    render(<Hero />);
+    const off = pieces().map((el) => el.getAttribute("style") ?? "");
+    cleanup();
+    document.body.innerHTML = "";
+
+    for (const end of ["played", "skipped"] as const) {
+      resetAssemblyForTests();
+      mockMedia({ fine: true, reduce: false });
+      render(<Hero />);
+      await flush();
+      expect(document.querySelector(".hero-cursors")).not.toBeNull();
+      if (end === "played") runAll();
+      else window.dispatchEvent(new Event("keydown"));
+      const clean = (s: string | null) => (s ?? "").replace(/(translate|rotate|scale): none;\s*/g, "").trim();
+      expect(pieces().map((el) => clean(el.getAttribute("style")))).toEqual(off.map(clean));
+      pieces().forEach((el) => expect(el.hasAttribute("data-grabbed")).toBe(false));
+      cleanup();
+      document.body.innerHTML = "";
+    }
+  });
+
+  it("never makes the pen trail draw: demo cursors send no pointer events", async () => {
+    const { PenTrailCursor } = await import("@/components/PenTrailCursor");
+    const { PenTrail } = await import("@/lib/pen-trail");
+    HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
+    const move = vi.spyOn(PenTrail.prototype, "move");
+    const seen = vi.fn();
+    window.addEventListener("pointermove", seen);
+    mockMedia({ fine: true, reduce: false });
+    fakeLayout();
+    render(
+      <>
+        <PenTrailCursor />
+        <Hero />
+      </>,
+    );
+    await flush();
+    gsap.globalTimeline.getChildren(false, false, true).forEach((t) => t.progress(0.5));
+    await new Promise((r) => setTimeout(r, 100));
+    runAll();
+    expect(seen).not.toHaveBeenCalled();
+    expect(move).not.toHaveBeenCalled();
+    expect(document.querySelector("canvas.pen-trail")).toBeNull();
+    window.removeEventListener("pointermove", seen);
   });
 });
