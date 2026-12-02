@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PhoneObject } from "@/components/PhoneObject";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger, EASE } from "@/lib/gsap";
-import { onIntroDone } from "@/lib/intro";
+import { onIntroDone, wasIntroSkipped } from "@/lib/intro";
 import { TextScramble } from "@/components/ui/text-scramble";
 import { magnetic } from "@/lib/motion";
 import {
@@ -55,7 +55,8 @@ export function Hero() {
           // callback, and tweens created there would belong to the intro and be reverted with it.
           queueMicrotask(() => {
             if (cancelled) return;
-            assembly = assemblyPlayed() ? null : createAssembly(el, land);
+            // A skipped intro skips the assembly too: straight to the final layout.
+            assembly = assemblyPlayed() || wasIntroSkipped() ? null : createAssembly(el, land);
             if (!assembly) land();
           });
         }),

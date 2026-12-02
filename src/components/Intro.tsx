@@ -25,7 +25,7 @@ export function Intro() {
         .to(el, { yPercent: -100, duration: 0.6, ease: EASE.inOut }, "<");
 
       const skip = () => {
-        markIntroDone();
+        markIntroDone(true);
         tl.progress(1);
       };
       SKIP_EVENTS.forEach((type) => window.addEventListener(type, skip, { once: true, passive: true }));
