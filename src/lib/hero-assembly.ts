@@ -497,12 +497,15 @@ export function createAssembly(
 
   // Rest states. At 1 the pieces are cleared to their untouched layout; below 1 they are layers.
   let atRest = false;
+  // GSAP's cache is set to zero and only the inline transform is dropped (nothing is re-read from
+  // the DOM), so the next scrub frame continues from exactly the same values in both directions.
   const toRest = () => {
-    gsap.set(words, { clearProps: "transform" });
+    gsap.set(words, { yPercent: 0 });
+    words.forEach((w) => (w.style.transform = ""));
     pieces.forEach((p) => {
       p.el.style.willChange = "";
-      if (p.keep) gsap.set(p.el, { x: 0, y: 0, rotation: 0 });
-      else gsap.set(p.el, { clearProps: "transform" });
+      gsap.set(p.el, { x: 0, y: 0, rotation: 0 });
+      if (!p.keep) p.el.style.transform = "";
     });
   };
   const onProgress = (prog: number) => {
