@@ -57,6 +57,41 @@ Differences from the reference that were kept
 | Width response to speed not measurable in the video | Subtle (0.8–1.15×) | Requested in the brief |
 | Thin line, about 2.5 px at the head | 2.8 px at the head | A little heavier so it reads at normal brightness on blush and on dark |
 
+## Hero demo-cursor assembly (2026-12-02)
+
+What it does
+- On desktop and tablet with a mouse or trackpad (`(min-width: 768px) and (hover: hover) and (pointer: fine)`), once per page load, after the intro hands off: the hero pieces start a little out of place, 40–120 px with at most 2° of rotation. Up to four demo cursors arrive on curves from outside the hero, "grab" each piece (cursor scales to 0.9, the piece lifts 4 px with a `--grab-shadow` drop shadow), drag it home with about 1.25% overshoot (`back.out(0.6)`), let go and fade out. Order: badge, name lines, identity line, paragraph, buttons, social row, phone, then the two floating tags. 10 pieces at 1440: 4 cursors, 0.4 s gaps, 5.1 s in total; the identity-line scramble runs once at the end.
+- **The cursors are simulated.** There is no realtime connection, backend, database or analytics. They are a scripted GSAP timeline and their labels are roles ("Designer", "Engineer", "Reviewer"), not people.
+- Code: `src/lib/hero-assembly.ts` (plan, timeline, cursor layer, skip/pause/resize), wired in `src/components/sections/Hero.tsx`. Cursor layer: one fixed `div.hero-cursors`, `aria-hidden`, `pointer-events: none`, z-index 60 (below the header), removed when the sequence ends. Colours come from `--trail` / `--background`, so a theme switch recolours them live.
+- Positions are measured from live bounding boxes in one read pass before any write, and the measurements stay right inside ScrollSmoother. The two floating tags sit inside the phone, so their hold point follows the phone's own transform. Every piece is only transformed (no layout change) and returns to `transform: none` (the floats keep their `translateZ`), so the final layout is the same as with the sequence off.
+- Nothing is hidden from screen readers at any point, and the text order never changes. The name lines are now two block spans with a space between them, so the h1's accessible name is "Nesrine Derouiche" (it used to read "NesrineDerouiche").
+
+Skipping, pausing, resizing
+- Any click, key, wheel or touch jumps straight to the final layout. Pressing a button or link holds the sequence still and skips on release, so the click still lands. Skipping the intro skips the assembly too.
+- **Off-screen decision:** the sequence pauses when the hero leaves the viewport. If it comes back within 2 s it resumes; after longer than that it snaps to the final layout (`OFFSCREEN_SNAP_MS`). A hidden tab pauses and then resumes.
+- Resize or orientation change: if the layout changed (offset sizes and positions of the pieces), snap to final; otherwise re-measure and carry on. A font swap re-measures.
+- The pen trail never draws for demo cursors: they send no pointer events. Pointer tilt and parallax start once the hero has settled.
+
+Mobile, touch and reduced motion
+- Below 768 px or with no fine pointer: no cursors. The pieces fade in and rise 12 px, 0.7 s each with 100 ms stagger, finishing in about 1.2 s; the panel fades in as before. The text is painted under the intro curtain first, so LCP is unaffected.
+- `prefers-reduced-motion: reduce`: final layout immediately, no displacement, fade or scramble.
+
+**To turn it off:** set `HERO_ASSEMBLY_ENABLED = false` in `src/lib/hero-assembly.ts`. Desktop then uses the same fade-up as mobile.
+
+Measured (production build, headless Chromium 1440x900, 120 Hz)
+- Frames during load, intro and assembly: light 722 frames, average 8.33 ms, p95 9.8 ms, worst 10.4 ms; dark 718 frames, average 8.36 ms, p95 10.1 ms, worst 17 ms. No frame over 20 ms. The only long task is page start (70–83 ms at t≈25 ms, the same as the Phase 4 baseline of 73 ms).
+- Placement, frame by frame through the first 6 s of the recordings: 0 frames with a piece in the wrong place (zero tolerance, about 505 held frames per theme). Cursor layer present from about 0.1 s to 5.1 s.
+- Final layout against the build before this work (`4b31e3c`): maximum box difference 0 px at 360, 390, 768 (touch and mouse), 844x390 and 1440.
+- Lighthouse mobile: 98 / 99 performance (two runs), 100 accessibility, best practices and SEO; FCP 1.2 s, LCP 1.2 s (the hero paragraph), CLS 0, TBT 80–130 ms. Desktop: 100 across, LCP 0.2 s, CLS 0.002.
+- axe-core (WCAG 2.1 AA) on the hero mid-assembly and after: 0 violations, light and dark. Cursor labels: 5.08:1 (light), 14.24:1 (dark).
+- Bundle: app JS 78.55 → 81.81 kB gzipped (+3.3 kB). No new dependency.
+- Recordings and stills (not committed): `qa/hero-recordings/`.
+
+Commits: `7d13b6f` desktop sequence, `32e86b5` mobile/touch fade-up, `6bc0dc7` skip/pause/resize, `236ddca` reduced-motion and accessibility tests, `5d21095` cursors stay on the floating tags while the phone still moves (found by the frame check).
+
+Future real presence (not built)
+Real multiplayer cursors would need: a realtime backend (WebSocket or a hosted presence service), a consent and privacy notice before any pointer position is sent, throttled updates (about 10–20 per second, interpolated on arrival), anonymous labels only (no names or IP-derived data), and a check that the chosen service's free tier covers the expected traffic.
+
 ## Open questions for the owner
 
 - **`twitter:site` handle:** `@nesrine_derouiche` was in `index.html` with no source (not in the CV, LinkedIn not readable, no link on GitHub). It was removed in `9956e86`. Restore it if you confirm the account is hers.
@@ -69,6 +104,9 @@ Differences from the reference that were kept
 - **Generative AI certificate:** "Career Essentials in Generative AI" (Microsoft & LinkedIn, 2024) has no image in the repo. The site text and its LinkedIn Learning link are kept unverified.
 - **Canonical domain:** Dev Tunnels URL vs `nesrine-derouiche.is-a.dev`.
 - **Pen trail, echo layer:** the brief describes a faint offset second line, but I could not see one in the reference recording at full resolution. It is implemented at low strength; set `--trail-echo-alpha: 0` in tokens.css to remove it.
+- **Hero assembly, replay:** it plays once per page load, so it plays again after a reload. Should it be once per session instead (like the intro)?
+- **Hero assembly, labels:** keep the role labels (Designer / Engineer / Reviewer) or show bare cursors?
+- **Hero assembly, Firefox:** check 17 in `qa/firefox-check.mjs` and item 17 in QA-FIREFOX.md; not run from here.
 - **Pen trail, Firefox:** not run in Firefox from here (same launch problem as above). QA check 9 in `qa/firefox-check.mjs` and the manual list in QA-FIREFOX.md now test the trail.
 
 ## Content notes
