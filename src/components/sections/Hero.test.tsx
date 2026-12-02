@@ -40,7 +40,7 @@ describe("Hero entrance on touch / mobile", () => {
     expect(document.querySelector(".hero-cursors, .hero-cursor")).toBeNull();
     // Starts faded and 12px low (opacity + transform only) ...
     const start = pieces();
-    expect(start.length).toBe(8);
+    expect(start.length).toBe(7);
     expect(start.every((el) => Number(el.style.opacity) < 0.5)).toBe(true);
     expect(start[0].style.transform).toContain(`${FADE.rise}px`);
     expect(FADE.duration + FADE.stagger * (start.length - 1)).toBeLessThan(2);
@@ -84,11 +84,15 @@ const runAll = async () => {
   await new Promise((r) => setTimeout(r, 120));
   gsap.globalTimeline.timeScale(1);
 };
-// The type column: what assistive tech reads (the phone mock before it is aria-hidden).
-const heroText = () => document.querySelector("[data-hero-type]")!.textContent!.replace(/\s+/g, " ").trim();
+// The type column as assistive tech reads it: aria-hidden copies (the split identity words) left out.
+const heroText = () => {
+  const copy = document.querySelector("[data-hero-type]")!.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove());
+  return copy.textContent!.replace(/\s+/g, " ").trim();
+};
 
 describe("Hero under reduced motion", () => {
-  it("renders the final layout at once: no displacement, cursors, fade or scramble", async () => {
+  it("renders the final layout at once: no displacement, cursors, fade or word movement", async () => {
     mockMedia({ fine: true, reduce: true });
     fakeLayout();
     render(<Hero />);
@@ -98,7 +102,8 @@ describe("Hero under reduced motion", () => {
       expect(el.style.transform).toBe("");
       expect(el.style.opacity).toBe("");
     });
-    expect(document.querySelector("[data-scramble-overlay]")!.textContent).toBe("AI & Software Engineer");
+    document.querySelectorAll<HTMLElement>("[data-identity-word]").forEach((w) => expect(w.style.transform).toBe(""));
+    expect(document.querySelector("[data-hero-identity] .sr-only")!.textContent).toBe("AI & Software Engineer");
   });
 });
 

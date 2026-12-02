@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef } from "react";
 import { ArrowDown, ArrowUpRight, Mail, Github } from "lucide-react";
 import { scrollToTarget } from "@/lib/scroll";
 import { Button } from "@/components/ui/button";
@@ -6,11 +6,11 @@ import { PhoneObject } from "@/components/PhoneObject";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger, EASE } from "@/lib/gsap";
 import { onIntroDone, wasIntroSkipped } from "@/lib/intro";
-import { TextScramble } from "@/components/ui/text-scramble";
 import { magnetic } from "@/lib/motion";
 import {
   CURSOR_MEDIA,
   FADE,
+  REVEAL,
   HERO_ASSEMBLY_ENABLED,
   assemblyPlayed,
   createAssembly,
@@ -24,12 +24,11 @@ import {
 const LINKEDIN = "https://www.linkedin.com/in/nesrine-derouiche/";
 const GITHUB = "https://github.com/nesrine-derouiche";
 const EMAIL = "nesrine.derouiche15@gmail.com";
+const IDENTITY = "AI & Software Engineer";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const phone = useRef<HTMLDivElement>(null);
-  // The identity line scrambles once the entrance has landed (reduced motion: final text at once).
-  const [scramble, setScramble] = useState({ on: false, delay: 450 });
 
   useGsap(({ motion, desktop }) => {
     const el = root.current;
@@ -65,12 +64,8 @@ export function Hero() {
             assembly = createAssembly(el, {
               play: !assemblyPlayed() && !wasIntroSkipped(),
               onRender: onProgress,
-              onLoaded: () => setScramble({ on: true, delay: 120 }),
             });
-            if (!assembly) {
-              settled = true;
-              setScramble({ on: true, delay: 120 });
-            }
+            if (!assembly) settled = true;
           });
         }),
         () => {
@@ -94,8 +89,10 @@ export function Hero() {
             panel = gsap.from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1, ease: EASE.out });
             fade = gsap
               .timeline({ paused: true, defaults: { ease: EASE.out } })
-              .from(fadePieces(el), { y: FADE.rise, opacity: 0, duration: FADE.duration, stagger: FADE.stagger }, 0);
-            drive = driveByScroll(fade, el, { play: true, onLoaded: () => setScramble({ on: true, delay: 450 }) });
+              .from(fadePieces(el), { y: FADE.rise, opacity: 0, duration: FADE.duration, stagger: FADE.stagger }, 0)
+              // The identity line's words rise from their masks in its place in the order (after the name).
+              .from(q("[data-identity-word]"), { yPercent: REVEAL.from, duration: REVEAL.duration, stagger: REVEAL.stagger, ease: REVEAL.ease }, 3 * FADE.stagger);
+            drive = driveByScroll(fade, el, { play: true });
           }),
         ),
         () => {
@@ -205,9 +202,22 @@ export function Hero() {
             Derouiche
           </span>
         </h1>
-        <p data-hero-in className="mt-6 font-display text-display-md text-primary-text">
-          {/* Scrambles once the intro has handed off and the line has faded in */}
-          <TextScramble text="AI & Software Engineer" active={scramble.on} delay={scramble.delay} />
+        {/* Each word rises from its own mask. One accessible string; the split words are hidden from
+            assistive tech. The fixed line-height keeps the box the same height whether or not it moves. */}
+        <p data-hero-identity className="hero-identity mt-6 font-display text-display-md text-primary-text">
+          <span className="sr-only">{IDENTITY}</span>
+          <span aria-hidden="true">
+            {IDENTITY.split(" ").map((w, i, all) => (
+              <Fragment key={w}>
+                <span className="identity-mask">
+                  <span data-identity-word className="inline-block">
+                    {w}
+                  </span>
+                </span>
+                {i < all.length - 1 && " "}
+              </Fragment>
+            ))}
+          </span>
         </p>
         <p data-hero-in className="mt-5 max-w-xl text-lg text-foreground md:text-xl">
           Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered

@@ -190,6 +190,23 @@
 
 /* Hero assembly: simulated demo cursors (decorative, see src/lib/hero-assembly.ts). Colours follow
    the pen-trail token, so a theme switch recolours them at once. Below the header (70). */
+/* Hero identity line: a fixed line-height so the box never changes height, and one mask per word.
+   The mask's padding gives ascenders and descenders room; the equal negative margin keeps the line
+   box exactly one line-height tall. Clipping only exists when motion is allowed. */
+.hero-identity {
+  line-height: 1.15;
+}
+.identity-mask {
+  display: inline-block;
+  vertical-align: top;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .identity-mask {
+    overflow: hidden;
+  }
+}
 .hero-cursors {
   position: absolute;
   inset: 0;
