@@ -4,11 +4,19 @@ import { scrollToTarget } from "@/lib/scroll";
 import { Button } from "@/components/ui/button";
 import { PhoneObject } from "@/components/PhoneObject";
 import { useGsap } from "@/hooks/useGsap";
-import { gsap, ScrollTrigger, SplitText, EASE, DUR, STAGGER } from "@/lib/gsap";
-import { introWillPlay, onIntroDone } from "@/lib/intro";
+import { gsap, ScrollTrigger, EASE } from "@/lib/gsap";
+import { onIntroDone } from "@/lib/intro";
 import { TextScramble } from "@/components/ui/text-scramble";
 import { magnetic } from "@/lib/motion";
-import { CURSOR_MEDIA, HERO_ASSEMBLY_ENABLED, assemblyPlayed, createAssembly, type Assembly } from "@/lib/hero-assembly";
+import {
+  CURSOR_MEDIA,
+  FADE,
+  HERO_ASSEMBLY_ENABLED,
+  assemblyPlayed,
+  createAssembly,
+  fadePieces,
+  type Assembly,
+} from "@/lib/hero-assembly";
 
 // Source: CV header (AUDIT.md §9, row 1)
 const LINKEDIN = "https://www.linkedin.com/in/nesrine-derouiche/";
@@ -57,28 +65,26 @@ export function Hero() {
         },
       );
     } else {
-      cleanups.push(onIntroDone(() => setScramble({ on: true, delay: 450 })));
-      // --- Entry ---
-      // When the intro plays, its curtain covers the hero, so the type is left fully composed
-      // underneath and the wipe reveals it: the text paints on first render (keeps mobile LCP early).
-      // Without the intro (repeat visits) the name rises from its mask, identity follows, CTAs last.
-      const intro = gsap.timeline({ paused: true, defaults: { ease: EASE.out } });
-      if (!introWillPlay) {
-        const split = SplitText.create(q("[data-hero-title]")[0], { type: "lines", mask: "lines" });
-        intro
-          .from(q("[data-hero-badge]"), { y: 16, autoAlpha: 0, duration: 0.8 }, 0)
-          .from(split.lines, { yPercent: 110, duration: 1.1, stagger: STAGGER }, 0.05)
-          .from(q("[data-hero-in]"), { y: 20, autoAlpha: 0, stagger: STAGGER, duration: 0.8 }, 0.35)
-          .add(() => split.revert(), 1.5);
-      }
-      intro
-        .from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1 }, 0)
-        .from(
-          q("[data-phone-tilt]"),
-          { rotationY: -40, rotationX: 12, y: 80, autoAlpha: 0, duration: DUR.hero },
-          0,
-        );
-      cleanups.push(onIntroDone(() => intro.play()));
+      // --- Entry (mobile, touch, or assembly off): each piece fades and rises 12px, no hover needed ---
+      // With the intro, the text is painted fully composed under its curtain (keeps mobile LCP early)
+      // and only fades at the hand-off. Started in a microtask for the same reason as the assembly.
+      let fade: gsap.core.Timeline | null = null;
+      let cancelled = false;
+      cleanups.push(
+        onIntroDone(() =>
+          queueMicrotask(() => {
+            if (cancelled) return;
+            fade = gsap
+              .timeline({ defaults: { ease: EASE.out }, onComplete: () => setScramble({ on: true, delay: 450 }) })
+              .from(q("[data-hero-panel]"), { yPercent: 6, autoAlpha: 0, duration: 1 }, 0)
+              .from(fadePieces(el), { y: FADE.rise, opacity: 0, duration: FADE.duration, stagger: FADE.stagger }, 0);
+          }),
+        ),
+        () => {
+          cancelled = true;
+          fade?.revert();
+        },
+      );
     }
 
     // --- Ambient grain on the coral field: runs only while the hero is on screen ---
