@@ -190,6 +190,142 @@
 
 /* Hero assembly: simulated demo cursors (decorative, see src/lib/hero-assembly.ts). Colours follow
    the pen-trail token, so a theme switch recolours them at once. Below the header (70). */
+/* ---- Hero layout: fits the first screen at every size ----
+   Height is 100svh (100vh fallback). Type and spacing are clamp()ed against both width and height,
+   so the stack shrinks on short laptops instead of running off the bottom. Side by side from 1024px;
+   below that (and on landscape phones) text first, phone underneath. */
+.hero {
+  --hero-top: 5rem; /* fixed header height + a little air */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.hero-type {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--hero-top) + clamp(0rem, 2svh, 1.5rem)) 1rem clamp(1rem, 4svh, 2.5rem);
+}
+.hero-panel {
+  position: relative;
+  order: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(3rem, 8svh, 5rem) 1rem;
+}
+/* The phone scales with the viewport height as well as the width, and is a size container for its screen. */
+.hero-phone {
+  container-type: inline-size;
+  width: min(62vw, 260px, (100vh - 12rem) * 9 / 19);
+  width: min(62vw, 260px, (100svh - 12rem) * 9 / 19);
+}
+.hero-badge {
+  margin-bottom: clamp(0.75rem, 3.5svh, 2rem);
+}
+.hero-name {
+  font-size: clamp(2.5rem, min(9.5vw, 15svh), 9rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 400;
+}
+.hero-name-line {
+  display: block;
+}
+.hero-identity {
+  margin-top: clamp(0.5rem, 2.5svh, 1.5rem);
+  font-size: clamp(1.5rem, min(3.5vw, 6svh), 3rem);
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+.hero-lede {
+  margin-top: clamp(0.5rem, 2svh, 1.25rem);
+  font-size: clamp(1rem, 2.6svh, 1.125rem);
+  line-height: 1.55;
+}
+.hero-actions {
+  margin-top: clamp(0.75rem, 3.5svh, 2.25rem);
+}
+.hero-social {
+  margin-top: clamp(0.5rem, 2svh, 1.25rem);
+}
+.hero-email {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+@media (min-width: 768px) {
+  .hero-type {
+    padding-inline: 2rem;
+  }
+  .hero-phone {
+    width: min(280px, (100vh - 12rem) * 9 / 19);
+    width: min(280px, (100svh - 12rem) * 9 / 19);
+  }
+  .hero-lede {
+    font-size: clamp(1rem, 2.6svh, 1.25rem);
+  }
+  .hero-email {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1024px) {
+  .hero {
+    flex-direction: row;
+  }
+  .hero-type {
+    width: 58%;
+    padding-right: 3rem;
+  }
+  .hero-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 42%;
+    /* below the header, so the nav never meets the phone */
+    padding: calc(var(--hero-top) + 1rem) 1.5rem 1.5rem;
+  }
+  .hero-phone {
+    width: min(24vw, 340px, (100vh - var(--hero-top) - 4.5rem) * 9 / 19);
+    width: min(24vw, 340px, (100svh - var(--hero-top) - 4.5rem) * 9 / 19);
+  }
+}
+/* Landscape phones: the name on one line and tighter spacing, so the whole stack fits the short
+   first screen. inline-block, not inline: the assembly transforms each line. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero {
+    --hero-top: 4.5rem;
+  }
+  .hero-type {
+    padding-bottom: 0.5rem;
+  }
+  .hero-badge {
+    margin-bottom: 0.5rem;
+  }
+  .hero-name {
+    font-size: clamp(1.75rem, 10svh, 3rem);
+  }
+  .hero-name-line {
+    display: inline-block;
+  }
+  .hero-actions {
+    margin-top: 0.625rem;
+  }
+}
+/* The scroll cue would sit on the social row on shorter desktops. */
+@media (max-height: 820px) {
+  .hero-scroll-cue {
+    display: none !important;
+  }
+}
+
 /* Hero identity line: a fixed line-height so the box never changes height, and one mask per word.
    The mask's padding gives ascenders and descenders room; the equal negative margin keeps the line
    box exactly one line-height tall. Clipping only exists when motion is allowed. */
@@ -251,7 +387,7 @@
 
 /* ---- Hero ambient grain (static under reduced motion, paused off-screen) ---- */
 .hero-grain {
-  /* position comes from utilities (relative / lg:absolute) */
+  /* position comes from .hero-panel (relative, absolute from lg) */
   isolation: isolate;
   overflow: hidden;
 }

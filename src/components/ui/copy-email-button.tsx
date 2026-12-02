@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface CopyEmailButtonProps {
   email: string;
-  label?: string;
+  label?: ReactNode;
   className?: string;
   statusClassName?: string;
 }
