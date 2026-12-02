@@ -8,7 +8,7 @@
 | CopyEmailButton | `copy-email-button.tsx` | Contact | Polite live region; mailto fallback, never claims a failed copy |
 | TiltCard | `tilt-card.tsx` | Featured project panels | ≤8°, sheen; replaces the old TiltField (removed); sets no cursor state (the dot + ring cursor was later replaced by the pen trail) |
 | TextReveal | `text-reveal.tsx` | Every section heading (via SectionHeading) | Splits an aria-hidden copy only; sr-only full string |
-| TextScramble | `text-scramble.tsx` | Hero "AI & Software Engineer" | Once per view, after the intro; sr-only final text; no layout shift |
+| ~~TextScramble~~ | removed 2026-12-02 | (was the Hero identity line) | Replaced by the line-mask word reveal in Hero; see "Hero demo-cursor assembly" |
 | ImageReveal | `image-reveal.tsx` | Not used yet | Ready for real project screenshots (alt + width/height required) |
 | Button press | `press-scale` in the shared Button | All buttons | 0.97 on :active; motion-safe; works on touch |
 | Focus ring | base styles + `--focus-ring` token | Global | Ink on coral, ground colour in the footer; animated only with motion allowed |
@@ -57,37 +57,69 @@ Differences from the reference that were kept
 | Width response to speed not measurable in the video | Subtle (0.8–1.15×) | Requested in the brief |
 | Thin line, about 2.5 px at the head | 2.8 px at the head | A little heavier so it reads at normal brightness on blush and on dark |
 
-## Hero demo-cursor assembly (2026-12-02)
+## Hero demo-cursor assembly (2026-12-02, revised the same day)
 
 What it does
-- On desktop and tablet with a mouse or trackpad (`(min-width: 768px) and (hover: hover) and (pointer: fine)`), once per page load, after the intro hands off: the hero pieces start a little out of place, 40–120 px with at most 2° of rotation. Up to four demo cursors arrive on curves from outside the hero, "grab" each piece (cursor scales to 0.9, the piece lifts 4 px with a `--grab-shadow` drop shadow), drag it home with about 1.25% overshoot (`back.out(0.6)`), let go and fade out. Order: badge, name lines, identity line, paragraph, buttons, social row, phone, then the two floating tags. 10 pieces at 1440: 4 cursors, 0.4 s gaps, 5.1 s in total; the identity-line scramble runs once at the end.
-- **The cursors are simulated.** There is no realtime connection, backend, database or analytics. They are a scripted GSAP timeline and their labels are roles ("Designer", "Engineer", "Reviewer"), not people.
-- Code: `src/lib/hero-assembly.ts` (plan, timeline, cursor layer, skip/pause/resize), wired in `src/components/sections/Hero.tsx`. Cursor layer: one fixed `div.hero-cursors`, `aria-hidden`, `pointer-events: none`, z-index 60 (below the header), removed when the sequence ends. Colours come from `--trail` / `--background`, so a theme switch recolours them live.
-- Positions are measured from live bounding boxes in one read pass before any write, and the measurements stay right inside ScrollSmoother. The two floating tags sit inside the phone, so their hold point follows the phone's own transform. Every piece is only transformed (no layout change) and returns to `transform: none` (the floats keep their `translateZ`), so the final layout is the same as with the sequence off.
-- Nothing is hidden from screen readers at any point, and the text order never changes. The name lines are now two block spans with a space between them, so the h1's accessible name is "Nesrine Derouiche" (it used to read "NesrineDerouiche").
+- On desktop and tablet with a mouse or trackpad (`(min-width: 768px) and (hover: hover) and (pointer: fine)`), after every page load, once the intro hands off (the intro itself stays once per session): the hero pieces start a little out of place, 40–120 px with at most 2° of rotation. Demo cursors arrive on curves from outside the hero, "grab" each piece (cursor scales to 0.9, the piece lifts 4 px with a `--grab-shadow` drop shadow), drag it home with about 1.25% overshoot (`back.out(0.6)`), let go and fade out. Order: badge, name lines, paragraph, buttons, social row, phone, then the two floating tags. 9 pieces at 1440: 4 cursors, 0.45 s gaps, 5.1 s in total. The identity line is no longer dragged: its words rise from their masks as the last name line lands.
+- **The cursors are simulated.** There is no realtime connection, backend, database or analytics. They are a scripted GSAP timeline.
+- **Labels** (owner's answer: short factual labels from the CV, no names, titles or photos): "Full-stack", "AI integration", "Mobile", "Node.js". Source: `Nesrine-Derouiche-Resume.md`: "full-stack web and mobile applications" (Summary), "AI Integration" and "Mobile Development" (Skills), "Node.js" (Skills and every experience entry). The list and its source are in `LABELS` in `src/lib/hero-assembly.ts`. Contrast: 5.08:1 light (blush on deep coral), 14.24:1 dark (ink on blush), both measured on the rendered labels.
+- Code: `src/lib/hero-assembly.ts` (plan, timeline, cursor layer, `driveByScroll`, skip/pause/resize), wired in `src/components/sections/Hero.tsx`. The cursor layer is now `div.hero-cursors` inside the hero section (absolute, z-index 30, `aria-hidden`, `pointer-events: none`) and stays for the scroll scrub, every cursor hidden at rest. Colours come from `--trail` / `--background`.
+- Every piece is only transformed. At rest (progress 1) GSAP's own values are set to zero and only the inline transform is removed (the floats keep their `translateZ`), so the final layout is the same as with the sequence off. This replaced `clearProps`, which made GSAP re-parse the transform; the unit test for equal values down and up caught the difference.
+- Nothing is hidden from screen readers at any point, and the text order never changes.
 
-Skipping, pausing, resizing
-- Any click, key, wheel or touch jumps straight to the final layout. Pressing a button or link holds the sequence still and skips on release, so the click still lands. Skipping the intro skips the assembly too.
-- **Off-screen decision:** the sequence pauses when the hero leaves the viewport. If it comes back within 2 s it resumes; after longer than that it snaps to the final layout (`OFFSCREEN_SNAP_MS`). A hidden tab pauses and then resumes.
-- Resize or orientation change: if the layout changed (offset sizes and positions of the pieces), snap to final; otherwise re-measure and carry on. A font swap re-measures.
-- The pen trail never draws for demo cursors: they send no pointer events. Pointer tilt and parallax start once the hero has settled.
+Scroll-linked assembly (adjustment 1)
+- One paused timeline, two inputs. The load play tweens a `load` value 0 → 1 over the timeline's length; a ScrollTrigger (`start: "top top"`, `end: "bottom top"`, `scrub: 0.8`) tweens a `scroll` value 0 → 1. The timeline shows `min(load, 1 − scroll)`. So a scroll during the load play can only hold it back, never push it forward or fight it, and with the mouse still the load play runs only forward.
+- **Scrub choice: native scroll + `scrub: 0.8`.** Compared on the same wheel scroll down and up at 1440x900 (285 frames) against driving the timeline from ScrollSmoother's eased position: mean frame-to-frame jerk 0.0008 vs 0.0017, scrolling up 0.0009 vs 0.0016 (max 0.008 vs 0.015). The scrub trails the content by at most 0.16 of the range for a moment, which reads as the pieces following the page. The ScrollSmoother path was removed after the test.
+- A jump (anchor link, End key, a fling that moves the target by more than half the range at once) snaps instead of sweeping (`JUMP = 0.5`). Both ends are exact: at the top every piece is at rest; once the hero's bottom passes the viewport top every piece is fully displaced and the words are below their masks.
+- Skipping: a click or key ends the load play (`SKIP_EVENTS`). Wheel and touch no longer skip; they hand over to the scrub. During the intro nothing is scrubbed (the assembly is created at the hand-off). A skipped intro skips the load play too.
+- Pointer tilt and tag parallax run only at progress 1 and ease back to rest as soon as a scroll starts. The old type-column parallax (type drifting down and fading) is off while the assembly is on, because the scroll now takes the pieces apart instead.
+- Touch and narrow screens: the fade-up timeline is driven the same way, so it plays in reverse as the hero leaves and forward on the way back, with no jump (largest opacity change 0.2 per 10 px in the unit test).
+- `prefers-reduced-motion: reduce`: no ScrollTrigger is created for the hero at all; final layout at every scroll position.
 
-Mobile, touch and reduced motion
-- Below 768 px or with no fine pointer: no cursors. The pieces fade in and rise 12 px, 0.7 s each with 100 ms stagger, finishing in about 1.2 s; the panel fades in as before. The text is painted under the intro curtain first, so LCP is unaffected.
-- `prefers-reduced-motion: reduce`: final layout immediately, no displacement, fade or scramble.
+Identity line (adjustment 2)
+- **Removed:** the letter scramble and everything only it used: `src/components/ui/text-scramble.tsx`, `src/components/ui/text-scramble.test.tsx`, and the scramble wiring in Hero. The Phase 3 table row is updated.
+- **Now:** a line-mask reveal. Each word sits in its own `.identity-mask` (inline-block, clipped only when motion is allowed) and rises from `yPercent: 110` (0.7 s each, 0.08 s stagger, `expo.out`). The mask's 0.12em padding is cancelled by an equal negative margin, so the line box stays exactly one line-height (1.15) tall with room for descenders. It runs when the assembly lands the last name line and reverses with the scrub. Screen readers get one `sr-only` string; the split words are `aria-hidden`. Reduced motion shows the final text. The font-loading fix is kept.
+- Measured every frame through the reveal (Chromium): one line at every size, height constant at 27.59 px (360, 390, 844x390), 30.91 px (768), 55.19 px (1440); gap to the name 18.5 / 21.1 / 9.8 / 24.0 / 22.5 px and to the paragraph 15 / 16 / 7 / 20 / 19 px (360 / 390 / 844x390 / 768 / 1440). Slow font (font files held back 2.5 s): the same height with the fallback and after Fraunces loads (55.19 px at 1440, 27.59 px at 390).
 
-**To turn it off:** set `HERO_ASSEMBLY_ENABLED = false` in `src/lib/hero-assembly.ts`. Desktop then uses the same fade-up as mobile.
+Responsive fit (adjustment 3)
+- The hero is `100svh` with a `100vh` fallback. Type and spacing use `clamp()`. Below 1024 px the text comes first and the coral panel follows; from 1024 px the panel is the right 42% and starts below the header, so the nav never meets the phone or the name.
+- The phone is a size container (`container-type: inline-size`); everything inside it (screen content, chips, tags) is sized in `cqw`, so it scales as one object. Its width is the smallest of a share of the viewport width, a cap, and the height that fits: beside the text, `(100svh − header − 4.5rem) × 9/19`; stacked, the panel's height less its own padding. The tags overhang the phone by a fixed share of its width and stay inside the panel.
+- Social row: GitHub, LinkedIn, the email address and Copy as one row of outline buttons, each at least 44 px tall with an icon and a visible label. The address shows in full and does not wrap from 768 px; below that it may wrap inside its button. Copy uses the same CopyEmailButton as Contact. LinkedIn moved here from the button row; "View my work" stays the one primary action.
+- The scroll cue is hidden on screens under 820 px tall, where it would sit on the social row.
 
-Measured (production build, headless Chromium 1440x900, 120 Hz)
-- Frames during load, intro and assembly: light 722 frames, average 8.33 ms, p95 9.8 ms, worst 10.4 ms; dark 718 frames, average 8.36 ms, p95 10.1 ms, worst 17 ms. No frame over 20 ms. The only long task is page start (70–83 ms at t≈25 ms, the same as the Phase 4 baseline of 73 ms).
-- Placement, frame by frame through the first 6 s of the recordings: 0 frames with a piece in the wrong place (zero tolerance, about 505 held frames per theme). Cursor layer present from about 0.1 s to 5.1 s.
-- Final layout against the build before this work (`4b31e3c`): maximum box difference 0 px at 360, 390, 768 (touch and mouse), 844x390 and 1440.
-- Lighthouse mobile: 98 / 99 performance (two runs), 100 accessibility, best practices and SEO; FCP 1.2 s, LCP 1.2 s (the hero paragraph), CLS 0, TBT 80–130 ms. Desktop: 100 across, LCP 0.2 s, CLS 0.002.
-- axe-core (WCAG 2.1 AA) on the hero mid-assembly and after: 0 violations, light and dark. Cursor labels: 5.08:1 (light), 14.24:1 (dark).
-- Bundle: app JS 78.55 → 81.81 kB gzipped (+3.3 kB). No new dependency.
-- Recordings and stills (not committed): `qa/hero-recordings/`.
+Layout, before (`17be70d`) and after, final layout, light theme (top–bottom in px; phone width)
 
-Commits: `7d13b6f` desktop sequence, `32e86b5` mobile/touch fade-up, `6bc0dc7` skip/pause/resize, `236ddca` reduced-motion and accessibility tests, `5d21095` cursors stay on the floating tags while the phone still moves (found by the frame check).
+| Size | Name | Identity | Social row | Phone | Text on first screen |
+|---|---|---|---|---|---|
+| 1280x720 | 204–459 → 178–405 | 483–530 → 423–473 | 722–766 → 633–677 | 99–747, 307 w, cut → 112–680, 269 w | no → yes |
+| 1366x768 | 204–477 → 189–431 | 501–551 → 450–503 | 743–787 → 671–715 | 87–779, 328 w, cut → 112–728, 292 w | no → yes |
+| 1440x900 | 213–500 → 227–511 | 524–575 → 533–589 | 767–811 → 766–810 | 91–809 → 127–845, 340 w | yes → yes |
+| 1536x864 | 204–506 → 217–489 | 530–581 → 510–566 | 773–817 → 740–784 | 90–807 → 112–824, 337 w | no → yes |
+| 1920x1080 | 296–598 → 303–605 | 622–672 → 629–685 | 864–908 → 871–915 | 181–899 → 217–935, 340 w | yes → yes |
+| 2560x1440 | 476–778 → 484–787 | 802–852 → 811–866 | 1044–1088 → 1052–1096 | 361–1079 → 397–1115, 340 w | yes → yes |
+| 1280x650 | 204–459 → 162–367 | 483–530 → 383–428 | 722–766 → 577–621 | 99–747, 307 w, cut → 112–610, 236 w | no → yes |
+| 390x844 | 218–319 → 260–344 | 343–372 → 365–392 | 656–700 → 587–735 | below the text, 242 w | yes → yes |
+| 360x740 | 218–319 → 198–282 | 343–372 → 300–328 | 684–784 → 543–691 | below the text, 223 w | yes → yes |
+| 768x1024 | 204–357 → 361–514 | 381–411 → 538–569 | 603–647 → 755–799 | below the text, 280 w | yes → yes |
+| 844x390 | 204–372 → 134–175 | 396–427 → 185–212 | 619–663 → 336–380 | below the text, 280 w, taller than the screen → 139 w, whole | no → yes |
+
+"Social row" before is the old link row. On phones and the 844x390 landscape the phone is in its own panel below the text, whole and at least 8 px from every edge (390x844: 912–1422 inside 844–1489).
+
+Measured (production build, headless Chromium, 60 Hz)
+- Fit at all 11 sizes in light and dark: 0 problems (text on the first screen, phone whole inside the panel and 8 px clear of its edges and the screen edges, chips inside the phone screen, tags inside the panel and on the phone, social buttons ≥ 44 px, no sideways scroll, nav clear of the name and phone).
+- Wheel scroll down past the hero and back up at 1440x900: light 398 frames, dark 397 frames; 0 frames with a piece out of place (a piece that jumps more than 4.5 px and back within one frame). The designed 4 px grab lift turns round within one frame 8 times on this fast scroll; that is the lift, not a misplaced piece. Ends exactly assembled.
+- Down and up at 19 settled stops (every 50 px): 0 mismatches; largest difference 0.103 px over every piece and visible cursor.
+- Frames during that scroll (separate run without video capture): average 16.67 ms, p95 16.8 ms, worst 16.8 ms, none over 20 ms, 0 long tasks, light and dark.
+- Final layout with the sequence on against off (reduced motion), after landing and after scrolling down and back: 0 px difference on every box at 360, 390, 768 (touch and mouse), 844x390, 1280, 1440 and 1920.
+- axe-core (WCAG 2.1 AA) on the hero mid-scrub and at rest: 0 violations, light and dark.
+- Lighthouse (two runs each): mobile 99 / 99 performance, 100 accessibility, best practices and SEO; FCP 1.2 s, LCP 1.2 s, TBT 120 ms, CLS 0.001. Desktop 100 across; LCP 0.2 s, TBT 20–30 ms, CLS 0.003.
+- Bundle: app JS 82.26 kB gzipped (81.81 kB before this revision).
+- Unit tests: 83 pass, including the new scroll tests in `src/lib/hero-scroll.test.ts` (ends, same values down and up, jump snap, ordinary scroll eases, reload with the mouse still and with an immediate scroll) and Hero tests for reduced motion while scrolling, the touch fade in reverse and the identity line's accessible name.
+- QA scripts and output (not committed): `qa/hero-check.mjs` (fit, phone, identity, slow font, label contrast; screenshots in `qa/hero-shots/`), `qa/hero-record.mjs` (recordings and frame checks; `qa/hero-recordings/hero-scroll-1440-{light,dark}.webm`), `qa/hero-layout.mjs` (layout on vs off). The two older `qa/hero-recordings/hero-1440-*.webm` files are from the first version.
+
+**To turn it off:** set `HERO_ASSEMBLY_ENABLED = false` in `src/lib/hero-assembly.ts`. Desktop then uses the same fade-up as mobile, also scroll-linked.
+
+Commits (first version): `7d13b6f`, `32e86b5`, `6bc0dc7`, `236ddca`, `5d21095`. Revision: `c5c8a8c` scroll-linked assembly, `e4c7253` line-mask reveal, `e8a6601` responsive fit and social row, `676e334` CV labels, `20551a6` tests (and the rest-state fix), `2c94485` landscape phone size.
 
 Future real presence (not built)
 Real multiplayer cursors would need: a realtime backend (WebSocket or a hosted presence service), a consent and privacy notice before any pointer position is sent, throttled updates (about 10–20 per second, interpolated on arrival), anonymous labels only (no names or IP-derived data), and a check that the chosen service's free tier covers the expected traffic.
@@ -104,9 +136,11 @@ Real multiplayer cursors would need: a realtime backend (WebSocket or a hosted p
 - **Generative AI certificate:** "Career Essentials in Generative AI" (Microsoft & LinkedIn, 2024) has no image in the repo. The site text and its LinkedIn Learning link are kept unverified.
 - **Canonical domain:** Dev Tunnels URL vs `nesrine-derouiche.is-a.dev`.
 - **Pen trail, echo layer:** the brief describes a faint offset second line, but I could not see one in the reference recording at full resolution. It is implemented at low strength; set `--trail-echo-alpha: 0` in tokens.css to remove it.
-- **Hero assembly, replay:** it plays once per page load, so it plays again after a reload. Should it be once per session instead (like the intro)?
-- **Hero assembly, labels:** keep the role labels (Designer / Engineer / Reviewer) or show bare cursors?
-- **Hero assembly, Firefox:** check 17 in `qa/firefox-check.mjs` and item 17 in QA-FIREFOX.md; not run from here.
+- **Hero, Firefox:** checks 3 (identity reveal), 17 (assembly), 18 (scroll scrub), 19 (fit at 11 sizes) and 20 (labels) in `qa/firefox-check.mjs`, items 3 and 17–20 in QA-FIREFOX.md. Not run in Firefox from here; the new checks were dry-run in Chromium (all pass).
+- **Hero, identity line:** read "reveal runs when the assembly lands the identity line" as: the line is no longer a dragged piece, and its words rise when the last name line lands. Say if it should be dragged into place again and then reveal.
+- **Hero, LinkedIn:** moved from the button row into the social row next to GitHub; "View my work" is now the only button above it.
+- **Hero, scroll cue:** hidden on screens under 820 px tall, where it overlapped the social row.
+- **Hero, type parallax:** the type column no longer drifts and fades on scroll when the assembly is on (the scroll takes the pieces apart instead). It still runs with the assembly off.
 - **Pen trail, Firefox:** not run in Firefox from here (same launch problem as above). QA check 9 in `qa/firefox-check.mjs` and the manual list in QA-FIREFOX.md now test the trail.
 
 ## Content notes
