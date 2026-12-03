@@ -24,3 +24,6 @@ make anops finance.png 720 1440
 make tachelik home.png 160 320
 make econet home.png 360 720
 make hireup home.png 360 720
+make star-internship app-acceuil.png 160 320
+make steg-internship screenshots/app/home-screen.png 160 320
+make tunisie-telecom-eshop admin.png 360 720

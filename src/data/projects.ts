@@ -1,9 +1,9 @@
 /**
  * Projects section content. Text sources:
- *  - Featured: the CV "Projects" entries, verbatim (AUDIT.md §9, row 4). AnOps has no CV entry,
- *    no README and no mention on the site, so it shows only its name and its screens
- *    (open question for the owner, see HANDOFF.md).
- *  - More work: the site's existing text (repo READMEs, AUDIT.md §9, row 8), unchanged.
+ *  - Featured: the CV "Projects" entries, verbatim (AUDIT.md §9, row 4). AnOps is not in the CV;
+ *    its text comes from its README.
+ *  - More work: the site's existing text (repo READMEs, AUDIT.md §9, row 8), unchanged, plus
+ *    STEG (internship report + CV) and Tunisie Telecom (README + CV). Sources: HANDOFF.md.
  * Images: the owner's files in public/projects/<project>/; WebP copies in ./opt are made by
  * scripts/optimize-project-images.sh. Choices are listed in AUDIT-IMAGES.md.
  */
@@ -159,6 +159,8 @@ export const secondary: WorkItem[] = [
       { label: "Backend", href: `${GH}/starChallenge_backend` },
       { label: "Dashboard", href: `${GH}/starChallenge_dashboard` },
     ],
+    preview: shot("star-internship", "app-acceuil.png", 480, 1080, [160, 320],
+      "STAR Challenge mobile app home screen in green: a greeting for the signed-in administrator, tiles for active challenges, stars, success rate and this week, shortcuts to the challenges and the leaderboard, and a list of active challenges."),
   },
   {
     name: "eco.net",
@@ -184,5 +186,32 @@ export const secondary: WorkItem[] = [
     links: [{ label: "Repository", href: `${GH}/HireUp` }],
     preview: shot("hireup", "home.png", 1864, 971, [360, 720],
       "HireUp home page: “We are hiring people like you.” above two illustrated people reaching toward each other."),
+  },
+  // Not on the earlier site; added on the owner's request. Newest first, after the site's four.
+  {
+    // Source: the internship report (description, stack) and the CV (title, dates, Gemini API).
+    name: "STEG Internship",
+    type: "Internship management platform",
+    year: "2026",
+    description:
+      "Internship management platform for STEG that digitalizes an intern's full lifecycle, from application to final evaluation: a public candidate portal, an administration back office, a mobile app for interns, an AI service for document verification, and a central backend over a relational database.",
+    credit: "Full-Stack & AI Engineering Intern, STEG (Jul 2026 – Aug 2026)",
+    stack: ["Angular", "Flutter", "Node.js", "Express 5", "PostgreSQL", "Python", "FastAPI", "Google Gemini API"],
+    links: [{ label: "Repository", href: `${GH}/intern26` }],
+    preview: shot("steg-internship", "screenshots/app/home-screen.png", 1206, 2622, [160, 320],
+      "STEG internship mobile app home screen in dark mode: a greeting card for the intern, cards for the internship and the project with progress bars, and a bottom tab bar with Accueil, Agenda, Tâches, Notifications and Profil."),
+  },
+  {
+    // Source: the project README (description, stack, team) and the CV (title, date).
+    name: "Tunisie Telecom E-Shop",
+    type: "Full-stack online store",
+    year: "2023",
+    description:
+      "Full-stack online store for a telecom operator: customers browse a catalogue, manage a cart, check out and follow their orders; administrators track sales on a dashboard and manage products and orders. A demonstration project with simulated payments.",
+    credit: "Software Development Intern, Tunisie Telecom (Jul 2023) · built with Karim Feki, per the README",
+    stack: ["React 19", "Vite", "React Router", "Tailwind CSS 4", "Node.js", "Express 5", "SQLite", "JWT"],
+    links: [{ label: "Repository", href: `${GH}/tunisie-telecom-eshop` }],
+    preview: shot("tunisie-telecom-eshop", "admin.png", 1440, 900, [360, 720],
+      "Tunisie Telecom e-shop admin dashboard: totals for products, orders, customers and revenue, a bar chart of revenue over the last 7 days, orders by status, recent orders and low-stock items."),
   },
 ];
