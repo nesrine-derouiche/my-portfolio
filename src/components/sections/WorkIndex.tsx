@@ -1,9 +1,21 @@
 import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
-import type { WorkItem } from "@/data/projects";
+import type { Shot, WorkItem } from "@/data/projects";
+import { fitBox } from "@/lib/work-preview";
+import { ProjectImage } from "@/components/ProjectImage";
 import { usePreviewEnabled, useWorkPreview } from "./WorkPreview";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Small in-row image (when the floating preview is off), fitted to 176×112. */
+function InlineThumb({ shot }: { shot: Shot }) {
+  const { w, h } = fitBox(shot.width, shot.height, { w: 176, h: 112 });
+  return (
+    <span className="work-row__thumb" style={{ width: w, height: h }}>
+      <ProjectImage shot={shot} sizes={`${w}px`} />
+    </span>
+  );
+}
 
 /**
  * "More work" as a numbered index. Each row: number, name (the row's link, stretched over the
@@ -59,11 +71,15 @@ export function WorkIndex({ items }: { items: WorkItem[] }) {
                 ))}
               </ul>
             </div>
-            <ul className="work-row__stack" aria-label={`${w.name} technologies`}>
-              {w.stack.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
+            <div className="work-row__side">
+              <ul className="work-row__stack" aria-label={`${w.name} technologies`}>
+                {w.stack.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              {/* Touch, small screens and reduced motion: the image sits in the row instead */}
+              {!enabled && w.preview && <InlineThumb shot={w.preview} />}
+            </div>
             {w.year && <p className="work-row__year text-sm font-medium tabular-nums text-foreground/80">{w.year}</p>}
           </li>
         ))}
