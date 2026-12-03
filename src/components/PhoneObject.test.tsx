@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent, within, act } from "@testing-library/react";
+import { featured } from "@/data/projects";
 import { PhoneObject } from "./PhoneObject";
 import { VIEWS, SWIPE } from "./phone-views";
 import { AVAILABILITY, EMAIL, GITHUB, HEADLINE, HIGHLIGHTS, LINKEDIN, PORTFOLIO, skillGroups } from "@/data/profile";
@@ -51,6 +52,17 @@ describe("PhoneObject tabs", () => {
     expect(tabs().map((t) => t.tabIndex)).toEqual([-1, -1, 0, -1]);
     expect(readable(container)).toHaveLength(1);
     expect(within(readable(container)[0]).getByText("Fight Zone")).toBeInTheDocument();
+  });
+
+  it("Work lists Fight Zone, Farmy and AnOps with the featured blocks' wording", () => {
+    const { container } = render(<PhoneObject />);
+    fireEvent.click(screen.getByRole("tab", { name: "Work" }));
+    const view = readable(container)[0];
+    expect([...view.querySelectorAll(".phone-row-title")].map((t) => t.textContent)).toEqual(["Fight Zone", "Farmy", "AnOps"]);
+    for (const f of featured) {
+      expect(view.textContent).toContain(f.kind!);
+      expect(view.textContent).toContain(f.dates!);
+    }
   });
 
   it("follows arrow keys (wrapping), Home and End, moving focus with the selection", () => {
@@ -131,7 +143,7 @@ describe("PhoneObject content", () => {
     const { container } = render(<PhoneObject />);
     fireEvent.click(screen.getByRole("tab", { name: "Work" }));
     const work = within(readable(container)[0]).getAllByRole("link");
-    expect(work.map((a) => a.getAttribute("href"))).toEqual(["#projects", "#projects"]);
+    expect(work.map((a) => a.getAttribute("href"))).toEqual(["#projects", "#projects", "#projects"]);
     fireEvent.click(screen.getByRole("tab", { name: "Contact" }));
     const contact = within(readable(container)[0]).getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(contact).toEqual([`mailto:${EMAIL}`, LINKEDIN, GITHUB, PORTFOLIO.href]);

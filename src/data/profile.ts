@@ -3,6 +3,8 @@
  * (Nesrine-Derouiche-Resume.md, AUDIT.md §9) and one owner-supplied headline.
  */
 
+import { featured } from "./projects";
+
 /** CV header. */
 export const LINKEDIN = "https://www.linkedin.com/in/nesrine-derouiche/";
 export const GITHUB = "https://github.com/nesrine-derouiche";
@@ -43,8 +45,5 @@ export const skillGroups = [
   { id: "ai-se", title: "AI & Software Engineering", skills: ["AI Integration", "MVC/MVVM", "WebSocket", "Git"] },
 ];
 
-/** CV "Projects": the two featured projects, as the Projects section shows them. */
-export const WORK = [
-  { id: "fight-zone", name: "Fight Zone", kind: "Sports Management & Coaching Platform", dates: "Jul 2026 – Aug 2026" },
-  { id: "farmy", name: "Farmy", kind: "Full-Stack AgriTech Platform", dates: "Feb 2026 – Jun 2026" },
-] as const;
+/** The featured projects (Fight Zone, Farmy, AnOps), worded exactly as the Projects section shows them. */
+export const WORK = featured.map(({ id, name, kind, dates }) => ({ id, name, kind: kind ?? "", dates: dates ?? "" }));
