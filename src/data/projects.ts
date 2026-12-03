@@ -81,19 +81,29 @@ export const featured: FeaturedProject[] = [
       "Prioritizing offerings from highly rated farmers",
     ],
     stack: ["Flutter", "Node.js", "MySQL", "Socket.IO", "Firebase", "Stripe", "Hedera"],
-    // The folder has two images only (see HANDOFF.md); none is repeated.
     media: [
       shot("farmy", "pres.jpeg", 2912, 1610, [720, 1440],
         "Farmy Net landing page in pale green: the title “Farmy Net”, a line about empowering agriculture, Get Started and Watch Demo buttons."),
       shot("farmy", "preview.png", 1242, 2688, [400, 800],
         "Farmy Net mobile app promotion: a phone showing the “Welcome to Farmy!” onboarding screen under the line “Simple meets efficient”."),
+      shot("farmy", "dashboard-login.png", 3010, 1585, [720, 1440],
+        "Farmy admin sign-in on a dark green background: the Farmy logo, the title “Admin Portal”, email and password fields, and an Access Dashboard button."),
     ],
   },
   {
     id: "anops",
     name: "AnOps",
-    // No CV entry, README or site text: the lines below name the screens shown, nothing more.
-    stages: ["Landing page", "Application directory", "Finance & Invoicing dashboard"],
+    // Source: the AnOps README (github.com/nesrine-derouiche/AnOps). Not in the CV.
+    kind: "Multi-Tenant Business Platform",
+    dates: "Academic year 2026/2027",
+    description:
+      "Team project: a multi-tenant, AI-native business platform for small and mid-sized companies, where HR & Payroll, Finance, Inventory, Purchasing, Manufacturing and Marketing share one workspace and every change the AI assistant proposes is confirmed by a person. Her domains: Marketing & Branding, Subscriptions and Project Documentation.",
+    stages: [
+      "Public portal: one platform for every operation",
+      "Application directory: one workspace, shared records",
+      "Finance: cash flow, receivables, income vs expenses",
+    ],
+    stack: ["Next.js 16", "React 19", "TypeScript", "MongoDB", "Auth.js", "Tailwind CSS 4", "Stripe", "Vitest"],
     media: [
       shot("anops", "home.png", 1440, 900, [720, 1440],
         "AnOps landing page: the headline “One platform. Every operation.” with Try it free and Sign in buttons."),

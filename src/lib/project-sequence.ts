@@ -12,11 +12,6 @@ export function stepFor(progress: number, steps: number): number {
   return Math.min(steps - 1, Math.floor(p * steps));
 }
 
-/** Image shown at a step: a project with fewer images than lines holds its last image. */
-export function shotFor(step: number, count: number): number {
-  return Math.max(0, Math.min(step, count - 1));
-}
-
 export type ShotState = "before" | "active" | "after";
 
 export function shotState(i: number, active: number): ShotState {
@@ -29,8 +24,7 @@ export function applyStep(block: HTMLElement, step: number) {
   if (block.dataset.stage === stage) return;
   block.dataset.stage = stage;
   const shots = block.querySelectorAll<HTMLElement>("[data-shot]");
-  const active = shotFor(step, shots.length);
-  shots.forEach((s, i) => (s.dataset.state = shotState(i, active)));
+  shots.forEach((s, i) => (s.dataset.state = shotState(i, step)));
 }
 
 /** Undo applyStep (breakpoint change / unmount). */
