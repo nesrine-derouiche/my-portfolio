@@ -163,6 +163,8 @@ type Piece = {
   g: Vec;
   /** the piece this one sits inside (the tags ride on the phone), if any */
   parent?: Piece;
+  /** inside the drifting text column */
+  drifts: boolean;
   /** cursor path in: start outside the hero, curve control */
   from: Vec;
   ctrl: Vec;
@@ -296,6 +298,14 @@ export function resetAssemblyForTests() {
 /** Identity line: each word rises from below its mask (yPercent), staggered. Same in the assembly and the fade-up. */
 export const REVEAL = { from: 110, duration: 0.7, stagger: 0.08, ease: "expo.out" } as const;
 
+/**
+ * Text column drift: as the hero leaves, the whole left column sinks up to `y` px and fades to
+ * `opacity` (the lowest that keeps its text at WCAG AA: body 8.19:1, identity line 3.59:1 as large
+ * text, dark theme). Part of the assembly timeline (displaced at 0, at rest at 1), so it scrubs and
+ * reverses with the pieces. On the load play it shows as the column settling in.
+ */
+export const DRIFT = { y: 24, opacity: 0.85 } as const;
+
 /** Mobile / touch fallback: fade and rise, no cursors, no hover. 7 pieces finish in 1.3 s (< 2 s). */
 export const FADE = { rise: 12, duration: 0.7, stagger: 0.1 } as const;
 
@@ -404,14 +414,20 @@ function unplace(pt: Vec, p: Piece | undefined): Vec {
   return pt;
 }
 
-/** Current hold point of a piece, following its own and its parent's live transforms. */
-function handle(p: Piece): Vec {
-  return place(p.g, p);
+/** Current vertical drift of the text column (GSAP's cache, no layout read). */
+function drift(column: HTMLElement | null): number {
+  return column ? Number(gsap.getProperty(column, "y")) || 0 : 0;
+}
+
+/** Current hold point of a piece, following its own, its parent's and the column's live transforms. */
+function handle(p: Piece, column: HTMLElement | null): Vec {
+  const pt = place(p.g, p);
+  return p.drifts ? { x: pt.x, y: pt.y + drift(column) } : pt;
 }
 
 /** The displaced hold point (where the cursor first heads), from the plan: no live read. */
 function displacedHold(p: Piece): Vec {
-  let pt = { x: p.g.x + p.d.x, y: p.g.y + p.d.y };
+  let pt = { x: p.g.x + p.d.x, y: p.g.y + (p.drifts ? DRIFT.y : 0) + p.d.y };
   for (let q = p.parent; q; q = q.parent) pt = { x: pt.x + q.d.x, y: pt.y + q.d.y };
   return pt;
 }
@@ -428,6 +444,7 @@ export function createAssembly(
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const hr = hero.getBoundingClientRect();
+  const column = hero.querySelector<HTMLElement>("[data-hero-type]");
   const measured = collectPieces(hero).map((el) => {
     const r = el.getBoundingClientRect();
     return { el, r, w: el.offsetWidth, h: el.offsetHeight };
@@ -443,7 +460,8 @@ export function createAssembly(
     const g = grabPoint(c, w);
     if (!inView(c) || !inView(g)) return; // below the first screen: left in place
     const zero = { x: 0, y: 0 };
-    pieces.push({ el, keep: el.hasAttribute("data-phone-float"), d: displacementFor(pieces.length), c, g, from: zero, ctrl: zero, grab: 0, release: 0 });
+    const drifts = !!column?.contains(el);
+    pieces.push({ el, keep: el.hasAttribute("data-phone-float"), d: displacementFor(pieces.length), c, g, drifts, from: zero, ctrl: zero, grab: 0, release: 0 });
   });
   if (!pieces.length) return null;
   pieces.forEach((p) => (p.parent = pieces.find((q) => q !== p && q.el.contains(p.el))));
@@ -462,9 +480,11 @@ export function createAssembly(
   let signature = layoutSignature(hero, els);
 
   const tl = gsap.timeline({ paused: true });
+  // Column drift first, so in every render it is updated before the cursors read it.
+  if (column) tl.fromTo(column, { y: DRIFT.y, opacity: DRIFT.opacity }, { y: 0, opacity: 1, duration: plan.total, ease: "none" }, 0);
   pieces.forEach((p, i) => {
     const cur = cursors[i % plan.cursors];
-    const follow = () => cur.place(handle(p));
+    const follow = () => cur.place(handle(p, column));
     const s = i * plan.gap;
     const g = s + TIMING.approach;
     const r = g + TIMING.grab + TIMING.drag;
@@ -475,7 +495,7 @@ export function createAssembly(
     tl.fromTo(p.el, { x: p.d.x, y: p.d.y, rotation: p.d.rotation }, { x: p.d.x, y: p.d.y, rotation: p.d.rotation, duration: 0 }, 0);
 
     // Approach: in from outside the hero on a curve, fading in.
-    tl.to(proxy, { t: 1, duration: TIMING.approach, ease: "power2.inOut", onUpdate: () => cur.place(quad(p.from, p.ctrl, handle(p), proxy.t)) }, s);
+    tl.to(proxy, { t: 1, duration: TIMING.approach, ease: "power2.inOut", onUpdate: () => cur.place(quad(p.from, p.ctrl, handle(p, column), proxy.t)) }, s);
     tl.fromTo(cur.el, { autoAlpha: 0, scale: 1 }, { autoAlpha: 1, duration: 0.15, ease: "none", immediateRender: false }, s);
 
     // Grab: the cursor presses (0.9), the piece lifts.
@@ -507,6 +527,11 @@ export function createAssembly(
   // GSAP's cache is set to zero and only the inline transform is dropped (nothing is re-read from
   // the DOM), so the next scrub frame continues from exactly the same values in both directions.
   const toRest = () => {
+    if (column) {
+      gsap.set(column, { y: 0, opacity: 1 });
+      column.style.transform = "";
+      column.style.opacity = "";
+    }
     gsap.set(words, { yPercent: 0 });
     words.forEach((w) => (w.style.transform = ""));
     pieces.forEach((p) => {
@@ -546,10 +571,11 @@ export function createAssembly(
     const h = hero.getBoundingClientRect();
     const boxes = pieces.map((p) => ({ r: p.el.getBoundingClientRect(), w: p.el.offsetWidth }));
     view = { left: 0, top: 0, right: Math.min(h.width, window.innerWidth), bottom: Math.min(h.height, window.innerHeight) };
+    const dy = drift(column);
     pieces.forEach((p, i) => {
       const { r, w } = boxes[i];
       if (!r.width) return;
-      p.c = unplace({ x: r.left + r.width / 2 - h.left, y: r.top + r.height / 2 - h.top }, p);
+      p.c = unplace({ x: r.left + r.width / 2 - h.left, y: r.top + r.height / 2 - h.top - (p.drifts ? dy : 0) }, p);
       p.g = grabPoint(p.c, w);
     });
     route();
@@ -644,6 +670,7 @@ export function createAssembly(
         gsap.killTweensOf(p.el);
         p.el.removeAttribute("data-grabbed");
       });
+      if (column) gsap.killTweensOf(column);
       toRest();
       layer.remove();
     },

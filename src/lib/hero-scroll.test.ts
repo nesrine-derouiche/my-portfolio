@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { JUMP, createAssembly, displacementFor, resetAssemblyForTests, type Assembly } from "./hero-assembly";
+import { DRIFT, JUMP, createAssembly, displacementFor, resetAssemblyForTests, type Assembly } from "./hero-assembly";
 import { buildHero } from "@/test/hero-fixture";
 import { fakeScroll, fastForward } from "@/test/scroll";
 
@@ -34,6 +34,7 @@ function snapshot(hero: HTMLElement) {
       .filter((c) => c.style.visibility === "visible" && Number(c.style.opacity) > 0)
       .map((c) => `${g(c, "x")},${g(c, "y")},${r(c.style.opacity)}`),
     grabbed: Array.from(hero.querySelectorAll("[data-grabbed]")).length,
+    column: [g(hero.querySelector("[data-hero-type]")!, "y"), g(hero.querySelector("[data-hero-type]")!, "opacity")].join(","),
   };
 }
 
@@ -103,6 +104,34 @@ describe("scroll-linked assembly", () => {
     expect(a.drive.progress).toBeGreaterThan(0.8);
     scroll.to(180);
     expect(a.drive.progress).toBeCloseTo(0.8, 5);
+  });
+});
+
+describe("text column drift", () => {
+  it("stays within 24 px, fades no lower than its floor, and matches going down and going up", () => {
+    const { hero } = buildHero();
+    const column = hero.querySelector<HTMLElement>("[data-hero-type]")!;
+    const scroll = fakeScroll(hero);
+    a = createAssembly(hero, { play: false })!;
+    const read = () => ({ y: Number(gsap.getProperty(column, "y")), opacity: Number(gsap.getProperty(column, "opacity")) });
+    const stops = Array.from({ length: 91 }, (_, k) => k * 10);
+    const down = stops.map((y) => (scroll.to(y), read()));
+    const up = [...stops].reverse().map((y) => (scroll.to(y), read())).reverse();
+    expect(up).toEqual(down);
+    expect(DRIFT.y).toBe(24);
+    for (const d of down) {
+      expect(d.y).toBeGreaterThanOrEqual(0);
+      expect(d.y).toBeLessThanOrEqual(24);
+      expect(d.opacity).toBeGreaterThanOrEqual(DRIFT.opacity);
+      expect(d.opacity).toBeLessThanOrEqual(1);
+    }
+    // It moves with the scroll, only ever one way, and reaches its full travel once the hero has left.
+    expect(down.every((d, i) => i === 0 || d.y >= down[i - 1].y - 1e-9)).toBe(true);
+    expect(down.at(-1)).toEqual({ y: 24, opacity: DRIFT.opacity });
+    // Back at the top it leaves nothing inline.
+    scroll.to(0);
+    expect(column.style.transform).toBe("");
+    expect(column.style.opacity).toBe("");
   });
 });
 
