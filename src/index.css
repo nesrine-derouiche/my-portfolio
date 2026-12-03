@@ -330,14 +330,16 @@
   .hero-actions {
     margin-top: 0.625rem;
   }
-  /* The device gets nearly the whole short screen (6px clear top and bottom), so its four tabs stay
-     at least 44px wide. */
+  /* A short screen can't hold a full-height phone under the nav and still give four tabs 44px each.
+     The device gets a squatter screen here: the height left under the nav (--hero-top) at 0.6, with a
+     186px floor that keeps every tab at least 44px wide. */
   .hero-panel {
-    padding-block: 0.375rem;
+    padding-block: 0.75rem;
   }
   .hero-phone {
-    width: calc((100vh - 0.75rem) * 0.485);
-    width: calc((100svh - 0.75rem) * 0.485);
+    --phone-ratio: 0.6;
+    width: max(186px, (100vh - var(--hero-top) - 0.75rem) * 0.6);
+    width: max(186px, (100svh - var(--hero-top) - 0.75rem) * 0.6);
   }
 }
 /* Under 600px tall the panel has no room below the phone for the cue. */
@@ -473,7 +475,9 @@
   border-radius: 999px;
   color: hsl(var(--primary-text));
   font-weight: 500;
-  transition: transform var(--dur-base) var(--ease-out-expo);
+  /* The hover raise uses the separate translate property: GSAP owns transform for the entrance, and a
+     CSS transition on transform would hand it a half-finished value to animate back to. */
+  transition: translate var(--dur-base) var(--ease-out-expo);
 }
 .phone-chip-sm {
   border-color: hsl(var(--foreground) / 0.18);
@@ -482,7 +486,7 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .phone-chip:hover {
-    transform: translateY(-2px);
+    translate: 0 -2px;
   }
 }
 .phone-group + .phone-group {
@@ -531,6 +535,16 @@
   font-size: clamp(10px, 3.5cqw, 12px);
   font-weight: 600;
 }
+/* On the narrowest device (short landscape) the copy button takes its own line, so the address
+   keeps the row's full width and breaks only at the "@". */
+@container (max-width: 200px) {
+  .phone-email {
+    flex-wrap: wrap;
+  }
+  .phone-email > a {
+    flex-basis: 100%;
+  }
+}
 .phone-row-icon {
   width: 1.15em;
   height: 1.15em;
@@ -546,7 +560,7 @@
 }
 .phone-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid hsl(var(--foreground) / 0.12);
 }
 .phone-tab {

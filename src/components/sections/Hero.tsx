@@ -151,12 +151,13 @@ export function Hero() {
       toggleClass: { targets: q("[data-hero-panel]"), className: "is-live" },
     });
 
-    // --- Scroll: the phone turns as the hero leaves (all devices, cheap transform) ---
+    // --- Scroll: the phone turns as its panel leaves (all devices, cheap transform). Keyed to the panel,
+    // not the hero, so on stacked layouts the phone sits flat while it is being read. ---
     gsap.to(q("[data-phone-body]"), {
       rotationY: desktop ? 28 : 14,
       yPercent: -8,
       ease: "none",
-      scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.6 },
+      scrollTrigger: { trigger: q("[data-hero-panel]")[0], start: "top top", end: "bottom top", scrub: 0.6 },
     });
 
     if (desktop) {
