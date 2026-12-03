@@ -291,12 +291,20 @@
     bottom: 0;
     right: 0;
     width: 42%;
-    /* below the header, so the nav never meets the phone */
-    padding: calc(var(--hero-top) + 1rem) 1.5rem 1.5rem;
+    /* below the header, so the nav never meets the phone; the bottom keeps room for the scroll cue */
+    padding: calc(var(--hero-top) + 1rem) 1.5rem 4rem;
   }
   .hero-phone {
-    width: min(24vw, 340px, (100vh - var(--hero-top) - 4.5rem) * 9 / 19);
-    width: min(24vw, 340px, (100svh - var(--hero-top) - 4.5rem) * 9 / 19);
+    width: min(24vw, 340px, (100vh - var(--hero-top) - 6rem) * 9 / 19);
+    width: min(24vw, 340px, (100svh - var(--hero-top) - 6rem) * 9 / 19);
+  }
+  /* Scroll cue: on the coral panel's bottom edge, centred under the phone (the panel is the right 42%,
+     so its centre is 21% from the right). Ink focus ring: the default coral ring would vanish on coral. */
+  .hero-scroll-cue {
+    right: 21%;
+    bottom: 0.75rem;
+    transform: translateX(50%);
+    --focus-ring: 0 10% 10%;
   }
 }
 /* Landscape phones: the name on one line and tighter spacing, so the whole stack fits the short
@@ -321,8 +329,8 @@
     margin-top: 0.625rem;
   }
 }
-/* The scroll cue would sit on the social row on shorter desktops. */
-@media (max-height: 820px) {
+/* Under 600px tall the panel has no room below the phone for the cue. */
+@media (max-height: 599.98px) {
   .hero-scroll-cue {
     display: none !important;
   }
