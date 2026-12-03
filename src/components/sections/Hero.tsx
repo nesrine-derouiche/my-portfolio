@@ -272,9 +272,11 @@ export function Hero() {
         </ul>
       </div>
 
+      {/* At the coral panel's bottom edge, centred under the phone (position: .hero-scroll-cue). Kept
+          after the type in the DOM so it is the last focus stop in the hero. */}
       <button
         onClick={() => scrollToTarget("#about")}
-        className="hero-scroll-cue absolute bottom-6 left-4 hidden rounded-full bg-muted/60 p-3 transition-colors hover:bg-muted md:left-8 lg:block"
+        className="hero-scroll-cue absolute hidden rounded-full bg-muted/60 p-3 transition-colors hover:bg-muted lg:block"
         aria-label="Scroll to about section"
       >
         <ArrowDown className="h-5 w-5 text-foreground" />
