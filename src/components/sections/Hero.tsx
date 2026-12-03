@@ -26,6 +26,9 @@ import {
 import { EMAIL, GITHUB, LINKEDIN } from "@/data/profile";
 const IDENTITY = "AI & Software Engineer";
 
+/** Phone screen entrance stagger (s): within the 60–90ms the brief allows. */
+const PHONE_STAGGER = 0.075;
+
 /** Social row buttons: the hero's outline button style, 44px tall, icon + visible label. */
 const SOCIAL = cn(
   buttonVariants({ variant: "outline" }),
@@ -110,6 +113,36 @@ export function Hero() {
       );
     }
 
+    // --- Phone screen entrance: the device settles, then top bar, status and tabs, then the open view's
+    // content, 75ms apart, about 1.4s in all. Starts at the hand-off; on stacked layouts, when the
+    // panel comes into view. Transform and opacity only; nothing under reduced motion. ---
+    let screenIn: gsap.core.Timeline | null = null;
+    let screenCancelled = false;
+    cleanups.push(
+      onIntroDone(() =>
+        queueMicrotask(() => {
+          if (screenCancelled) return;
+          screenIn = gsap
+            .timeline({
+              defaults: { ease: EASE.out },
+              scrollTrigger: { trigger: q("[data-hero-panel]")[0], start: "top 85%", once: true },
+            })
+            .from(q("[data-phone-settle]"), { y: 18, scale: 0.97, duration: 0.8 }, 0)
+            .from(q("[data-phone-in]"), { y: 8, opacity: 0, duration: 0.45, stagger: PHONE_STAGGER }, 0.3)
+            .from(
+              q("[data-phone-panel]:not([hidden]) [data-phone-item], [data-phone-panel]:not([hidden]) [data-phone-chip]"),
+              { y: 10, opacity: 0, duration: 0.4, stagger: PHONE_STAGGER },
+              0.5,
+            );
+        }),
+      ),
+      () => {
+        screenCancelled = true;
+        screenIn?.scrollTrigger?.kill();
+        screenIn?.revert();
+      },
+    );
+
     // --- Ambient grain on the coral field: runs only while the hero is on screen ---
     ScrollTrigger.create({
       trigger: el,
@@ -139,18 +172,14 @@ export function Hero() {
         });
       }
 
-      // --- Pointer-responsive tilt + depth parallax on floating chips (inner layer: the assembly owns the tag itself) ---
-      const tiltEl = q("[data-phone-tilt]")[0];
-      const rx = gsap.quickTo(tiltEl, "rotationX", { duration: 0.9, ease: "power3.out" });
-      const ry = gsap.quickTo(tiltEl, "rotationY", { duration: 0.9, ease: "power3.out" });
+      // --- Depth parallax on the floating tags (inner layer: the assembly owns the tag itself). The device's
+      // own tilt and sheen come from TiltCard in PhoneObject, toward the pointer over the device. ---
       const floats = q("[data-float-inner]").map((f, i) => ({
         x: gsap.quickTo(f, "x", { duration: 1.1, ease: "power3.out" }),
         y: gsap.quickTo(f, "y", { duration: 1.1, ease: "power3.out" }),
         depth: 18 + i * 10,
       }));
       const aim = (nx: number, ny: number) => {
-        ry(nx * 24);
-        rx(-ny * 16);
         floats.forEach((f) => {
           f.x(nx * f.depth);
           f.y(ny * f.depth);

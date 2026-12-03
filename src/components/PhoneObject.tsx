@@ -1,17 +1,43 @@
-import { forwardRef, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  forwardRef,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import { ArrowRight, Copy, Github, Globe, Linkedin, Mail } from "lucide-react";
 import nesrineProfile from "/assets/nesrine-profile.png";
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
+import { TiltCard } from "@/components/ui/tilt-card";
 import { scrollToTarget } from "@/lib/scroll";
 import { gsap, EASE } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/pointer";
-import { SWIPE, VIEWS, VIEW_CHANGE, type ViewId } from "@/components/phone-views";
-import { AVAILABILITY, EMAIL, GITHUB, HEADLINE, HIGHLIGHTS, LINKEDIN, PORTFOLIO, SUMMARY, WORK, skillGroups } from "@/data/profile";
+import {
+  SWIPE,
+  VIEWS,
+  VIEW_CHANGE,
+  type ViewId,
+} from "@/components/phone-views";
+import {
+  AVAILABILITY,
+  EMAIL,
+  GITHUB,
+  HEADLINE,
+  HIGHLIGHTS,
+  LINKEDIN,
+  PORTFOLIO,
+  SUMMARY,
+  WORK,
+  skillGroups,
+} from "@/data/profile";
 
 /**
  * CSS-3D phone showing an interactive profile card. Structure (outer -> inner):
  *   [data-hero-phone]  perspective wrapper and size container (width set by .hero-phone); assembly piece
- *     [data-phone-tilt] pointer tilt
+ *     [data-phone-settle] entrance settle (Hero)
+ *       TiltCard: pointer tilt and sheen (fine pointer only, off under reduced motion)
  *       [data-phone-body] preserve-3d; stacked slabs give the device thickness
  *         .phone-frame (ink bezel) > .phone-screen (profile card: top bar, status, views, tab bar)
  *         [data-phone-float] tags straddling the device edges (assembly pieces)
@@ -19,187 +45,272 @@ import { AVAILABILITY, EMAIL, GITHUB, HEADLINE, HIGHLIGHTS, LINKEDIN, PORTFOLIO,
  * the device scales as one object and its text never drops below 10px.
  * Content: CV facts and the owner-supplied headline only (src/data/profile.ts). Nothing is live.
  */
-export const PhoneObject = forwardRef<HTMLDivElement>(function PhoneObject(_, ref) {
-  const [active, setActive] = useState<ViewId>("overview");
-  // The view fading out during a change (still painted, but inert and hidden from assistive tech).
-  const [leaving, setLeaving] = useState<ViewId | null>(null);
-  const dir = useRef(0);
-  const tabs = useRef<Partial<Record<ViewId, HTMLButtonElement | null>>>({});
-  const panels = useRef<Partial<Record<ViewId, HTMLDivElement | null>>>({});
-  const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
-  const uid = useId();
-  const tabId = (v: ViewId) => `${uid}-tab-${v}`;
-  const panelId = (v: ViewId) => `${uid}-panel-${v}`;
-  const index = (v: ViewId) => VIEWS.findIndex((x) => x.id === v);
+export const PhoneObject = forwardRef<HTMLDivElement>(
+  function PhoneObject(_, ref) {
+    const [active, setActive] = useState<ViewId>("overview");
+    // The view fading out during a change (still painted, but inert and hidden from assistive tech).
+    const [leaving, setLeaving] = useState<ViewId | null>(null);
+    const dir = useRef(0);
+    const tabs = useRef<Partial<Record<ViewId, HTMLButtonElement | null>>>({});
+    const panels = useRef<Partial<Record<ViewId, HTMLDivElement | null>>>({});
+    const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
+    const uid = useId();
+    const tabId = (v: ViewId) => `${uid}-tab-${v}`;
+    const panelId = (v: ViewId) => `${uid}-panel-${v}`;
+    const index = (v: ViewId) => VIEWS.findIndex((x) => x.id === v);
 
-  const select = (next: ViewId, focus = false) => {
-    if (focus) tabs.current[next]?.focus();
-    if (next === active) return;
-    dir.current = Math.sign(index(next) - index(active));
-    // Reduced motion: the view changes at once, nothing slides or fades.
-    setLeaving(prefersReducedMotion() ? null : active);
-    setActive(next);
-  };
-  const step = (by: number) => VIEWS[(index(active) + by + VIEWS.length) % VIEWS.length].id;
-
-  // Arrow keys move between tabs (and select: automatic activation), Home / End jump to the ends.
-  const onKeyDown = (e: KeyboardEvent) => {
-    const next =
-      e.key === "ArrowRight" ? step(1) : e.key === "ArrowLeft" ? step(-1) : e.key === "Home" ? VIEWS[0].id : e.key === "End" ? VIEWS[VIEWS.length - 1].id : null;
-    if (!next) return;
-    e.preventDefault();
-    select(next, true);
-  };
-
-  // Touch swipe on the views. touch-action: pan-y leaves vertical scrolling to the browser (which
-  // cancels the pointer if it scrolls), so only a clearly sideways swipe gets here.
-  const onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType === "mouse") return;
-    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  };
-  const onPointerUp = (e: PointerEvent) => {
-    const s = swipe.current;
-    swipe.current = null;
-    if (!s || s.id !== e.pointerId) return;
-    const dx = e.clientX - s.x;
-    const dy = e.clientY - s.y;
-    if (Math.abs(dx) < SWIPE.min || Math.abs(dx) < Math.abs(dy) * SWIPE.ratio) return;
-    select(step(dx < 0 ? 1 : -1));
-  };
-
-  // Mark the active view when its content overflows, so only then does it keep vertical scroll to itself.
-  useLayoutEffect(() => {
-    const el = panels.current[active];
-    if (!el) return;
-    const mark = () => el.toggleAttribute("data-scrolls", el.scrollHeight > el.clientHeight + 1);
-    mark();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(mark) : null;
-    ro?.observe(el);
-    return () => ro?.disconnect();
-  }, [active]);
-
-  // Shared view change: cross-fade plus a small slide, transform and opacity only.
-  useLayoutEffect(() => {
-    if (!leaving) return;
-    const inEl = panels.current[active];
-    const outEl = panels.current[leaving];
-    const d = dir.current || 1;
-    const tl = gsap
-      .timeline({
-        onComplete: () => setLeaving(null),
-      })
-      .fromTo(inEl, { autoAlpha: 0, x: d * VIEW_CHANGE.slide }, { autoAlpha: 1, x: 0, duration: VIEW_CHANGE.duration, ease: EASE.out }, 0)
-      .to(outEl, { autoAlpha: 0, x: -d * VIEW_CHANGE.slide, duration: VIEW_CHANGE.out, ease: EASE.out }, 0);
-    return () => {
-      tl.kill();
-      gsap.set([inEl, outEl], { clearProps: "opacity,visibility,transform" });
+    const select = (next: ViewId, focus = false) => {
+      if (focus) tabs.current[next]?.focus();
+      if (next === active) return;
+      dir.current = Math.sign(index(next) - index(active));
+      // Reduced motion: the view changes at once, nothing slides or fades.
+      setLeaving(prefersReducedMotion() ? null : active);
+      setActive(next);
     };
-  }, [active, leaving]);
+    const step = (by: number) =>
+      VIEWS[(index(active) + by + VIEWS.length) % VIEWS.length].id;
 
-  return (
-    <div ref={ref} data-hero-phone className="hero-phone [perspective:1400px]" role="region" aria-label="Profile card">
-      <div data-phone-tilt className="[transform-style:preserve-3d] will-change-transform">
-        <div data-phone-body className="phone-body relative w-full [transform-style:preserve-3d]">
-          {/* thickness slabs */}
-          {[-5, -10, -15, -20].map((z) => (
-            <div key={z} aria-hidden="true" className="phone-slab" style={{ transform: `translateZ(${z}px)` }} />
-          ))}
-          <div className="phone-frame">
-            <span aria-hidden="true" className="phone-edge" />
-            <div className="phone-screen">
-              <span aria-hidden="true" className="phone-island" />
+    // Arrow keys move between tabs (and select: automatic activation), Home / End jump to the ends.
+    const onKeyDown = (e: KeyboardEvent) => {
+      const next =
+        e.key === "ArrowRight"
+          ? step(1)
+          : e.key === "ArrowLeft"
+            ? step(-1)
+            : e.key === "Home"
+              ? VIEWS[0].id
+              : e.key === "End"
+                ? VIEWS[VIEWS.length - 1].id
+                : null;
+      if (!next) return;
+      e.preventDefault();
+      select(next, true);
+    };
 
-              {/* Top bar */}
-              <div data-phone-in className="phone-top">
-                <img src={nesrineProfile} alt="" width={600} height={600} className="phone-avatar" />
-                <div className="min-w-0">
-                  <p className="phone-name font-display">Nesrine Derouiche</p>
-                  <p className="phone-headline">{HEADLINE}</p>
+    // Touch swipe on the views. touch-action: pan-y leaves vertical scrolling to the browser (which
+    // cancels the pointer if it scrolls), so only a clearly sideways swipe gets here.
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      const s = swipe.current;
+      swipe.current = null;
+      if (!s || s.id !== e.pointerId) return;
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
+      if (Math.abs(dx) < SWIPE.min || Math.abs(dx) < Math.abs(dy) * SWIPE.ratio)
+        return;
+      select(step(dx < 0 ? 1 : -1));
+    };
+
+    // Mark the active view when its content overflows, so only then does it keep vertical scroll to itself.
+    useLayoutEffect(() => {
+      const el = panels.current[active];
+      if (!el) return;
+      const mark = () =>
+        el.toggleAttribute(
+          "data-scrolls",
+          el.scrollHeight > el.clientHeight + 1,
+        );
+      mark();
+      const ro =
+        typeof ResizeObserver !== "undefined" ? new ResizeObserver(mark) : null;
+      ro?.observe(el);
+      return () => ro?.disconnect();
+    }, [active]);
+
+    // Shared view change: cross-fade plus a small slide, transform and opacity only.
+    useLayoutEffect(() => {
+      if (!leaving) return;
+      const inEl = panels.current[active];
+      const outEl = panels.current[leaving];
+      const d = dir.current || 1;
+      const tl = gsap
+        .timeline({
+          onComplete: () => setLeaving(null),
+        })
+        .fromTo(
+          inEl,
+          { autoAlpha: 0, x: d * VIEW_CHANGE.slide },
+          {
+            autoAlpha: 1,
+            x: 0,
+            duration: VIEW_CHANGE.duration,
+            ease: EASE.out,
+          },
+          0,
+        )
+        .to(
+          outEl,
+          {
+            autoAlpha: 0,
+            x: -d * VIEW_CHANGE.slide,
+            duration: VIEW_CHANGE.out,
+            ease: EASE.out,
+          },
+          0,
+        );
+      return () => {
+        tl.kill();
+        gsap.set([inEl, outEl], { clearProps: "opacity,visibility,transform" });
+      };
+    }, [active, leaving]);
+
+    return (
+      <div
+        ref={ref}
+        data-hero-phone
+        className="hero-phone [perspective:1400px]"
+        role="region"
+        aria-label="Profile card"
+      >
+        <div data-phone-settle className="[transform-style:preserve-3d]">
+          <TiltCard
+            max={6}
+            className="rounded-[13cqw] [transform-style:preserve-3d]"
+          >
+            <div
+              data-phone-body
+              className="phone-body relative w-full [transform-style:preserve-3d]"
+            >
+              {/* thickness slabs */}
+              {[-5, -10, -15, -20].map((z) => (
+                <div
+                  key={z}
+                  aria-hidden="true"
+                  className="phone-slab"
+                  style={{ transform: `translateZ(${z}px)` }}
+                />
+              ))}
+              <div className="phone-frame">
+                <span aria-hidden="true" className="phone-edge" />
+                <div className="phone-screen">
+                  <span aria-hidden="true" className="phone-island" />
+
+                  {/* Top bar */}
+                  <div data-phone-in className="phone-top">
+                    <img
+                      src={nesrineProfile}
+                      alt=""
+                      width={600}
+                      height={600}
+                      className="phone-avatar"
+                    />
+                    <div className="min-w-0">
+                      <p className="phone-name font-display">
+                        Nesrine Derouiche
+                      </p>
+                      <p className="phone-headline">{HEADLINE}</p>
+                    </div>
+                  </div>
+
+                  {/* Availability (static: no live data) */}
+                  <p data-phone-in className="phone-status">
+                    <span className="phone-status-dot" aria-hidden="true">
+                      <span className="absolute inset-0 rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
+                      <span className="relative block h-full w-full rounded-full bg-primary" />
+                    </span>
+                    {AVAILABILITY}
+                  </p>
+
+                  {/* Views */}
+                  <div
+                    data-phone-views
+                    className="phone-views"
+                    onPointerDown={onPointerDown}
+                    onPointerUp={onPointerUp}
+                    onPointerCancel={() => (swipe.current = null)}
+                  >
+                    {VIEWS.map((v) => (
+                      <div
+                        key={v.id}
+                        id={panelId(v.id)}
+                        role="tabpanel"
+                        aria-labelledby={tabId(v.id)}
+                        tabIndex={v.id === active ? 0 : -1}
+                        hidden={v.id !== active && v.id !== leaving}
+                        aria-hidden={v.id === leaving || undefined}
+                        {...(v.id === leaving ? { inert: "" } : {})}
+                        ref={(el) => {
+                          panels.current[v.id] = el;
+                        }}
+                        data-phone-panel={v.id}
+                        className="phone-panel"
+                      >
+                        <PanelContent view={v.id} />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Tab bar */}
+                  <div
+                    data-phone-in
+                    role="tablist"
+                    aria-label="Profile views"
+                    className="phone-tabs"
+                    onKeyDown={onKeyDown}
+                  >
+                    {VIEWS.map((v) => (
+                      <button
+                        key={v.id}
+                        id={tabId(v.id)}
+                        type="button"
+                        role="tab"
+                        aria-selected={v.id === active}
+                        aria-controls={panelId(v.id)}
+                        tabIndex={v.id === active ? 0 : -1}
+                        ref={(el) => {
+                          tabs.current[v.id] = el;
+                        }}
+                        onClick={() => select(v.id)}
+                        className="phone-tab press-scale"
+                      >
+                        <v.Icon aria-hidden="true" />
+                        <span>{v.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <span aria-hidden="true" className="phone-homebar" />
                 </div>
               </div>
 
-              {/* Availability (static: no live data) */}
-              <p data-phone-in className="phone-status">
-                <span className="phone-status-dot" aria-hidden="true">
-                  <span className="absolute inset-0 rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
-                  <span className="relative block h-full w-full rounded-full bg-primary" />
-                </span>
-                {AVAILABILITY}
-              </p>
-
-              {/* Views */}
-              <div
-                data-phone-views
-                className="phone-views"
-                onPointerDown={onPointerDown}
-                onPointerUp={onPointerUp}
-                onPointerCancel={() => (swipe.current = null)}
-              >
-                {VIEWS.map((v) => (
-                  <div
-                    key={v.id}
-                    id={panelId(v.id)}
-                    role="tabpanel"
-                    aria-labelledby={tabId(v.id)}
-                    tabIndex={v.id === active ? 0 : -1}
-                    hidden={v.id !== active && v.id !== leaving}
-                    aria-hidden={v.id === leaving || undefined}
-                    {...(v.id === leaving ? { inert: "" } : {})}
-                    ref={(el) => {
-                      panels.current[v.id] = el;
-                    }}
-                    data-phone-panel={v.id}
-                    className="phone-panel"
-                  >
-                    <PanelContent view={v.id} />
-                  </div>
-                ))}
-              </div>
-
-              {/* Tab bar */}
-              <div data-phone-in role="tablist" aria-label="Profile views" className="phone-tabs" onKeyDown={onKeyDown}>
-                {VIEWS.map((v) => (
-                  <button
-                    key={v.id}
-                    id={tabId(v.id)}
-                    type="button"
-                    role="tab"
-                    aria-selected={v.id === active}
-                    aria-controls={panelId(v.id)}
-                    tabIndex={v.id === active ? 0 : -1}
-                    ref={(el) => {
-                      tabs.current[v.id] = el;
-                    }}
-                    onClick={() => select(v.id)}
-                    className="phone-tab press-scale"
-                  >
-                    <v.Icon aria-hidden="true" />
-                    <span>{v.label}</span>
-                  </button>
-                ))}
-              </div>
-              <span aria-hidden="true" className="phone-homebar" />
-            </div>
-          </div>
-
-          {/* Floating tags on the device edges, beside the island, closer to the viewer. Decorative
+              {/* Floating tags on the device edges, beside the island, closer to the viewer. Decorative
               (the same facts are on the screen). The tag itself is moved by the hero assembly; the
               inner layer takes the pointer parallax. */}
-          <div data-phone-float aria-hidden="true" className="phone-float phone-float-left" style={{ transform: "translateZ(24px)" }}>
-            <div data-float-inner className="phone-float-tag bg-background text-foreground">
-              Full-Stack
+              <div
+                data-phone-float
+                aria-hidden="true"
+                className="phone-float phone-float-left"
+                style={{ transform: "translateZ(24px)" }}
+              >
+                <div
+                  data-float-inner
+                  className="phone-float-tag bg-background text-foreground"
+                >
+                  Full-Stack
+                </div>
+              </div>
+              <div
+                data-phone-float
+                aria-hidden="true"
+                className="phone-float phone-float-right"
+                style={{ transform: "translateZ(32px)" }}
+              >
+                <div
+                  data-float-inner
+                  className="phone-float-tag bg-foreground text-background"
+                >
+                  AI Integration
+                </div>
+              </div>
             </div>
-          </div>
-          <div data-phone-float aria-hidden="true" className="phone-float phone-float-right" style={{ transform: "translateZ(32px)" }}>
-            <div data-float-inner className="phone-float-tag bg-foreground text-background">
-              AI Integration
-            </div>
-          </div>
+          </TiltCard>
         </div>
       </div>
-    </div>
-  );
-});
+    );
+  },
+);
 
 function PanelContent({ view }: { view: ViewId }) {
   switch (view) {
@@ -207,7 +318,10 @@ function PanelContent({ view }: { view: ViewId }) {
       return (
         <>
           <p data-phone-item>{SUMMARY}</p>
-          <ul data-phone-item aria-label="Highlighted skills" className="phone-chips mt-[0.9em]">
+          <ul
+            aria-label="Highlighted skills"
+            className="phone-chips mt-[0.9em]"
+          >
             {HIGHLIGHTS.map((s) => (
               <li key={s} data-phone-chip className="phone-chip">
                 {s}
@@ -224,9 +338,16 @@ function PanelContent({ view }: { view: ViewId }) {
               <p id={`phone-skills-${g.id}`} className="phone-group-title">
                 {g.title}
               </p>
-              <ul aria-labelledby={`phone-skills-${g.id}`} className="phone-chips">
+              <ul
+                aria-labelledby={`phone-skills-${g.id}`}
+                className="phone-chips"
+              >
                 {g.skills.map((s) => (
-                  <li key={s} data-phone-chip className="phone-chip phone-chip-sm">
+                  <li
+                    key={s}
+                    data-phone-chip
+                    className="phone-chip phone-chip-sm"
+                  >
                     {s}
                   </li>
                 ))}
@@ -264,7 +385,10 @@ function PanelContent({ view }: { view: ViewId }) {
       return (
         <ul className="phone-rows">
           <li data-phone-item className="flex items-stretch gap-[0.4em]">
-            <a href={`mailto:${EMAIL}`} className="phone-row press-scale min-w-0 flex-1">
+            <a
+              href={`mailto:${EMAIL}`}
+              className="phone-row press-scale min-w-0 flex-1"
+            >
               <Mail aria-hidden="true" className="phone-row-icon" />
               <span className="min-w-0 break-all">{EMAIL}</span>
             </a>
@@ -286,7 +410,12 @@ function PanelContent({ view }: { view: ViewId }) {
             { href: PORTFOLIO.href, label: PORTFOLIO.text, Icon: Globe },
           ].map(({ href, label, Icon }) => (
             <li key={href} data-phone-item>
-              <a href={href} target="_blank" rel="noopener noreferrer" className="phone-row press-scale">
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="phone-row press-scale"
+              >
                 <Icon aria-hidden="true" className="phone-row-icon" />
                 <span className="min-w-0 break-all">{label}</span>
               </a>
