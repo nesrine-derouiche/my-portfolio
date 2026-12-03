@@ -208,3 +208,47 @@ describe("assembly skip, pause and resize", () => {
     expect(isFinal(pieces)).toBe(true);
   });
 });
+
+describe("identity line in the assembly", () => {
+  it("is carried in from a displaced start, lands, and only then do its words rise from their masks", () => {
+    const { hero, pieces } = buildHero();
+    const line = hero.querySelector<HTMLElement>("[data-hero-identity]")!;
+    const words = Array.from(hero.querySelectorAll<HTMLElement>("[data-identity-word]"));
+    const i = pieces.indexOf(line);
+    expect(i).toBe(3); // after the two name lines
+    const a = createAssembly(hero, { play: false })!;
+    const tl = a.timeline;
+    const g = (el: Element, p: string) => Number(gsap.getProperty(el, p));
+    const rises = () => words.map((w) => g(w, "yPercent"));
+
+    // Displaced at the start, words hidden under their masks.
+    tl.progress(0);
+    const d = displacementFor(i);
+    expect([g(line, "x"), g(line, "y"), g(line, "rotation")]).toEqual([d.x, d.y, d.rotation]);
+    expect(rises().every((v) => v === 110)).toBe(true);
+
+    // Its landing time: release of its drag plus the settle.
+    const plan = schedule(pieces.length);
+    const landed = i * plan.gap + ITEM_DURATION;
+    // Carried: it moves toward home while every word stays hidden.
+    const xs: number[] = [];
+    for (let t = 0; t < landed - 1e-3; t += 0.05) {
+      tl.time(t);
+      xs.push(g(line, "x"));
+      expect(rises().every((v) => v === 110)).toBe(true);
+    }
+    expect(Math.min(...xs.map(Math.abs))).toBeLessThan(Math.abs(d.x));
+    // Landed: home, words still hidden.
+    tl.time(landed);
+    expect([g(line, "x"), g(line, "y"), g(line, "rotation")].map((v) => Math.round(v * 100) / 100)).toEqual([0, 0, 0]);
+    expect(rises().every((v) => v === 110)).toBe(true);
+    // Then the words rise, one after another, to rest.
+    tl.time(landed + 0.2);
+    const mid = rises();
+    expect(mid[0]).toBeLessThan(110);
+    expect(mid[0]).toBeLessThan(mid[3]);
+    tl.progress(1);
+    expect(rises()).toEqual([0, 0, 0, 0]);
+    a.destroy();
+  });
+});

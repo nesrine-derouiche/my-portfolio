@@ -1,7 +1,6 @@
 /**
  * A stand-in hero for assembly tests: jsdom has no layout, so each piece gets a fixed box.
- * Pieces in assembly order: badge, two name lines, paragraph, buttons, social, phone. The identity
- * line is not a piece: its words rise from their masks.
+ * Pieces in assembly order: badge, two name lines, identity line, paragraph, buttons, social, phone.
  */
 export function buildHero({ hidden = [] as number[], offscreen = [] as number[] } = {}) {
   const hero = document.createElement("section");
@@ -19,6 +18,7 @@ export function buildHero({ hidden = [] as number[], offscreen = [] as number[] 
   const order = [
     "[data-hero-badge]",
     "[data-hero-line]",
+    "[data-hero-identity]",
     "[data-hero-in]",
     "[data-hero-phone]",
   ].flatMap((s) => Array.from(hero.querySelectorAll<HTMLElement>(s)));
