@@ -311,10 +311,18 @@ export const FADE = { rise: 12, duration: 0.7, stagger: 0.1 } as const;
 
 /**
  * Pieces for the fade-up: the tags ride along with the phone instead of moving on their own, and the
- * identity line does not fade as a whole (its words rise from their masks instead).
+ * identity line does not fade as a whole (its words rise from their masks instead). As with the
+ * assembly, only pieces that start on the first screen take part: on stacked layouts the phone sits
+ * below it, and the scroll-driven reverse would otherwise fade it out just as it scrolls into view.
  */
 export function fadePieces(hero: HTMLElement): HTMLElement[] {
-  return collectPieces(hero).filter((el) => !el.hasAttribute("data-phone-float") && !el.hasAttribute("data-hero-identity"));
+  const top = hero.getBoundingClientRect().top;
+  return collectPieces(hero).filter(
+    (el) =>
+      !el.hasAttribute("data-phone-float") &&
+      !el.hasAttribute("data-hero-identity") &&
+      el.getBoundingClientRect().top - top < window.innerHeight,
+  );
 }
 
 /**

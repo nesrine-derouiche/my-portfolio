@@ -384,13 +384,18 @@ function PanelContent({ view }: { view: ViewId }) {
     case "contact":
       return (
         <ul className="phone-rows">
-          <li data-phone-item className="flex items-stretch gap-[0.4em]">
+          <li data-phone-item className="phone-email flex items-stretch gap-[0.4em]">
             <a
               href={`mailto:${EMAIL}`}
               className="phone-row press-scale min-w-0 flex-1"
             >
               <Mail aria-hidden="true" className="phone-row-icon" />
-              <span className="min-w-0 break-all">{EMAIL}</span>
+              {/* Breaks before the "@" when the row is narrow, and mid-word only if a half still doesn't fit. */}
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {EMAIL.slice(0, EMAIL.indexOf("@"))}
+                <wbr />
+                {EMAIL.slice(EMAIL.indexOf("@"))}
+              </span>
             </a>
             <CopyEmailButton
               email={EMAIL}
