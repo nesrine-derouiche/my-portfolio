@@ -505,6 +505,13 @@ export function createAssembly(
     // Approach: in from outside the hero on a curve, fading in.
     tl.to(proxy, { t: 1, duration: TIMING.approach, ease: "power2.inOut", onUpdate: () => cur.place(quad(p.from, p.ctrl, handle(p, column), proxy.t)) }, s);
     tl.fromTo(cur.el, { autoAlpha: 0, scale: 1 }, { autoAlpha: 1, duration: 0.15, ease: "none", immediateRender: false }, s);
+    // The label never shows part-faded (its text would drop below AA contrast, and a scroll can stop
+    // mid-fade): it appears once the cursor is fully opaque and hides as the release fade begins.
+    const tag = cur.el.querySelector<HTMLElement>(".hero-cursor-label");
+    if (tag) {
+      tl.set(tag, { visibility: "visible" }, s + 0.15);
+      tl.set(tag, { visibility: "hidden" }, r);
+    }
 
     // Grab: the cursor presses (0.9), the piece lifts.
     tl.to(cur.el, { scale: 0.9, duration: TIMING.grab, ease: "power2.out" }, g);

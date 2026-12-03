@@ -98,6 +98,33 @@ describe("assembly sequence", () => {
     expect(hiddenCursors()).toBe(true);
   });
 
+  it("never shows a cursor label part-faded, forwards or in reverse (contrast stays AA)", () => {
+    const { hero } = buildHero();
+    const a = createAssembly(hero)!;
+    a.timeline.pause();
+    const tl = a.timeline;
+    const labels = () => Array.from(document.querySelectorAll<HTMLElement>(".hero-cursor-label"));
+    let shown = 0;
+    const check = () => {
+      for (const l of labels()) {
+        if (l.style.visibility !== "visible") continue;
+        shown++;
+        expect(Number((l.parentElement as HTMLElement).style.opacity)).toBe(1);
+      }
+    };
+    const steps = 200;
+    for (let i = 0; i <= steps; i++) {
+      tl.progress(i / steps);
+      check();
+    }
+    for (let i = steps; i >= 0; i--) {
+      tl.progress(i / steps);
+      check();
+    }
+    expect(shown).toBeGreaterThan(0); // the labels do show while their cursors are fully in
+    expect(labels().every((l) => l.style.visibility !== "visible")).toBe(true);
+  });
+
   it("leaves hidden and off-screen pieces alone", () => {
     const { hero, pieces } = buildHero({ hidden: [1], offscreen: [2] });
     createAssembly(hero);

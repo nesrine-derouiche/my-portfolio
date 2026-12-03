@@ -686,6 +686,7 @@
   font-weight: 500;
   line-height: 18px;
   white-space: nowrap;
+  visibility: hidden; /* shown only while its cursor is fully opaque (hero-assembly.ts) */
 }
 [data-grabbed] {
   filter: drop-shadow(var(--grab-shadow));
