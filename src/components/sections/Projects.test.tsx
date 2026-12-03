@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { render } from "@testing-library/react";
+import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { render, fireEvent } from "@testing-library/react";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Projects } from "./Projects";
@@ -16,6 +16,11 @@ const EXPECTED: Record<string, string[]> = {
   farmy: ["pres.jpeg", "preview.png"],
   anops: ["home.png", "apps.png", "finance.png"],
 };
+
+// jsdom has no window.scrollTo; ScrollTrigger calls it on refresh
+beforeAll(() => {
+  window.scrollTo = (() => {}) as typeof window.scrollTo;
+});
 
 describe("Featured projects", () => {
   beforeEach(() => mockMedia({ fine: false, reduce: false }));
@@ -72,5 +77,45 @@ describe("Featured projects", () => {
   it("no longer renders the placeholder panel", () => {
     const { container } = render(<Projects />);
     expect(container.querySelector("[data-placeholder]")).toBeNull();
+  });
+});
+
+describe("Featured layouts by device", () => {
+  const seq = (c: HTMLElement) => cases(c).map((b) => b.dataset.sequence ?? "-");
+
+  it("desktop with motion: the pin sequence is on and the first screen is active", () => {
+    mockMedia({ fine: true, reduce: false });
+    const { container } = render(<Projects />);
+    expect(seq(container)).toEqual(["on", "on", "on"]);
+    for (const c of cases(container)) {
+      expect(c.dataset.stage).toBe("0");
+      expect([...c.querySelectorAll<HTMLElement>("[data-shot]")].map((s) => s.dataset.state)[0]).toBe("active");
+    }
+  });
+
+  it("touch: no pin; a swipe row with one aria-hidden dot per screen that follows the scroll", () => {
+    mockMedia({ fine: false, reduce: false });
+    const { container } = render(<Projects />);
+    expect(seq(container)).toEqual(["-", "-", "-"]);
+    const block = cases(container)[0];
+    const dots = block.querySelector<HTMLElement>(".case-dots")!;
+    expect(dots.getAttribute("aria-hidden")).toBe("true");
+    expect(dots.children).toHaveLength(3);
+    expect(dots.children[0].hasAttribute("data-on")).toBe(true);
+    // jsdom has no layout: give the slides a width, then swipe to the second one
+    const row = block.querySelector<HTMLElement>(".case-media")!;
+    Object.defineProperty(row.firstElementChild, "offsetWidth", { value: 300 });
+    row.scrollLeft = 300;
+    fireEvent.scroll(row);
+    expect(dots.children[1].hasAttribute("data-on")).toBe(true);
+    expect(dots.children[0].hasAttribute("data-on")).toBe(false);
+  });
+
+  it("reduced motion: no pin and no stage highlighting, every screen in the list", () => {
+    mockMedia({ fine: true, reduce: true });
+    const { container } = render(<Projects />);
+    expect(seq(container)).toEqual(["-", "-", "-"]);
+    expect(cases(container).every((c) => c.dataset.stage === undefined)).toBe(true);
+    expect(cases(container).flatMap(imgs)).toHaveLength(8);
   });
 });
