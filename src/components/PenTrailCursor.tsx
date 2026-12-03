@@ -8,6 +8,9 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 /** Links and buttons thicken and brighten the stroke; text, media and drag areas leave it unchanged. */
 const INTERACTIVE = "a[href], button, [role='button'], summary, label, select, input, textarea";
 
+/** Areas with their own pointer follower (the More work preview): the trail shortens there. */
+const QUIET = "[data-trail='quiet']";
+
 const readVar = (name: string, fallback: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
@@ -53,7 +56,9 @@ function setup(): () => void {
   const onMove = (e: PointerEvent) => {
     if (e.pointerType === "touch") return;
     const t = ensure();
-    t.hoverTarget = (e.target as Element | null)?.closest?.(INTERACTIVE) ? 1 : 0;
+    const el = e.target as Element | null;
+    t.hoverTarget = el?.closest?.(INTERACTIVE) ? 1 : 0;
+    t.quietTarget = el?.closest?.(QUIET) ? 1 : 0;
     t.move(e.clientX, e.clientY);
   };
   const onDown = (e: PointerEvent) => {

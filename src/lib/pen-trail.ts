@@ -21,6 +21,9 @@ export const TRAIL = {
   /** echo: offset in CSS px, width factor */
   echoOffset: { x: 1.6, y: 1.3 },
   echoWidth: 0.6,
+  /** over a "quiet" area (the More work index, whose preview card follows the pointer) the
+   *  tail keeps this fraction of its life, so the card leads and the pen stays a short nib */
+  quietLife: 0.4,
 } as const;
 
 /** Subtle speed response: slow = slightly thicker, fast = slightly thinner. speed in px/ms. */
@@ -113,6 +116,14 @@ export class PenTrail {
   press = 0;
   hoverTarget = 0;
   pressTarget = 0;
+  /** 0..1 eased: shorter tail over [data-trail="quiet"] areas */
+  quiet = 0;
+  quietTarget = 0;
+
+  /** Current tail life in ms (shortened while quiet). */
+  get life() {
+    return TRAIL.life * (1 - (1 - TRAIL.quietLife) * this.quiet);
+  }
 
   constructor(private opts: PenTrailOptions) {
     this.raf = opts.raf ?? { request: (cb) => requestAnimationFrame(cb), cancel: (id) => cancelAnimationFrame(id) };
@@ -202,6 +213,7 @@ export class PenTrail {
     const ease = (f: number) => 1 - Math.pow(1 - f, ratio);
     this.hover += (this.hoverTarget - this.hover) * ease(0.2);
     this.press += (this.pressTarget - this.press) * ease(0.35);
+    this.quiet += (this.quietTarget - this.quiet) * ease(0.12);
 
     if (!this.lifted) {
       const k = ease(TRAIL.follow);
@@ -214,7 +226,7 @@ export class PenTrail {
       }
       this.pen = { x: nx, y: ny };
     }
-    prune(this.points, now);
+    prune(this.points, now, this.life);
     const lastT = this.points.length ? this.points[this.points.length - 1].t : now;
     if (now - lastT >= TRAIL.idleFade) this.points.length = 0; // stopped: the whole stroke is gone
     this.draw(now);
@@ -270,7 +282,7 @@ export class PenTrail {
     const segs = curveSegments(run.map((p) => ({ x: p.x + off.x, y: p.y + off.y })));
     segs.forEach((s, i) => {
       const p = run[i + 1];
-      const f = fadeFor(now - p.t);
+      const f = fadeFor(now - p.t, this.life);
       if (f.alpha <= 0.01) return;
       ctx.globalAlpha = f.alpha * aScale;
       ctx.lineWidth = p.w * f.width * wScale;
