@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyStep, clearStep, shotFor, shotState, stepFor } from "./project-sequence";
+import { applyStep, clearStep, shotState, stepFor } from "./project-sequence";
 
 const block = (n: number) => {
   const b = document.createElement("article");
@@ -41,11 +41,10 @@ describe("featured sequence steps", () => {
     expect(b.dataset.stage).toBe("1");
   });
 
-  it("holds the last image when a project has fewer images than steps", () => {
-    expect([0, 1, 2].map((s) => shotFor(s, 2))).toEqual([0, 1, 1]);
-    const b = block(2);
+  it("each step shows its own image", () => {
+    const b = block(3);
     applyStep(b, 2);
-    expect(states(b)).toEqual(["before", "active"]);
+    expect(states(b)).toEqual(["before", "before", "active"]);
     expect(shotState(0, 0)).toBe("active");
   });
 

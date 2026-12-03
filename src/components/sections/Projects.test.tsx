@@ -10,10 +10,10 @@ const PUBLIC = join(__dirname, "../../../public");
 const cases = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>("[data-case]")];
 const imgs = (el: HTMLElement) => [...el.querySelectorAll<HTMLImageElement>(".case-shot img")];
 
-// Owner-supplied files, in the order chosen in AUDIT-IMAGES.md. Farmy's folder has two images.
+// Owner-supplied files, in the order chosen in AUDIT-IMAGES.md.
 const EXPECTED: Record<string, string[]> = {
   "fight-zone": ["home.jpg", "dashboard.jpg", "admin.jpg"],
-  farmy: ["pres.jpeg", "preview.png"],
+  farmy: ["pres.jpeg", "preview.png", "dashboard-login.png"],
   anops: ["home.png", "apps.png", "finance.png"],
 };
 
@@ -30,13 +30,14 @@ describe("Featured projects", () => {
     expect(cases(container).map((c) => c.querySelector("h3")!.textContent)).toEqual(["Fight Zone", "Farmy", "AnOps"]);
   });
 
-  it("shows the owner's images with their file names, in order (three where the folder has three)", () => {
+  it("shows the owner's three images per project with their file names, in order, one per stage line", () => {
     const { container } = render(<Projects />);
     cases(container).forEach((c, i) => {
       const id = featured[i].id;
       const files = imgs(c).map((img) => img.getAttribute("src")!.split("/").pop());
       expect(files).toEqual(EXPECTED[id]);
-      if (id !== "farmy") expect(files).toHaveLength(3);
+      expect(files).toHaveLength(3);
+      expect(files).toHaveLength(featured[i].stages.length);
     });
   });
 
@@ -62,7 +63,7 @@ describe("Featured projects", () => {
     }
   });
 
-  it("keeps the CV text and one step per stage line", () => {
+  it("keeps the CV and README text and one step per stage line", () => {
     const { container } = render(<Projects />);
     const [fz, farmy, anops] = cases(container);
     expect(fz.textContent).toContain("Jul 2026 – Aug 2026");
@@ -70,8 +71,12 @@ describe("Featured projects", () => {
     expect(farmy.textContent).toContain("Feb 2026 – Jun 2026");
     expect(farmy.textContent).toContain("Hedera");
     cases(container).forEach((c, i) => expect(c.dataset.steps).toBe(String(featured[i].stages.length)));
-    // AnOps: no CV/README text exists, so no dates, description or stack are shown
-    expect(anops.querySelector("[aria-label$='technologies']")).toBeNull();
+    // AnOps: text from its README (not in the CV)
+    expect(anops.textContent).toContain("Academic year 2026/2027");
+    expect(anops.textContent).toContain("multi-tenant, AI-native business platform");
+    expect(anops.textContent).toContain("Marketing & Branding, Subscriptions and Project Documentation");
+    expect(anops.querySelector("[aria-label$='technologies']")!.textContent).toContain("MongoDB");
+    expect(anops.textContent).not.toContain("Finance & Invoicing dashboard");
   });
 
   it("no longer renders the placeholder panel", () => {
@@ -116,6 +121,6 @@ describe("Featured layouts by device", () => {
     const { container } = render(<Projects />);
     expect(seq(container)).toEqual(["-", "-", "-"]);
     expect(cases(container).every((c) => c.dataset.stage === undefined)).toBe(true);
-    expect(cases(container).flatMap(imgs)).toHaveLength(8);
+    expect(cases(container).flatMap(imgs)).toHaveLength(9);
   });
 });
