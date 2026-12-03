@@ -22,9 +22,9 @@ export const CURSOR_MEDIA = "(min-width: 768px) and (hover: hover) and (pointer:
 
 /**
  * Pieces in the order the cursors take them (DOM order differs: the phone panel comes first).
- * The identity line ([data-hero-identity]) is not dragged: its words rise from their masks instead.
+ * The identity line is carried in like the others; its words then rise from their masks once it lands.
  */
-export const PIECES = ["[data-hero-badge]", "[data-hero-line]", "[data-hero-in]", "[data-hero-phone]", "[data-phone-float]"];
+export const PIECES = ["[data-hero-badge]", "[data-hero-line]", "[data-hero-identity]", "[data-hero-in]", "[data-hero-phone]", "[data-phone-float]"];
 
 /**
  * Demo cursor labels: what the pieces stand for, in the CV's own words (Nesrine-Derouiche-Resume.md):
@@ -299,9 +299,12 @@ export const REVEAL = { from: 110, duration: 0.7, stagger: 0.08, ease: "expo.out
 /** Mobile / touch fallback: fade and rise, no cursors, no hover. 7 pieces finish in 1.3 s (< 2 s). */
 export const FADE = { rise: 12, duration: 0.7, stagger: 0.1 } as const;
 
-/** Pieces for the fade-up: the tags ride along with the phone instead of moving on their own. */
+/**
+ * Pieces for the fade-up: the tags ride along with the phone instead of moving on their own, and the
+ * identity line does not fade as a whole (its words rise from their masks instead).
+ */
 export function fadePieces(hero: HTMLElement): HTMLElement[] {
-  return collectPieces(hero).filter((el) => !el.hasAttribute("data-phone-float"));
+  return collectPieces(hero).filter((el) => !el.hasAttribute("data-phone-float") && !el.hasAttribute("data-hero-identity"));
 }
 
 /**
@@ -487,11 +490,15 @@ export function createAssembly(
     tl.to(cur.el, { scale: 1, autoAlpha: 0, duration: TIMING.release, ease: "power1.out" }, r);
   });
 
-  // Identity line: the words rise from their masks once the name lines have landed (it is not dragged:
-  // its words are what moves). Reverses with everything else.
+  // Identity line: carried in like the other pieces; once it has landed (release settled) its words rise
+  // from their masks. If it is not a piece (below the first screen), they rise after the name lines.
+  // Reverses with everything else.
   const words = Array.from(hero.querySelectorAll<HTMLElement>("[data-identity-word]"));
   if (words.length) {
-    const at = pieces.filter((p) => p.el.hasAttribute("data-hero-line")).at(-1)?.release ?? 0;
+    const identity = pieces.find((p) => p.el.hasAttribute("data-hero-identity"));
+    const at = identity
+      ? identity.release + TIMING.release
+      : (pieces.filter((p) => p.el.hasAttribute("data-hero-line")).at(-1)?.release ?? 0);
     tl.fromTo(words, { yPercent: REVEAL.from }, { yPercent: 0, duration: REVEAL.duration, stagger: REVEAL.stagger, ease: REVEAL.ease }, at);
   }
 
