@@ -1022,6 +1022,62 @@ section[tabindex="-1"]:focus {
   }
 }
 
+/* ---- Projects: More work floating preview (WorkPreview.tsx, work-preview.ts) ---- */
+/* Fixed card under the header (70) and the pen trail (90). JS writes only its transform; the
+   show/hide scale and the image cross-fade (scale + blur settle) are CSS. Desktop + motion only. */
+.work-preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 360px;
+  height: 260px;
+  z-index: 50;
+  pointer-events: none;
+  will-change: transform;
+}
+.work-preview__inner {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 260ms var(--ease-out-expo),
+    transform 560ms var(--ease-out-expo);
+}
+.work-preview[data-visible] .work-preview__inner {
+  opacity: 1;
+  transform: none;
+}
+.work-preview__layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: hsl(var(--section-alt));
+  box-shadow:
+    0 0 0 1px hsl(var(--foreground) / 0.12),
+    0 24px 48px -24px hsl(var(--foreground) / 0.45);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.06);
+  filter: blur(6px);
+  transition:
+    opacity 320ms var(--ease-out-expo),
+    transform 600ms var(--ease-out-expo),
+    filter 440ms var(--ease-out-expo);
+}
+.work-preview__layer[data-active] {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  filter: blur(0);
+}
+.work-preview__layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* ---- Projects: secondary work cards (Experience behaviour, scaled down) -- */
 .work-card::after {
   content: "";
