@@ -2,8 +2,8 @@ import { useRef, useState, type UIEvent } from "react";
 import { useReveal } from "@/hooks/useReveal";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { ArrowUpRight } from "lucide-react";
 import { SectionHeading } from "@/components/SectionHeading";
+import { WorkIndex } from "./WorkIndex";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { ProjectImage, useNearViewport } from "@/components/ProjectImage";
 import { featured, secondary, type FeaturedProject, type Shot } from "@/data/projects";
@@ -160,35 +160,7 @@ export function Projects() {
           <h3 className="font-display text-display-md">More work</h3>
           <p className="mt-3 max-w-2xl text-lg text-foreground">Earlier team projects, all on GitHub.</p>
 
-          <ul data-reveal-group className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {secondary.map((w) => (
-              <li key={w.name} className="work-card relative flex flex-col rounded-lg border border-foreground/10 bg-section-alt p-6">
-                <h4 className="font-display text-2xl">{w.name}</h4>
-                <p className="mt-1 text-sm font-medium text-foreground/80">{w.credit}</p>
-                <p className="mt-4 text-base leading-relaxed text-foreground">{w.description}</p>
-                <p className="mt-4 text-sm text-foreground/80">
-                  <span className="sr-only">Technologies: </span>
-                  {w.stack.join(" · ")}
-                </p>
-                <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-5" aria-label={`${w.name} on GitHub`}>
-                  {w.links.map((l) => (
-                    <li key={l.href}>
-                      <a
-                        href={l.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link-draw inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary-text"
-                      >
-                        {l.label}
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                        <span className="sr-only"> (GitHub, opens in a new tab)</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
+          <WorkIndex items={secondary} />
         </div>
       </div>
     </section>
