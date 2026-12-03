@@ -130,7 +130,8 @@ export function Hero() {
 
     if (desktop) {
       // --- Type tracks at ~0.6x page speed and fades; About slides over it ---
-      // Only with the assembly off: with it on, the scroll takes the pieces apart instead.
+      // Only with the assembly off: with it on, the column's smaller drift is part of the assembly
+      // timeline (DRIFT in hero-assembly.ts).
       if (!assemblyOn) {
         gsap.to(q("[data-hero-type]"), {
           y: () => el.offsetHeight * 0.4,
