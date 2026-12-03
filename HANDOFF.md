@@ -227,14 +227,54 @@ Commits: `d59276a`, `2905105`, `ad63e5e`, `e6991da`, `09a0bae`, then the HANDOFF
 - **Recordings and screenshots** are in `qa/projects-recordings/` and `qa/projects-shots/` (`qa/` is gitignored, and the videos are not committed).
 - **Firefox:** checks 25–28 were added to `qa/firefox-check.mjs` and items 25–28 to QA-FIREFOX.md. They did **not run**: Firefox could not open its profile folder from the sandboxed shell here, so all 28 checks came back unverified. Run them with the QA-FIREFOX.md command.
 
+## Projects round 2: owner's answers, new rows, phone, accessibility (2026-12-04, branch feat/motion-enhancement, not merged)
+
+Commits: `22b0d1a` (featured), `e675351` (More work), `e028811` (phone), `41baf2f` (accessibility), then this HANDOFF commit. Image choices and bytes are in `AUDIT-IMAGES.md`.
+
+**Correction, More work count.** The first brief's "seven" was wrong. The site listed four projects (Tache-Lik, STAR Challenge, eco.net, HireUp); the owner asked for two more, STEG and Tunisie Telecom E-Shop, so the index now has **six rows**. Mallouka Motors is not added (not requested).
+
+**Row order.** The site's four keep their existing order. The two new rows follow them, newest first: STEG Internship (2026), then Tunisie Telecom E-Shop (2023).
+
+**Sources for each new text** (only these were used; nothing invented)
+
+| Text | Source |
+|---|---|
+| AnOps: kind, dates ("Academic year 2026/2027"), description, her domains, stack, the three stage lines | AnOps README (github.com/nesrine-derouiche/AnOps). Not in the CV. The stage lines follow the README's screenshot captions ("the public portal", "the application directory", "cash flow, receivables, income vs expenses"), which also match the three images |
+| STEG Internship: description and stack (Angular, Flutter, Node.js, Express 5, PostgreSQL, Python, FastAPI) | Internship report, "Rapport de stage — Nesrine Derouiche" (introduction and architecture), translated |
+| STEG Internship: title "Full-Stack & AI Engineering Intern", dates "Jul 2026 – Aug 2026", Google Gemini API | CV. The report has no job title, and its dates (1 July – 31 August 2026) agree with the CV. Gemini is named in the CV, not the report |
+| Tunisie Telecom E-Shop: description, demonstration/simulated payments note, stack, co-author | Project README (github.com/nesrine-derouiche/tunisie-telecom-eshop) |
+| Tunisie Telecom E-Shop: title "Software Development Intern", date "Jul 2023" | CV. The internship report is the STEG report and does not mention Tunisie Telecom |
+| Phone Work view: AnOps | Built from the featured data (`WORK` in `src/data/profile.ts` now maps `featured`), so its wording always matches the featured blocks |
+
+The report was not at `/mnt/user-data/uploads/`. The copy used is `~/Downloads/Rapport de stage — Nesrine Derouiche.md`, the Markdown of the PDF already in `public/projects/steg-internship/`.
+
+**What changed**
+- **Featured:** AnOps shows its README-based kind, dates, description and stack. Farmy uses its three images, one per step. The "hold the last image" fallback (`shotFor`) is removed, and a test now requires one image per stage line. Fight Zone is unchanged; the set is still exactly Fight Zone, Farmy, AnOps.
+- **More work:** STEG Internship and Tunisie Telecom E-Shop rows, with the same layout, keyboard focus, floating preview and touch thumbnails. STAR Challenge now has a preview too, so every row has one; a test keeps the no-image path working. Hyphenated names stay on one line ("E-Shop" no longer splits at 390).
+- **Phone:** AnOps is in the Work view, next to Fight Zone and Farmy.
+- **Accessibility, the earlier Lighthouse 97:** the cause was the hero's demo-cursor labels. Their text faded with the cursor's opacity, so axe sometimes measured it part-faded (1.36:1 and 3.44:1 in two of three runs; about 6:1 when fully shown). This was a real issue, not only a test artefact: the cursors' opacity also follows the scroll as the hero comes apart, so a stopped scroll could leave a label at low contrast. Fix: the label shows only while its cursor is fully opaque (it appears at the end of the fade-in and hides as the release fade starts), on the same timeline, so it reverses with the scroll. A unit test sweeps the timeline forwards and back.
+- **Tools:** no new skill, MCP or npm dependency. WebP copies come from cwebp, as before.
+
+**Verification** (production build, Chromium)
+- **Lighthouse desktop:** before the fix, 3 runs scored 100 / 97 / 97. After it, 6 runs of 6 scored 100. Final build, 3 runs: performance 100, accessibility 100, best practices 100, SEO 100; LCP 0.51–0.55 s.
+- **Lighthouse mobile,** final build, 3 runs: performance 97 / 97 / 95, accessibility 100, best practices 100, SEO 100; LCP 1.94–2.10 s, CLS 0.001.
+- **axe:** 0 violations on the whole page at 1440 and 390, light and dark.
+- **Contrast of the new rows' text:** lowest 5.08:1 in light and 4.52:1 in dark, all at or above AA.
+- **Preview on the new rows (1440):** shows its own image, follows the pointer, flips left at the index's right edge and stays clamped (card right 1392 px with the pointer at 1420), and hides after the pointer leaves.
+- **Touch (390):** no floating card; six thumbnails, all loading when near. No sideways scroll.
+- **Farmy pin:** pres → preview → dashboard-login, and back.
+- **Phone Work view:** fits at all 11 fit sizes, with motion and with reduced motion (`qa/phone-fit.mjs`); at 844x390 it scrolls inside the screen, like the other views.
+- **Checks:** 136 tests pass, `tsc` is clean, lint shows 3 errors (the baseline), and the build is OK.
+- **Firefox:** checks 25–28 in `qa/firefox-check.mjs` and QA-FIREFOX.md are updated for six rows and Farmy's three images. They are **not run**: Firefox cannot start from the sandboxed shell here. The same behaviour was checked in Chromium (`qa/projects-new.mjs`).
+- **QA note:** with ScrollSmoother, `scrollIntoView` and Playwright's element screenshots scroll the smoother's wrapper rather than the window, so ScrollTrigger misses the move. The QA scripts now scroll the window. Real reading paths (wheel, keyboard Tab) reveal every row normally.
+
 ## Open questions for the owner
 
-- **AnOps text:** AnOps is not in the CV, and there is no README or site text for it, so it shows only its name and three captions describing its screens (Landing page, Application directory, Finance & Invoicing dashboard). Supply a description, kind, dates and stack in CV wording, or confirm it should stay featured.
-- **Farmy third image:** only `pres.jpeg` and `preview.png` exist. Add a third screen to `public/projects/farmy/` and to `media` in `src/data/projects.ts`.
-- **More work count:** the brief says seven projects, but the site lists four (Tache-Lik, STAR Challenge, eco.net, HireUp), so the index has four rows. Mallouka Motors, Tunisie Telecom eShop and the STEG internship have images but no text on the site. Say whether to add them, and give their text.
-- **STAR Challenge image:** there is no folder for it, so it has no preview. Add one to `public/projects/` if wanted.
-- **Phone Work view:** `WORK` in `src/data/profile.ts` still lists Fight Zone and Farmy only. Say if AnOps should join.
-- **Hero label contrast (pre-existing):** one desktop Lighthouse run scored accessibility 97 because it caught `.hero-cursor-label` mid-fade. It is outside this task, and the other two runs scored 100.
+- **STEG wording, "stage de fin d'études":** the report calls the STEG internship an end-of-studies internship (stage de fin d'études, academic year 2025–2026). The CV lists it as a Jul–Aug 2026 internship and says the final-year internship is still sought, starting January 2027. The site follows the CV. Dates match (report: 1 July – 31 August 2026; CV: Jul 2026 – Aug 2026), and the report gives no job title, so the CV's "Full-Stack & AI Engineering Intern" is used. No conflict on title or dates; please confirm the wording.
+- **Tunisie Telecom stack and period:** the README describes the project as built in July 2023 and later "rebuilt into a complete, production-style codebase"; its stack (React 19, Vite 8, Express 5, SQLite) is the rebuild's. The CV describes the July 2023 work as a React.js e-commerce application. The row shows the README's stack and the CV's July 2023 date. Confirm, or say if the stack should show only what was used in 2023.
+- **Tunisie Telecom co-author:** the row says "built with Karim Feki, per the README" because the README names both authors. Remove the name if you'd rather not show it.
+- **AnOps role:** the README splits AnOps by domain; hers are Marketing & Branding, Subscriptions and Project Documentation, which the description states. The README credits the full design and the AI to another member. Confirm AnOps should stay featured on that basis.
+- **STEG name:** shown as "STEG Internship" (the owner's wording). The report's title is "Plateforme Intelligente de Gestion des Stagiaires et des Flux Administratifs de la STEG". Say if a longer name is wanted.
 - **`twitter:site` handle:** `@nesrine_derouiche` was in `index.html` with no source (not in the CV, LinkedIn not readable, no link on GitHub). It was removed in `9956e86`. Restore it if you confirm the account is hers.
 - **LinkedIn text:** the profile only shows a sign-in wall to logged-out visitors, so nothing from it is used. Paste anything you want included.
 - **Fight Zone / Farmy screenshots:** resolved on 2026-12-03. The real images in `public/projects/` replace the placeholders (see `AUDIT-IMAGES.md`).
