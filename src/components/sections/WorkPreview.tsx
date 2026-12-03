@@ -16,7 +16,7 @@ import { Follower, PREVIEW, fitBox, placeCard, type Bounds } from "@/lib/work-pr
 import { useNearViewport } from "@/components/ProjectImage";
 
 /** True while `query` matches; follows changes. */
-function useMatch(query: string) {
+export function useMatch(query: string) {
   const [match, setMatch] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
   useEffect(() => {
     const mq = window.matchMedia(query);
