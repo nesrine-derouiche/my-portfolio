@@ -125,6 +125,76 @@ Commits (first version): `7d13b6f`, `32e86b5`, `6bc0dc7`, `236ddca`, `5d21095`. 
 Future real presence (not built)
 Real multiplayer cursors would need: a realtime backend (WebSocket or a hosted presence service), a consent and privacy notice before any pointer position is sent, throttled updates (about 10–20 per second, interpolated on arrival), anonymous labels only (no names or IP-derived data), and a check that the chosen service's free tier covers the expected traffic.
 
+## Hero phone: profile card (2026-12-03, branch feat/motion-enhancement, not merged)
+
+The hero phone is now an interactive profile card: a slim ink device with a 1px edge highlight, a top bar (existing avatar, name, headline), an availability chip with a soft pulse, and four views behind a tab bar: Overview, Stack, Work, Contact. Content lives in `src/data/profile.ts`; the device in `src/components/PhoneObject.tsx`; tab constants in `src/components/phone-views.ts`.
+
+**Content and sources**
+- **Headline:** "AI & Mobile Developer | React, Angular, Swift, Kotlin & Python" was **supplied by the owner** in the brief. It is not from LinkedIn (the profile shows a sign-in wall, nothing is read from it).
+- **Highlights (6 chips):** React, Angular, Swift, Kotlin, Python (the five skills the owner's headline names, each in the CV skill groups; React is "React.js" there) plus AI Integration (CV group "AI & Software Engineering"; the CV's Gemini API work at STEG and in Fight Zone). Flutter appears in Stack only.
+- **Summary:** the hero lede sentence (CV summary wording).
+- **Availability:** "Open to international relocation · Available January 2027", as given in the brief.
+- **Stack:** the five CV skill groups, the same data the Skills section uses (`skillGroups` moved from `Skills.tsx` to `profile.ts`, so the two can't drift).
+- **Work:** Fight Zone and Farmy with the CV's kinds and dates; both link to `#projects` (no new destinations).
+- **Contact:** email (mailto plus the existing copy button), LinkedIn, GitHub and the CV's portfolio URL, the same links the page already had.
+
+**Interaction and motion (GSAP only)**
+- Tabs: ARIA tablist, roving tabindex, Left/Right (wrapping), Home/End; only the open view is readable (a view fading out is `aria-hidden` and `inert`). View change: shared cross-fade plus a 14px slide, 350ms in, 220ms out.
+- Swipe: touch only, at least 48px sideways and 1.5x more sideways than vertical; `touch-action: pan-y` leaves vertical scrolling to the browser. The panel needs `overflow-x: hidden` (otherwise `overflow-y: auto` makes it a sideways scroller and the browser cancels the pointer), and `overscroll-behavior: contain` only applies while a view actually overflows (`data-scrolls`), so a short view never traps the page scroll.
+- Tilt and sheen: the Phase 3 `TiltCard` (max 6°), fine pointer with motion allowed only; the hero's old GSAP phone tilt is removed. Chip hover raise (2px) on fine-pointer hover only, using the `translate` property so it can't fight GSAP's transform.
+- Entrance: device settles, then top bar, status and tabs, then the open view's items, 75ms apart, about 1.4s; on stacked layouts it starts when the panel comes into view.
+- Reduced motion: view changes are instant, no tilt, pulse, stagger, slide or entrance.
+- Tab state lives in React, so it survives the assembly and the reverse-on-scroll (both only move wrappers).
+
+**Fit changes**
+- Short landscape (max-height 520px): the device is squatter (ratio 0.6 instead of 0.485), sized to the height left under the nav with a 186px floor, so the four tabs stay 44px wide and the whole device fits under the 69px nav at 844x390. Panel padding 12px.
+- The touch fade-up now leaves out pieces below the first screen (same rule as the assembly), so a stacked phone is no longer faded by the scroll reverse.
+- The phone's scroll turn is keyed to its panel instead of the hero, so on stacked layouts it is flat while being read (desktop is unchanged: the panel starts at the hero's top).
+- The email breaks at the "@"; on the narrowest device the copy button takes its own line.
+
+**Layout numbers (`qa/phone-fit.mjs`, Chromium, reduced motion and again with motion; all 11 sizes pass)**
+
+| Size | Device (px) | Tab (px) | Views that scroll inside the screen |
+|---|---|---|---|
+| 1280x720 | 264x544 | 63x44 | Stack (91px) |
+| 1366x768 | 287x592 | 69x44 | Stack (67px) |
+| 1440x900 | 340x701 | 81x44 | Stack (46px) |
+| 1536x864 | 334x688 | 80x44 | Stack (50px) |
+| 1920x1080 | 340x701 | 81x44 | Stack (46px) |
+| 2560x1440 | 340x701 | 81x44 | Stack (46px) |
+| 1280x650 | 230x474 | 55x44 | Stack (182px) |
+| 390x844 | 250x515 | 60x44 | Stack (106px) |
+| 360x740 | 230x475 | 55x44 | Stack (181px) |
+| 768x1024 | 320x660 | 76x44 | Stack (60px) |
+| 844x390 | 186x310 | 44x44 | all four (42 / 448 / 50 / 145px) |
+
+At every size: device whole inside the panel and the viewport and clear of the nav, both tags inside the panel, every view inside the screen with no sideways scroll, rows and the copy button at least 44px, no page overflow, and on phones the name, identity line, buttons and social row on the first screen.
+
+**Assembly targets (`qa/hero-layout.mjs`, now all 11 sizes plus 768 with a mouse):** after scrolling down and back, touch layouts match the reduced-motion layout to 0px (390x844: 0.04px). Desktop matches to 0.08px except the two tags, which sit 9–13px further out with motion on: TiltCard adds `transformPerspective: 900` to the tilting plane, which projects the tags' 24/32px depth more than the hero's 1400px perspective alone. Landed and scrolled-back values are identical. On stacked layouts the first "landed" reading shows the phone's entrance not yet played (it is below the fold), as intended.
+
+**Frame timing (`qa/phone-record.mjs`, production build, unrecorded pass)**
+
+| Scene | Light | Dark |
+|---|---|---|
+| Desktop 1440: tilt loop, 4 tab clicks, 4 arrow keys (620 frames) | avg 16.69ms, p95 16.7ms, 1 frame over 20ms (33.3ms), no long tasks | avg 16.72ms, p95 16.7ms, 1 frame over 20ms (50ms), no long tasks |
+| Touch 390: 6 swipes, 1 vertical swipe (495 frames) | avg 16.67ms, p95 16.8ms, 0 over 20ms, no long tasks | avg 16.67ms, p95 16.7ms, 0 over 20ms, no long tasks |
+
+Swipes went Overview → Stack → Work → Contact → Overview (wrap) → Contact → Work; the vertical swipe scrolled the page 225px and kept the view.
+
+**Accessibility:** axe-core (WCAG 2.0–2.2 A/AA) with each of the four views open, at 1440x900 and 390x844, light and dark: 0 violations. Contrast of every text style on the screen: lowest 5.08:1 in light, 4.52:1 in dark (coral chips, Work dates, selected tab label); none below AA. Lighthouse accessibility 100.
+
+**Lighthouse (3 runs each, production preview):** mobile performance 97 / 100 / 98, LCP 1.8 / 0.9 / 1.8s, TBT 140 / 60 / 80ms, CLS 0.001; desktop 100 / 100 / 100, LCP 0.2–0.4s. Accessibility, best practices and SEO 100 in every run.
+
+**Bundle (gzipped, against `0b5fb4b`):** app JS 82.3 → 84.3 kB (+1.9 kB), CSS 15.0 → 15.7 kB (+0.7 kB), GSAP unchanged. No new dependencies. Nothing is lazy-loaded: everything added renders in the first screen.
+
+**Tests:** 102 pass (85 before, plus 15 in `PhoneObject.test.tsx` and 2 for the fade-up rule). Typecheck clean; lint at the 3 pre-existing errors.
+
+**Skills and MCP servers:** none used for this work. QA used the same local tools as earlier phases, from the npx cache and not added to the project: Playwright (Apache-2.0), axe-core (MPL-2.0), Lighthouse (Apache-2.0).
+
+**QA output (untracked, under `qa/`):** `phone-fit.mjs`, `phone-shots.mjs` (88 shots plus 22 contact sheets in `qa/phone-shots/`), `phone-record.mjs` (recordings and `report.json` in `qa/phone-recordings/`), `hero-layout.mjs` extended to 11 sizes. Firefox: checks 21–24 added to `qa/firefox-check.mjs` (tabs, swipe, fit, contrast) and items 21–24 to QA-FIREFOX.md. **Not run in Firefox** (yours to run); dry-run in Chromium: all pass, and check 19 passes too. Check 19's screen selector was updated to `.phone-screen`, because the old `.overflow-hidden` now matches the tilt sheen.
+
+Commits: `ef0e992` profile screen and CV content, `23dd82c` tabs with keyboard and swipe, `3cb6349` tilt, sheen and entrance, `41061d8` responsive fit and assembly targets, `c4481b5` tests.
+
 ## Open questions for the owner
 
 - **`twitter:site` handle:** `@nesrine_derouiche` was in `index.html` with no source (not in the CV, LinkedIn not readable, no link on GitHub). It was removed in `9956e86`. Restore it if you confirm the account is hers.
@@ -141,6 +211,9 @@ Real multiplayer cursors would need: a realtime backend (WebSocket or a hosted p
 - **Hero, Firefox checks after 2026-12-03:** left as they were, as asked. Check 3 at desktop-1440x900 is expected to fail on "one height": it reads the line's height from `getBoundingClientRect`, which now includes the drag's rotation while the line is carried (Chromium: 55.19–78.88 px on screen, layout height fixed at 55.19 px). That is the drag, not a layout change; reading `getComputedStyle(line).height` instead (as `qa/hero-check.mjs` now does) fixes the check. The mobile and landscape rows of check 3 are unaffected (no drag there).
 - **Hero, identity line carried while empty:** its words stay under their masks until it lands, so for about 1.2 s the cursor carries an empty box (the grab shadow has nothing to draw). Say if the words should show while it is carried instead.
 - **Hero, scroll cue at 1024–1100 x 600–640:** the hero is already taller than the screen there (665 px at 1024x600, before these changes too), so the cue sits 53 px below the first screen. Not one of the 11 fit sizes.
+- **Phone, short landscape:** under 520px tall the device is squatter (0.6 instead of a real phone's 0.485), so it fits under the nav with 44px tabs. The alternatives are smaller tabs or a device that only shows whole with the nav hidden. Say if you prefer one of those.
+- **Phone tags with tilt:** on desktop, TiltCard's own perspective shows the "Full-Stack" and "AI Integration" tags 9–13px further from the device than with reduced motion. They stay inside the panel. Removing it would mean changing the shared Phase 3 TiltCard.
+- **Phone highlights:** the six chips are the headline's five skills plus AI Integration. Say if you want a different six (all from the CV).
 - **Pen trail, Firefox:** not run in Firefox from here (same launch problem as above). QA check 9 in `qa/firefox-check.mjs` and the manual list in QA-FIREFOX.md now test the trail.
 
 ## Content notes
