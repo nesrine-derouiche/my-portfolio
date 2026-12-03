@@ -1,0 +1,184 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { render, screen, fireEvent, within, act } from "@testing-library/react";
+import { PhoneObject } from "./PhoneObject";
+import { VIEWS, SWIPE } from "./phone-views";
+import { AVAILABILITY, EMAIL, GITHUB, HEADLINE, HIGHLIGHTS, LINKEDIN, PORTFOLIO, skillGroups } from "@/data/profile";
+import { mockMedia } from "@/test/media";
+
+const tabs = () => screen.getAllByRole("tab");
+const selected = () => tabs().find((t) => t.getAttribute("aria-selected") === "true")!;
+const views = (c: HTMLElement) => c.querySelector<HTMLElement>("[data-phone-views]")!;
+// Panels a screen reader can reach: not hidden, not aria-hidden.
+const readable = (c: HTMLElement) =>
+  [...c.querySelectorAll<HTMLElement>("[role=tabpanel]")].filter((p) => !p.hidden && p.getAttribute("aria-hidden") !== "true");
+
+// jsdom has no PointerEvent: a MouseEvent of the pointer type carries the coordinates.
+function pointer(el: HTMLElement, type: string, pointerType: string, clientX: number, clientY: number) {
+  const e = new MouseEvent(type, { bubbles: true, clientX, clientY });
+  Object.assign(e, { pointerId: 1, pointerType });
+  fireEvent(el, e);
+}
+function swipe(c: HTMLElement, dx: number, dy: number, pointerType = "touch") {
+  pointer(views(c), "pointerdown", pointerType, 200, 300);
+  pointer(views(c), "pointerup", pointerType, 200 + dx, 300 + dy);
+}
+
+describe("PhoneObject tabs", () => {
+  beforeEach(() => mockMedia({ fine: true, reduce: true }));
+
+  it("is a tablist of Overview, Stack, Work and Contact with one panel per tab", () => {
+    const { container } = render(<PhoneObject />);
+    expect(screen.getByRole("tablist", { name: "Profile views" })).toBeInTheDocument();
+    expect(tabs().map((t) => t.textContent)).toEqual(VIEWS.map((v) => v.label));
+    for (const t of tabs()) {
+      const panel = container.ownerDocument.getElementById(t.getAttribute("aria-controls")!)!;
+      expect(panel.getAttribute("role")).toBe("tabpanel");
+      expect(panel.getAttribute("aria-labelledby")).toBe(t.id);
+    }
+  });
+
+  it("starts on Overview with a roving tabindex and only that panel readable", () => {
+    const { container } = render(<PhoneObject />);
+    expect(selected().textContent).toBe("Overview");
+    expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(readable(container).map((p) => p.getAttribute("aria-labelledby"))).toEqual([selected().id]);
+  });
+
+  it("selects on click and moves the roving tabindex", () => {
+    const { container } = render(<PhoneObject />);
+    fireEvent.click(screen.getByRole("tab", { name: "Work" }));
+    expect(selected().textContent).toBe("Work");
+    expect(tabs().map((t) => t.tabIndex)).toEqual([-1, -1, 0, -1]);
+    expect(readable(container)).toHaveLength(1);
+    expect(within(readable(container)[0]).getByText("Fight Zone")).toBeInTheDocument();
+  });
+
+  it("follows arrow keys (wrapping), Home and End, moving focus with the selection", () => {
+    render(<PhoneObject />);
+    const list = screen.getByRole("tablist");
+    tabs()[0].focus();
+    fireEvent.keyDown(list, { key: "ArrowRight" });
+    expect(selected().textContent).toBe("Stack");
+    expect(document.activeElement).toBe(selected());
+    fireEvent.keyDown(list, { key: "End" });
+    expect(selected().textContent).toBe("Contact");
+    fireEvent.keyDown(list, { key: "ArrowRight" });
+    expect(selected().textContent).toBe("Overview");
+    fireEvent.keyDown(list, { key: "ArrowLeft" });
+    expect(selected().textContent).toBe("Contact");
+    fireEvent.keyDown(list, { key: "Home" });
+    expect(selected().textContent).toBe("Overview");
+    expect(document.activeElement).toBe(selected());
+  });
+});
+
+describe("PhoneObject swipe", () => {
+  beforeEach(() => mockMedia({ fine: false, reduce: true }));
+
+  it(`changes view on a horizontal touch swipe past ${SWIPE.min}px: left for next, right for previous`, () => {
+    const { container } = render(<PhoneObject />);
+    swipe(container, -(SWIPE.min + 10), 4);
+    expect(selected().textContent).toBe("Stack");
+    swipe(container, SWIPE.min + 10, -4);
+    expect(selected().textContent).toBe("Overview");
+  });
+
+  it("ignores short swipes, mostly vertical swipes (page scroll) and the mouse", () => {
+    const { container } = render(<PhoneObject />);
+    swipe(container, -(SWIPE.min - 8), 0);
+    swipe(container, -(SWIPE.min + 20), 80); // more vertical than SWIPE.ratio allows
+    swipe(container, -120, 0, "mouse");
+    expect(selected().textContent).toBe("Overview");
+  });
+
+  it("leaves vertical panning to the browser", () => {
+    const { container } = render(<PhoneObject />);
+    expect(views(container).className).toContain("phone-views"); // touch-action: pan-y lives on this class
+  });
+});
+
+describe("PhoneObject content", () => {
+  beforeEach(() => mockMedia({ fine: true, reduce: true }));
+
+  it("shows the owner's headline, the availability line and the CV summary", () => {
+    render(<PhoneObject />);
+    expect(screen.getByText(HEADLINE)).toBeInTheDocument();
+    expect(HEADLINE).toBe("AI & Mobile Developer | React, Angular, Swift, Kotlin & Python");
+    expect(screen.getByText(AVAILABILITY)).toBeInTheDocument();
+    expect(AVAILABILITY).toBe("Open to international relocation · Available January 2027");
+  });
+
+  it("has at most 6 highlight chips, each a CV skill", () => {
+    render(<PhoneObject />);
+    const cv = skillGroups.flatMap((g) => g.skills);
+    const chips = within(screen.getByRole("list", { name: "Highlighted skills" })).getAllByRole("listitem").map((l) => l.textContent);
+    expect(chips).toEqual([...HIGHLIGHTS]);
+    expect(chips.length).toBeLessThanOrEqual(6);
+    for (const c of chips) expect(cv.map((s) => s.replace(/\.js$/, ""))).toContain(c);
+  });
+
+  it("lists the CV skill groups in Stack exactly as the Skills section does", () => {
+    const { container } = render(<PhoneObject />);
+    fireEvent.click(screen.getByRole("tab", { name: "Stack" }));
+    const panel = readable(container)[0];
+    for (const g of skillGroups) {
+      const list = within(panel).getByRole("list", { name: g.title });
+      expect(within(list).getAllByRole("listitem").map((l) => l.textContent)).toEqual(g.skills);
+    }
+  });
+
+  it("links Work to the Projects section and Contact to the existing destinations only", () => {
+    const { container } = render(<PhoneObject />);
+    fireEvent.click(screen.getByRole("tab", { name: "Work" }));
+    const work = within(readable(container)[0]).getAllByRole("link");
+    expect(work.map((a) => a.getAttribute("href"))).toEqual(["#projects", "#projects"]);
+    fireEvent.click(screen.getByRole("tab", { name: "Contact" }));
+    const contact = within(readable(container)[0]).getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(contact).toEqual([`mailto:${EMAIL}`, LINKEDIN, GITHUB, PORTFOLIO.href]);
+    expect(within(readable(container)[0]).getByRole("button", { name: /copy email address/i })).toBeInTheDocument();
+  });
+
+  it("keeps decorative parts out of the accessibility tree", () => {
+    const { container } = render(<PhoneObject />);
+    for (const el of container.querySelectorAll("[data-phone-float], .phone-slab, .phone-edge")) {
+      expect(el.closest("[aria-hidden='true']")).not.toBeNull();
+    }
+  });
+});
+
+describe("PhoneObject motion", () => {
+  it("changes view instantly under reduced motion: no leaving panel, no transforms", () => {
+    mockMedia({ fine: true, reduce: true });
+    const { container } = render(<PhoneObject />);
+    fireEvent.click(screen.getByRole("tab", { name: "Contact" }));
+    const shown = [...container.querySelectorAll<HTMLElement>("[role=tabpanel]")].filter((p) => !p.hidden);
+    expect(shown).toHaveLength(1);
+    expect(shown[0].style.transform).toBe("");
+    expect(shown[0].style.opacity).toBe("");
+  });
+
+  it("with motion, keeps the outgoing panel out of reach while it fades", () => {
+    mockMedia({ fine: true, reduce: false });
+    const { container } = render(<PhoneObject />);
+    act(() => fireEvent.click(screen.getByRole("tab", { name: "Stack" })));
+    const shown = [...container.querySelectorAll<HTMLElement>("[role=tabpanel]")].filter((p) => !p.hidden);
+    const leaving = shown.find((p) => p.getAttribute("aria-hidden") === "true");
+    if (leaving) expect(leaving.hasAttribute("inert")).toBe(true);
+    expect(readable(container)).toHaveLength(1);
+    expect(readable(container)[0].getAttribute("aria-labelledby")).toBe(selected().id);
+  });
+
+  it("tilts only with a fine pointer and motion allowed", () => {
+    mockMedia({ fine: true, reduce: false });
+    const a = render(<PhoneObject />);
+    expect(a.container.querySelector("[data-tilt='on']")).not.toBeNull();
+    a.unmount();
+    mockMedia({ fine: false, reduce: false });
+    const b = render(<PhoneObject />);
+    expect(b.container.querySelector("[data-tilt]")).toBeNull();
+    b.unmount();
+    mockMedia({ fine: true, reduce: true });
+    const c = render(<PhoneObject />);
+    expect(c.container.querySelector("[data-tilt]")).toBeNull();
+  });
+});

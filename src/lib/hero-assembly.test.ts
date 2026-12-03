@@ -9,6 +9,7 @@ import {
   createAssembly,
   displacementFor,
   entryPoint,
+  fadePieces,
   quad,
   resetAssemblyForTests,
   schedule,
@@ -250,5 +251,21 @@ describe("identity line in the assembly", () => {
     tl.progress(1);
     expect(rises()).toEqual([0, 0, 0, 0]);
     a.destroy();
+  });
+});
+
+describe("fadePieces (touch fade-up)", () => {
+  it("fades the first screen's pieces, not the identity line as a whole", () => {
+    const { hero } = buildHero();
+    const els = fadePieces(hero);
+    expect(els.some((e) => e.hasAttribute("data-hero-phone"))).toBe(true);
+    expect(els.some((e) => e.hasAttribute("data-hero-identity"))).toBe(false);
+  });
+
+  it("leaves out a phone stacked below the first screen, so the scroll reverse can't fade it", () => {
+    const { hero } = buildHero({ offscreen: [7] });
+    const els = fadePieces(hero);
+    expect(els.some((e) => e.hasAttribute("data-hero-phone"))).toBe(false);
+    expect(els.some((e) => e.hasAttribute("data-hero-badge"))).toBe(true);
   });
 });
