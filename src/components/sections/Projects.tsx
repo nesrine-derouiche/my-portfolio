@@ -4,6 +4,7 @@ import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
 import { WorkIndex } from "./WorkIndex";
+import { useMatch } from "./WorkPreview";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { ProjectImage, useNearViewport } from "@/components/ProjectImage";
 import { featured, secondary, type FeaturedProject, type Shot } from "@/data/projects";
@@ -11,6 +12,9 @@ import { applyStep, clearStep, stepFor } from "@/lib/project-sequence";
 
 /** sizes for a screen letterboxed in the 16:10 frame (50vw desktop, 86vw swipe slide): a
  *  portrait shot is height-bound, so it is shown narrower than the frame. */
+/** Mirrors the swipe-row media query in index.css. */
+const SWIPE = "(prefers-reduced-motion: no-preference) and (max-width: 1023px), (prefers-reduced-motion: no-preference) and (hover: none)";
+
 const frameSizes = (s: Shot) => {
   const f = Math.min(1, s.width / s.height / 1.6);
   return `(min-width: 1024px) ${Math.ceil(50 * f)}vw, ${Math.ceil(86 * f)}vw`;
@@ -27,6 +31,8 @@ function FeaturedMedia({ project }: { project: FeaturedProject }) {
   const box = useRef<HTMLDivElement>(null);
   const near = useNearViewport(box);
   const [current, setCurrent] = useState(0);
+  // Same condition as the swipe CSS: the scrolling row must be reachable by keyboard there
+  const swipe = useMatch(SWIPE) && project.media.length > 1;
   const onScroll = (e: UIEvent<HTMLUListElement>) => {
     const row = e.currentTarget;
     const first = row.firstElementChild as HTMLElement | null;
@@ -37,7 +43,7 @@ function FeaturedMedia({ project }: { project: FeaturedProject }) {
   };
   return (
     <div ref={box}>
-      <ul className="case-media" aria-label={`${project.name} screens`} onScroll={onScroll}>
+      <ul className="case-media" aria-label={`${project.name} screens`} onScroll={onScroll} tabIndex={swipe ? 0 : undefined}>
         {project.media.map((s) => (
           <li key={s.src} data-shot className="case-shot">
             <ProjectImage shot={s} sizes={frameSizes(s)} load={near} className="case-shot__img" />

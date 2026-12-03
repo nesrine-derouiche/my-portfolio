@@ -195,11 +195,49 @@ Swipes went Overview → Stack → Work → Contact → Overview (wrap) → Cont
 
 Commits: `ef0e992` profile screen and CV content, `23dd82c` tabs with keyboard and swipe, `3cb6349` tilt, sheen and entrance, `41061d8` responsive fit and assembly targets, `c4481b5` tests.
 
+## Projects: featured sequence and More work index (2026-12-03, branch feat/motion-enhancement, not merged)
+
+Commits: `d59276a`, `2905105`, `ad63e5e`, `e6991da`, `09a0bae`, then the HANDOFF commit. Image choices are in `AUDIT-IMAGES.md`.
+
+**Featured (Fight Zone, Farmy, AnOps).** Data lives in `src/data/projects.ts`, with three images each where they exist. Fight Zone and Farmy text is from the CV only. AnOps shows its name and three stage captions taken from what its screens show; see the open questions.
+- **Desktop** (fine pointer, 1024 px and wider, motion allowed): each block pins. Scrolling cross-fades its images, and the matching stage line is highlighted. Scrolling back reverses the same steps. The logic is in `src/lib/project-sequence.ts`.
+- **Touch and below 1024 px:** a horizontal snap row with dots. It never blocks vertical scrolling, and the row can be focused for keyboard scrolling.
+- **Reduced motion:** a plain stack, with no pin and no fades.
+- **Images:** `ProjectImage` uses `<picture>` with a WebP source, `width`/`height`, `srcset`/`sizes`, `loading="lazy"` and `decoding="async"`. They load only within one viewport of the block. `MediaPlaceholder` is removed; it had no tests.
+
+**More work (numbered index).** `WorkIndex.tsx` and `WorkPreview.tsx`, with the maths in `src/lib/work-preview.ts`.
+- **Rows:** each row shows the number, the name (a link stretched over the row), a type line, the site's existing description, credit and links, the stack, and the year where the site gives one (eco.net only). The text is unchanged from the site. Rows have hairline separators and reveal with a stagger.
+- **Hover and keyboard focus** look the same: the name shifts 0.5 rem and the accent turns coral.
+- **Floating preview** (desktop with motion only): the card follows the pointer with a frame-rate-independent lerp of 0.15 and a small velocity tilt, animating transform only. It stays inside the band between the header and the footer and flips left near the right edge. It cross-fades between rows with a scale and blur settle, and hides 140 ms after the pointer leaves. Each image is decoded before it is shown. Keyboard focus places the card at the row's centre, and Escape hides it. The card is portalled to `<body>` and is `aria-hidden`.
+- **Touch, below 1024 px and reduced motion: inline thumbnails.** There is no floating card; each row shows its image as a small thumbnail beside the stack. This was chosen over a detail panel because it needs no extra tap or hidden state, and every row still reads in one pass.
+- **STAR Challenge** has no image, so it shows no card and no thumbnail.
+
+**Pen trail.** It is unchanged everywhere else. Over the index (`data-trail="quiet"`) its life eases down to 0.4 of normal, so the preview card leads. `TRAIL.quietLife` is in `src/lib/pen-trail.ts`.
+
+**Colours and type** are Nesrine's own: blush, ink, coral, Fraunces and Inter, with small coral text at `#b13125` in light mode. Nothing from the template's colours, fonts, layout or text is used.
+
+**Verification** (production build, Chromium 1440 unless noted)
+- **Featured pin:** Fight Zone steps 0→1→2; Farmy 0→1, holding its second image at step 3; AnOps 0→1→2. Reverse scrolling matches.
+- **Frame timing:** featured pin averages 16.7 ms (p95 16.7 ms, worst 33–50 ms), 1 frame in about 775 over 20 ms, no long tasks. Index preview averages 16.7 ms (p95 16.7–16.8 ms, worst 33–50 ms), 1 in about 535 over 20 ms, no long tasks.
+- **Lighthouse mobile:** performance 98 / 97 / 97, accessibility 100, best practices 100, SEO 100; LCP 1.8 s, TBT 100–140 ms, CLS ≤ 0.001.
+- **Lighthouse desktop:** performance 100; accessibility 97 / 100 / 100. The single 97 is the pre-existing hero cursor label caught mid-fade; see the open questions.
+- **axe:** 0 violations at 1440 and 390, light and dark.
+- **Fit:** no sideways scroll at 360, 390, 1024, 1440 and 844x390, and frames keep 16:10.
+- **Checks:** 131 tests pass, `tsc` is clean, lint shows 3 errors (the baseline, all in untouched files), and the build is OK.
+- **Recordings and screenshots** are in `qa/projects-recordings/` and `qa/projects-shots/` (`qa/` is gitignored, and the videos are not committed).
+- **Firefox:** checks 25–28 were added to `qa/firefox-check.mjs` and items 25–28 to QA-FIREFOX.md. They did **not run**: Firefox could not open its profile folder from the sandboxed shell here, so all 28 checks came back unverified. Run them with the QA-FIREFOX.md command.
+
 ## Open questions for the owner
 
+- **AnOps text:** AnOps is not in the CV, and there is no README or site text for it, so it shows only its name and three captions describing its screens (Landing page, Application directory, Finance & Invoicing dashboard). Supply a description, kind, dates and stack in CV wording, or confirm it should stay featured.
+- **Farmy third image:** only `pres.jpeg` and `preview.png` exist. Add a third screen to `public/projects/farmy/` and to `media` in `src/data/projects.ts`.
+- **More work count:** the brief says seven projects, but the site lists four (Tache-Lik, STAR Challenge, eco.net, HireUp), so the index has four rows. Mallouka Motors, Tunisie Telecom eShop and the STEG internship have images but no text on the site. Say whether to add them, and give their text.
+- **STAR Challenge image:** there is no folder for it, so it has no preview. Add one to `public/projects/` if wanted.
+- **Phone Work view:** `WORK` in `src/data/profile.ts` still lists Fight Zone and Farmy only. Say if AnOps should join.
+- **Hero label contrast (pre-existing):** one desktop Lighthouse run scored accessibility 97 because it caught `.hero-cursor-label` mid-fade. It is outside this task, and the other two runs scored 100.
 - **`twitter:site` handle:** `@nesrine_derouiche` was in `index.html` with no source (not in the CV, LinkedIn not readable, no link on GitHub). It was removed in `9956e86`. Restore it if you confirm the account is hers.
 - **LinkedIn text:** the profile only shows a sign-in wall to logged-out visitors, so nothing from it is used. Paste anything you want included.
-- **Fight Zone / Farmy screenshots:** no public repo, demo or images exist. Both panels are coral PLACEHOLDERS (`MediaPlaceholder` in `src/components/sections/Projects.tsx`); swap in real images with descriptive alt text.
+- **Fight Zone / Farmy screenshots:** resolved on 2026-12-03. The real images in `public/projects/` replace the placeholders (see `AUDIT-IMAGES.md`).
 - **Fight Zone / Farmy role:** the CV states no role for either project, so none is shown. Provide one if it should appear.
 - **Fight Zone / Farmy links:** add a repo or demo URL if one becomes public.
 - **CV PDF:** not linked from the hero until a file is supplied.
