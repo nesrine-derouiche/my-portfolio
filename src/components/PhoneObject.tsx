@@ -1,17 +1,12 @@
-import { forwardRef, useId, useState } from "react";
-import { ArrowRight, Briefcase, Copy, Github, Globe, Layers, Linkedin, Mail, UserRound } from "lucide-react";
+import { forwardRef, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { ArrowRight, Copy, Github, Globe, Linkedin, Mail } from "lucide-react";
 import nesrineProfile from "/assets/nesrine-profile.png";
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { scrollToTarget } from "@/lib/scroll";
+import { gsap, EASE } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/pointer";
+import { SWIPE, VIEWS, VIEW_CHANGE, type ViewId } from "@/components/phone-views";
 import { AVAILABILITY, EMAIL, GITHUB, HEADLINE, HIGHLIGHTS, LINKEDIN, PORTFOLIO, SUMMARY, WORK, skillGroups } from "@/data/profile";
-
-export const VIEWS = [
-  { id: "overview", label: "Overview", Icon: UserRound },
-  { id: "stack", label: "Stack", Icon: Layers },
-  { id: "work", label: "Work", Icon: Briefcase },
-  { id: "contact", label: "Contact", Icon: Mail },
-] as const;
-export type ViewId = (typeof VIEWS)[number]["id"];
 
 /**
  * CSS-3D phone showing an interactive profile card. Structure (outer -> inner):
@@ -26,9 +21,80 @@ export type ViewId = (typeof VIEWS)[number]["id"];
  */
 export const PhoneObject = forwardRef<HTMLDivElement>(function PhoneObject(_, ref) {
   const [active, setActive] = useState<ViewId>("overview");
+  // The view fading out during a change (still painted, but inert and hidden from assistive tech).
+  const [leaving, setLeaving] = useState<ViewId | null>(null);
+  const dir = useRef(0);
+  const tabs = useRef<Partial<Record<ViewId, HTMLButtonElement | null>>>({});
+  const panels = useRef<Partial<Record<ViewId, HTMLDivElement | null>>>({});
+  const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
   const uid = useId();
   const tabId = (v: ViewId) => `${uid}-tab-${v}`;
   const panelId = (v: ViewId) => `${uid}-panel-${v}`;
+  const index = (v: ViewId) => VIEWS.findIndex((x) => x.id === v);
+
+  const select = (next: ViewId, focus = false) => {
+    if (focus) tabs.current[next]?.focus();
+    if (next === active) return;
+    dir.current = Math.sign(index(next) - index(active));
+    // Reduced motion: the view changes at once, nothing slides or fades.
+    setLeaving(prefersReducedMotion() ? null : active);
+    setActive(next);
+  };
+  const step = (by: number) => VIEWS[(index(active) + by + VIEWS.length) % VIEWS.length].id;
+
+  // Arrow keys move between tabs (and select: automatic activation), Home / End jump to the ends.
+  const onKeyDown = (e: KeyboardEvent) => {
+    const next =
+      e.key === "ArrowRight" ? step(1) : e.key === "ArrowLeft" ? step(-1) : e.key === "Home" ? VIEWS[0].id : e.key === "End" ? VIEWS[VIEWS.length - 1].id : null;
+    if (!next) return;
+    e.preventDefault();
+    select(next, true);
+  };
+
+  // Touch swipe on the views. touch-action: pan-y leaves vertical scrolling to the browser (which
+  // cancels the pointer if it scrolls), so only a clearly sideways swipe gets here.
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") return;
+    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const onPointerUp = (e: PointerEvent) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s || s.id !== e.pointerId) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (Math.abs(dx) < SWIPE.min || Math.abs(dx) < Math.abs(dy) * SWIPE.ratio) return;
+    select(step(dx < 0 ? 1 : -1));
+  };
+
+  // Mark the active view when its content overflows, so only then does it keep vertical scroll to itself.
+  useLayoutEffect(() => {
+    const el = panels.current[active];
+    if (!el) return;
+    const mark = () => el.toggleAttribute("data-scrolls", el.scrollHeight > el.clientHeight + 1);
+    mark();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(mark) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [active]);
+
+  // Shared view change: cross-fade plus a small slide, transform and opacity only.
+  useLayoutEffect(() => {
+    if (!leaving) return;
+    const inEl = panels.current[active];
+    const outEl = panels.current[leaving];
+    const d = dir.current || 1;
+    const tl = gsap
+      .timeline({
+        onComplete: () => setLeaving(null),
+      })
+      .fromTo(inEl, { autoAlpha: 0, x: d * VIEW_CHANGE.slide }, { autoAlpha: 1, x: 0, duration: VIEW_CHANGE.duration, ease: EASE.out }, 0)
+      .to(outEl, { autoAlpha: 0, x: -d * VIEW_CHANGE.slide, duration: VIEW_CHANGE.out, ease: EASE.out }, 0);
+    return () => {
+      tl.kill();
+      gsap.set([inEl, outEl], { clearProps: "opacity,visibility,transform" });
+    };
+  }, [active, leaving]);
 
   return (
     <div ref={ref} data-hero-phone className="hero-phone [perspective:1400px]" role="region" aria-label="Profile card">
@@ -62,15 +128,26 @@ export const PhoneObject = forwardRef<HTMLDivElement>(function PhoneObject(_, re
               </p>
 
               {/* Views */}
-              <div data-phone-views className="phone-views">
+              <div
+                data-phone-views
+                className="phone-views"
+                onPointerDown={onPointerDown}
+                onPointerUp={onPointerUp}
+                onPointerCancel={() => (swipe.current = null)}
+              >
                 {VIEWS.map((v) => (
                   <div
                     key={v.id}
                     id={panelId(v.id)}
                     role="tabpanel"
                     aria-labelledby={tabId(v.id)}
-                    tabIndex={0}
-                    hidden={v.id !== active}
+                    tabIndex={v.id === active ? 0 : -1}
+                    hidden={v.id !== active && v.id !== leaving}
+                    aria-hidden={v.id === leaving || undefined}
+                    {...(v.id === leaving ? { inert: "" } : {})}
+                    ref={(el) => {
+                      panels.current[v.id] = el;
+                    }}
                     data-phone-panel={v.id}
                     className="phone-panel"
                   >
@@ -80,7 +157,7 @@ export const PhoneObject = forwardRef<HTMLDivElement>(function PhoneObject(_, re
               </div>
 
               {/* Tab bar */}
-              <div data-phone-in role="tablist" aria-label="Profile views" className="phone-tabs">
+              <div data-phone-in role="tablist" aria-label="Profile views" className="phone-tabs" onKeyDown={onKeyDown}>
                 {VIEWS.map((v) => (
                   <button
                     key={v.id}
@@ -90,7 +167,10 @@ export const PhoneObject = forwardRef<HTMLDivElement>(function PhoneObject(_, re
                     aria-selected={v.id === active}
                     aria-controls={panelId(v.id)}
                     tabIndex={v.id === active ? 0 : -1}
-                    onClick={() => setActive(v.id)}
+                    ref={(el) => {
+                      tabs.current[v.id] = el;
+                    }}
+                    onClick={() => select(v.id)}
                     className="phone-tab press-scale"
                   >
                     <v.Icon aria-hidden="true" />

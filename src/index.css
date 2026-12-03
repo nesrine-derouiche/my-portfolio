@@ -449,10 +449,15 @@
 .phone-panel {
   position: absolute;
   inset: 0;
+  overflow-x: hidden; /* not a sideways scroller, so the browser leaves sideways drags to the swipe */
   overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 0.25em 5.5cqw 1em;
   scrollbar-width: thin;
+}
+/* Only a view that overflows keeps its scroll to itself (the page does not move while it scrolls);
+   any other view lets a vertical swipe scroll the page. Set from JS (data-scrolls). */
+.phone-panel[data-scrolls] {
+  overscroll-behavior-y: contain;
 }
 .phone-panel[hidden] {
   display: none;
