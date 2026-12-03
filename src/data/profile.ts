@@ -1,0 +1,50 @@
+/**
+ * Profile facts shared by the hero phone and the page sections. Sources: the CV
+ * (Nesrine-Derouiche-Resume.md, AUDIT.md §9) and one owner-supplied headline.
+ */
+
+/** CV header. */
+export const LINKEDIN = "https://www.linkedin.com/in/nesrine-derouiche/";
+export const GITHUB = "https://github.com/nesrine-derouiche";
+export const EMAIL = "nesrine.derouiche15@gmail.com";
+export const PORTFOLIO = { href: "https://nesrine-derouiche.is-a.dev/", text: "nesrine-derouiche.is-a.dev" };
+export const AVAILABILITY = "Open to international relocation · Available January 2027";
+
+/**
+ * Supplied by the owner, read by her from her LinkedIn header (LinkedIn itself could not be read).
+ * Used only on the hero phone's top bar.
+ */
+export const HEADLINE = "AI & Mobile Developer | React, Angular, Swift, Kotlin & Python";
+
+/** Same sentence as the hero lede (CV Summary). */
+export const SUMMARY = "Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered features.";
+
+/**
+ * The phone's highlight chips (6 at most): the five skills named in the owner's headline, plus AI
+ * Integration from the CV's Skills (the Google Gemini API work in the STEG and Fight Zone entries).
+ * Flutter and everything else is on the phone's Stack view and in the Skills section.
+ */
+export const HIGHLIGHTS = ["React", "Angular", "Swift", "Kotlin", "Python", "AI Integration"] as const;
+
+/** CV "Skills", verbatim: group names, skill names and order. No proficiency levels: the CV gives none. */
+export const skillGroups = [
+  { id: "languages", title: "Programming Languages", skills: ["JavaScript", "TypeScript", "Python", "Dart", "Java", "PHP", "C/C++"] },
+  {
+    id: "frontend-backend",
+    title: "Frontend & Backend",
+    skills: ["Angular", "React.js", "Next.js", "Node.js", "Express.js", "Spring Boot", "FastAPI", "REST APIs"],
+  },
+  { id: "mobile", title: "Mobile Development", skills: ["Flutter", "Kotlin", "Swift", "Jetpack Compose", "SwiftUI"] },
+  {
+    id: "databases-security",
+    title: "Databases & Security",
+    skills: ["PostgreSQL", "MySQL", "SQLite", "JWT Authentication", "Role-Based Access Control (RBAC)"],
+  },
+  { id: "ai-se", title: "AI & Software Engineering", skills: ["AI Integration", "MVC/MVVM", "WebSocket", "Git"] },
+];
+
+/** CV "Projects": the two featured projects, as the Projects section shows them. */
+export const WORK = [
+  { id: "fight-zone", name: "Fight Zone", kind: "Sports Management & Coaching Platform", dates: "Jul 2026 – Aug 2026" },
+  { id: "farmy", name: "Farmy", kind: "Full-Stack AgriTech Platform", dates: "Feb 2026 – Jun 2026" },
+] as const;

@@ -3,37 +3,9 @@ import { useReveal } from "@/hooks/useReveal";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
+import { skillGroups } from "@/data/profile";
 
-// Source: CV "Skills", verbatim: group names, skill names and order (AUDIT.md §9, row 5).
-// No proficiency levels: the CV gives none.
-const skillGroups = [
-  {
-    id: "languages",
-    title: "Programming Languages",
-    skills: ["JavaScript", "TypeScript", "Python", "Dart", "Java", "PHP", "C/C++"],
-  },
-  {
-    id: "frontend-backend",
-    title: "Frontend & Backend",
-    skills: ["Angular", "React.js", "Next.js", "Node.js", "Express.js", "Spring Boot", "FastAPI", "REST APIs"],
-  },
-  {
-    id: "mobile",
-    title: "Mobile Development",
-    skills: ["Flutter", "Kotlin", "Swift", "Jetpack Compose", "SwiftUI"],
-  },
-  {
-    id: "databases-security",
-    title: "Databases & Security",
-    skills: ["PostgreSQL", "MySQL", "SQLite", "JWT Authentication", "Role-Based Access Control (RBAC)"],
-  },
-  {
-    id: "ai-se",
-    title: "AI & Software Engineering",
-    skills: ["AI Integration", "MVC/MVVM", "WebSocket", "Git"],
-  },
-];
-
+// Source: CV "Skills", verbatim (shared with the hero phone's Stack view).
 const CHIP_WAVE = 0.07; // within the brief's 60–90ms stagger
 
 export function Skills() {

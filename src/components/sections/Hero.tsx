@@ -23,9 +23,7 @@ import {
 } from "@/lib/hero-assembly";
 
 // Source: CV header (AUDIT.md §9, row 1)
-const LINKEDIN = "https://www.linkedin.com/in/nesrine-derouiche/";
-const GITHUB = "https://github.com/nesrine-derouiche";
-const EMAIL = "nesrine.derouiche15@gmail.com";
+import { EMAIL, GITHUB, LINKEDIN } from "@/data/profile";
 const IDENTITY = "AI & Software Engineer";
 
 /** Social row buttons: the hero's outline button style, 44px tall, icon + visible label. */
@@ -174,11 +172,6 @@ export function Hero() {
 
   return (
     <section ref={root} className="hero">
-      {/* Coral field holding the phone */}
-      <div data-hero-panel className="hero-panel hero-grain bg-primary">
-        <PhoneObject ref={phone} />
-      </div>
-
       {/* Type */}
       <div data-hero-type className="hero-type">
         <a
@@ -271,6 +264,12 @@ export function Hero() {
             />
           </li>
         </ul>
+      </div>
+
+      {/* Coral field holding the phone. After the type in the DOM (the phone is interactive, so it is
+          reached after the text by keyboard); CSS order and position keep it where it was. */}
+      <div data-hero-panel className="hero-panel hero-grain bg-primary">
+        <PhoneObject ref={phone} />
       </div>
 
       {/* At the coral panel's bottom edge, centred under the phone (position: .hero-scroll-cue). Kept
