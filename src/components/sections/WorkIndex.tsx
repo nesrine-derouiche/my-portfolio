@@ -47,7 +47,18 @@ export function WorkIndex({ items }: { items: WorkItem[] }) {
             <div className="work-row__main">
               <h4 className="font-display text-3xl leading-tight md:text-4xl lg:text-5xl">
                 <a href={w.links[0].href} target="_blank" rel="noopener noreferrer" className="work-row__link">
-                  <span className="work-row__name">{w.name}</span>
+                  <span className="work-row__name">
+                    {/* a hyphenated word ("E-Shop") never splits across lines */}
+                    {w.name.split(/(\s+)/).map((part, k) =>
+                      part.includes("-") ? (
+                        <span key={k} className="whitespace-nowrap">
+                          {part}
+                        </span>
+                      ) : (
+                        part
+                      ),
+                    )}
+                  </span>
                   <span className="sr-only"> (GitHub, opens in a new tab)</span>
                 </a>
               </h4>

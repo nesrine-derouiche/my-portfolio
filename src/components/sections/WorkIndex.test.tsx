@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, fireEvent, act, within } from "@testing-library/react";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { WorkIndex } from "./WorkIndex";
 import { secondary } from "@/data/projects";
@@ -24,9 +24,13 @@ function pointer(el: Element, type: string, x = 300, y = 300) {
 describe("More work index rows", () => {
   beforeEach(() => mockMedia({ fine: false, reduce: false }));
 
-  it("lists the site's projects, in the site's order, each a link with its name", () => {
+  it("lists six projects: the site's four in its order, then STEG and Tunisie Telecom, each a link with its name", () => {
     const { container } = render(<WorkIndex items={secondary} />);
-    expect(rows(container).map((r) => r.querySelector(".work-row__name")!.textContent)).toEqual(["Tache-Lik", "STAR Challenge", "eco.net", "HireUp"]);
+    expect(rows(container).map((r) => r.querySelector(".work-row__name")!.textContent)).toEqual(["Tache-Lik", "STAR Challenge", "eco.net", "HireUp", "STEG Internship", "Tunisie Telecom E-Shop"]);
+    expect(rows(container).map((r) => r.querySelector<HTMLAnchorElement>(".work-row__link")!.getAttribute("href")).slice(4)).toEqual([
+      "https://github.com/nesrine-derouiche/intern26",
+      "https://github.com/nesrine-derouiche/tunisie-telecom-eshop",
+    ]);
     rows(container).forEach((r, i) => {
       const link = r.querySelector<HTMLAnchorElement>(".work-row__link")!;
       expect(link.getAttribute("href")).toBe(secondary[i].links[0].href);
@@ -35,7 +39,7 @@ describe("More work index rows", () => {
     });
   });
 
-  it("keeps the site's text: description, credit, stack, links; a year only where the site gives one", () => {
+  it("keeps each row's text: description, credit, stack, links; a year only where a source gives one", () => {
     const { container } = render(<WorkIndex items={secondary} />);
     rows(container).forEach((r, i) => {
       const w = secondary[i];
@@ -45,7 +49,36 @@ describe("More work index rows", () => {
       expect([...within(r).getByRole("list", { name: `${w.name} on GitHub` }).querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(w.links.map((l) => l.href));
       expect(w.description.startsWith(w.type)).toBe(true);
     });
-    expect(rows(container).map((r) => r.querySelector(".work-row__year")?.textContent ?? null)).toEqual([null, null, "2024–2025", null]);
+    expect(rows(container).map((r) => r.querySelector(".work-row__year")?.textContent ?? null)).toEqual([null, null, "2024–2025", null, "2026", "2023"]);
+  });
+
+  it("new rows keep their sources' wording, title and dates", () => {
+    const { container } = render(<WorkIndex items={secondary} />);
+    const [steg, tt] = rows(container).slice(4);
+    expect(steg.textContent).toContain("Full-Stack & AI Engineering Intern, STEG (Jul 2026 – Aug 2026)");
+    expect(steg.textContent).toContain("from application to final evaluation");
+    expect(within(steg).getByRole("list", { name: "STEG Internship technologies" }).textContent).toContain("FastAPI");
+    expect(tt.textContent).toContain("Software Development Intern, Tunisie Telecom (Jul 2023)");
+    expect(tt.textContent).toContain("simulated payments");
+    // the README's name, with "E-Shop" kept on one line
+    expect(tt.querySelector(".work-row__name")!.textContent).toBe("Tunisie Telecom E-Shop");
+    expect(tt.querySelector(".work-row__name .whitespace-nowrap")!.textContent).toBe("E-Shop");
+    expect(within(tt).getByRole("list", { name: "Tunisie Telecom E-Shop technologies" }).textContent).toContain("SQLite");
+  });
+});
+
+describe("Row images", () => {
+  it("every preview file and WebP copy exists, with size and alt text, and no image is reused", () => {
+    const pub = join(__dirname, "../../../public");
+    const shots = secondary.flatMap((w) => (w.preview ? [w.preview] : []));
+    expect(shots).toHaveLength(6);
+    expect(new Set(shots.map((s) => s.src)).size).toBe(6);
+    for (const s of shots) {
+      expect(existsSync(join(pub, s.src))).toBe(true);
+      for (const v of s.webp) expect(existsSync(join(pub, v.src))).toBe(true);
+      expect(s.width * s.height).toBeGreaterThan(0);
+      expect(s.alt.length).toBeGreaterThan(20);
+    }
   });
 });
 
@@ -56,7 +89,14 @@ describe("Touch fallback and reduced motion", () => {
     expect(card()).toBeNull();
     expect(container.querySelector("ol")!.dataset.preview).toBe("inline");
     const thumbs = rows(container).map((r) => r.querySelector<HTMLImageElement>(".work-row__thumb img"));
-    expect(thumbs.map((t) => t?.getAttribute("src") ?? null)).toEqual(["/projects/tachelik/home.png", null, "/projects/econet/home.png", "/projects/hireup/home.png"]);
+    expect(thumbs.map((t) => t?.getAttribute("src") ?? null)).toEqual([
+      "/projects/tachelik/home.png",
+      "/projects/star-internship/app-acceuil.png",
+      "/projects/econet/home.png",
+      "/projects/hireup/home.png",
+      "/projects/steg-internship/screenshots/app/home-screen.png",
+      "/projects/tunisie-telecom-eshop/admin.png",
+    ]);
     for (const t of thumbs.filter(Boolean)) expect(t!.alt.length).toBeGreaterThan(20);
     // a tap is not a hover: pointer events do nothing
     pointer(rows(container)[0], "pointermove");
@@ -67,7 +107,7 @@ describe("Touch fallback and reduced motion", () => {
     mockMedia({ fine: true, reduce: true });
     const { container } = render(<WorkIndex items={secondary} />);
     expect(card()).toBeNull();
-    expect(container.querySelectorAll(".work-row__thumb")).toHaveLength(3);
+    expect(container.querySelectorAll(".work-row__thumb")).toHaveLength(6);
   });
 });
 
@@ -81,8 +121,8 @@ describe("Floating preview (desktop, motion)", () => {
   it("is one aria-hidden card with an image layer per project that has one, and no inline thumbs", () => {
     const { container } = render(<WorkIndex items={secondary} />);
     expect(card()!.getAttribute("aria-hidden")).toBe("true");
-    expect([...card()!.querySelectorAll<HTMLElement>("[data-layer]")].map((l) => l.dataset.layer)).toEqual(["0", "2", "3"]);
-    expect(card()!.querySelectorAll("img")).toHaveLength(3);
+    expect([...card()!.querySelectorAll<HTMLElement>("[data-layer]")].map((l) => l.dataset.layer)).toEqual(["0", "1", "2", "3", "4", "5"]);
+    expect(card()!.querySelectorAll("img")).toHaveLength(6);
     for (const img of card()!.querySelectorAll("img")) {
       expect(img.alt).toBe("");
       expect(Number(img.getAttribute("width"))).toBeGreaterThan(0);
@@ -107,17 +147,35 @@ describe("Floating preview (desktop, motion)", () => {
     expect(visible()).toBe(true);
     expect(card()!.querySelector("[data-active]")!.getAttribute("data-layer")).toBe("2");
 
-    // STAR Challenge has no image: no empty card
+    // STAR Challenge now has an image: its layer takes over
     pointer(r1, "pointermove", 300, 300);
-    expect(visible()).toBe(false);
-    pointer(r2, "pointermove", 300, 400);
     await flush();
-    expect(visible()).toBe(true);
+    expect(card()!.querySelector("[data-active]")!.getAttribute("data-layer")).toBe("1");
+
+    // the two new rows show their own previews
+    const [, , , , r4, r5] = rows(container);
+    for (const [r, i] of [[r4, "4"], [r5, "5"]] as const) {
+      pointer(r, "pointermove", 300, 500);
+      await flush();
+      expect(visible()).toBe(true);
+      expect(card()!.querySelector("[data-active]")!.getAttribute("data-layer")).toBe(i);
+    }
 
     // leave the index: still shown during the grace delay, then hidden
     pointer(list, "pointerleave");
     expect(visible()).toBe(true);
     act(() => vi.advanceTimersByTime(PREVIEW.hideDelay + 10));
+    expect(visible()).toBe(false);
+  });
+
+  it("a row without an image shows no empty card", async () => {
+    const items = [secondary[0], { ...secondary[1], preview: undefined }];
+    const { container } = render(<WorkIndex items={items} />);
+    const [r0, r1] = rows(container);
+    pointer(r0, "pointermove", 300, 200);
+    await flush();
+    expect(visible()).toBe(true);
+    pointer(r1, "pointermove", 300, 300);
     expect(visible()).toBe(false);
   });
 
