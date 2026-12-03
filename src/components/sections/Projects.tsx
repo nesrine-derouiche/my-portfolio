@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState, type UIEvent } from "react";
 import { useReveal } from "@/hooks/useReveal";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
@@ -6,22 +6,50 @@ import { ArrowUpRight } from "lucide-react";
 import { SectionHeading } from "@/components/SectionHeading";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { ProjectImage, useNearViewport } from "@/components/ProjectImage";
-import { featured, secondary, type FeaturedProject } from "@/data/projects";
+import { featured, secondary, type FeaturedProject, type Shot } from "@/data/projects";
 import { applyStep, clearStep, stepFor } from "@/lib/project-sequence";
 
-/** Featured screens. Desktop pin: stacked, cross-fading in sequence. Otherwise a plain stack. */
+/** sizes for a screen letterboxed in the 16:10 frame (50vw desktop, 86vw swipe slide): a
+ *  portrait shot is height-bound, so it is shown narrower than the frame. */
+const frameSizes = (s: Shot) => {
+  const f = Math.min(1, s.width / s.height / 1.6);
+  return `(min-width: 1024px) ${Math.ceil(50 * f)}vw, ${Math.ceil(86 * f)}vw`;
+};
+
+/**
+ * Featured screens, three layouts from one list (CSS picks, see index.css):
+ *  - desktop pin (fine pointer, motion): stacked in one frame, cross-fading in sequence;
+ *  - touch / narrow: a horizontal snap row with dots; native scrolling, so vertical page
+ *    scroll still passes through;
+ *  - reduced motion: a plain stack.
+ */
 function FeaturedMedia({ project }: { project: FeaturedProject }) {
   const box = useRef<HTMLDivElement>(null);
   const near = useNearViewport(box);
+  const [current, setCurrent] = useState(0);
+  const onScroll = (e: UIEvent<HTMLUListElement>) => {
+    const row = e.currentTarget;
+    const first = row.firstElementChild as HTMLElement | null;
+    if (!first || !first.offsetWidth) return;
+    const step = first.offsetWidth + parseFloat(getComputedStyle(row).columnGap || "0");
+    const i = Math.max(0, Math.min(project.media.length - 1, Math.round(row.scrollLeft / step)));
+    if (i !== current) setCurrent(i);
+  };
   return (
     <div ref={box}>
-      <ul className="case-media" aria-label={`${project.name} screens`}>
+      <ul className="case-media" aria-label={`${project.name} screens`} onScroll={onScroll}>
         {project.media.map((s) => (
           <li key={s.src} data-shot className="case-shot">
-            <ProjectImage shot={s} sizes="(min-width: 1024px) 50vw, 86vw" load={near} className="case-shot__img" />
+            <ProjectImage shot={s} sizes={frameSizes(s)} load={near} className="case-shot__img" />
           </li>
         ))}
       </ul>
+      {/* Position only; each screen is in the list above with its own description */}
+      <div className="case-dots" aria-hidden="true">
+        {project.media.map((s, i) => (
+          <span key={s.src} className="case-dot" data-on={i === current || undefined} />
+        ))}
+      </div>
     </div>
   );
 }
