@@ -339,11 +339,9 @@ Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisi
 
 ## Open questions for the owner
 
-- **STAR Challenge role:** the folder is named `star-internship` and the period is Jul–Aug 2025. Was this an internship at STAR? If so, give the job title and the row can read "<title> · STAR" like STEG and Tunisie Telecom. Until then it reads "Developer · Team project", because the backend README only lists her among the authors.
-- **Tache-Lik spelling:** your list says "Tâche lik"; the site and the repositories say "Tache-Lik". Say if the name should change.
+- **STAR Assurances dates:** the CV and the Experience section give Jun 2025 – Jul 2025; the owner gave Jul 2025 – Aug 2025 for STAR Challenge, which the More work row shows. Which is right? Whichever is chosen, the other place must be changed to match.
+
 - **Featured order:** Fight Zone, Farmy, AnOps (set in round 1). By date, AnOps (Oct–Nov 2026) is the newest. Say if AnOps should lead.
-- **Fight Zone and STEG overlap:** both run Jul 2026 – Aug 2026, as given. Confirm, in case one of them is a typo.
-- **Phone layout of More work:** under 1024 px the period sits at the end of each row, below the stack and image. Say if it should move up beside the name.
 
 
 - **`twitter:site` handle:** `@nesrine_derouiche` was in `index.html` with no source (not in the CV, LinkedIn not readable, no link on GitHub). It was removed in `9956e86`. Restore it if you confirm the account is hers.
@@ -378,6 +376,7 @@ Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisi
 - **Languages:** from the CV only, as text labels (English B2, French B2, Arabic Native). No bars or numeric levels.
 
 ## Resolved
+- **Round-4 questions (closed 2026-12-04, owner):** STAR Challenge was an internship at STAR Assurances; its row now reads "Full-Stack Development Intern · STAR Assurances" (the CV's title). The name is "Tâche-Lik" (row and image alt; the repository URLs are unchanged). Fight Zone and the STEG internship both ran Jul 2026 – Aug 2026: Fight Zone was built part-time, alongside the internship. On phones (under 1024px) each More work row now shows its period above the name, as the featured blocks do; the number lines up with the name. From 1024px the period stays in the right-hand column.
 - **Round-3 questions (closed 2026-12-04, owner):** the AnOps AI features are hers (the credit line is removed); STEG stays "Jul 2026 – Aug 2026". Details: "Projects round 4" above.
 - **Round-2 questions (closed 2026-12-04, owner):** STEG dates 1 Jul to 31 Aug 2026, never called end-of-studies; Tunisie Telecom stack React 19, Vite 8, Express 5 with the CV's Jul 2023 date; Tunisie Telecom co-author line removed; AnOps stays featured with her parts from the owner; the name stays "STEG Internship". Details: "Projects round 3" above.
 - **Wrong "CDIO" certificate titles:** now "Attestation de participation · Bal des Projets, 10ème édition" (ESPRIT, 28 Jul 2023) and "… 11ème édition" (ESPRIT, 12 Jun 2024), taken from the certificate images. CDIO is only a partner logo on them.
