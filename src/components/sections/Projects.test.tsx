@@ -71,11 +71,22 @@ describe("Featured projects", () => {
     expect(farmy.textContent).toContain("Feb 2026 – Jun 2026");
     expect(farmy.textContent).toContain("Hedera");
     cases(container).forEach((c, i) => expect(c.dataset.steps).toBe(String(featured[i].stages.length)));
-    // AnOps: text from its README (not in the CV)
+    // AnOps: README (platform, her areas, the design/AI credit) and the owner's list of her parts (2026-12-04)
     expect(anops.textContent).toContain("Academic year 2026/2027");
     expect(anops.textContent).toContain("multi-tenant, AI-native business platform");
-    expect(anops.textContent).toContain("Marketing & Branding, Subscriptions and Project Documentation");
-    expect(anops.querySelector("[aria-label$='technologies']")!.textContent).toContain("MongoDB");
+    expect(anops.textContent).toContain("Her part covers Marketing & Branding, Subscriptions and Project Documentation");
+    for (const part of [
+      "an AI email template generator built around the company's needs",
+      "Telegram integration",
+      "Meta (Facebook) integration where AI generates and publishes posts",
+      "an AI image generator for company logos",
+      "Her modules are fully open to the AI Command Center, where contacts, email and other tasks are managed directly",
+      "The platform's full design and the AnOps AI are credited to another team member.",
+    ])
+      expect(anops.textContent).toContain(part);
+    expect(anops.textContent).not.toMatch(/Karim/);
+    const anopsStack = [...anops.querySelector("[aria-label$='technologies']")!.children].map((li) => li.textContent);
+    expect(anopsStack).toEqual(expect.arrayContaining(["MongoDB", "Meta Graph API", "Telegram Bot API"]));
     expect(anops.textContent).not.toContain("Finance & Invoicing dashboard");
   });
 
