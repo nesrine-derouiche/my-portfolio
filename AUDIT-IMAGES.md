@@ -35,7 +35,7 @@ WebP copies (cwebp, libwebp, BSD licence, a local tool, no npm dependency) are w
 
 ## Fight Zone captures (2026-12-04)
 
-The owner replaced the three Fight Zone images (`home.jpg`, `dashboard.jpg`, `admin.jpg`, 800x500, deleted) with full-resolution captures of fight-zone.app. Each capture includes the browser's address bar and extensions, so the WebP copies crop off the top 94 px (`makecrop` in `scripts/optimize-project-images.sh`); the originals are unchanged. The old member-area image showed another person's name; the new ones show only the owner's own account ("nesrine"). The PNG fallbacks are mode 600 and 0.5–1.8 MB, but a page load uses only the WebP copies: 116,986 bytes for all six (720 and 1440 wide). The crop is about 1.87:1, so the 16:10 frame shows thin bands above and below, as with Farmy's first image.
+The owner replaced the three Fight Zone images (`home.jpg`, `dashboard.jpg`, `admin.jpg`, 800x500, deleted) with full-resolution captures of fight-zone.app. Each capture includes the browser's address bar and extensions, so the WebP copies crop off the top 94 px (`makecrop` in `scripts/optimize-project-images.sh`); the originals are unchanged. The old member-area image showed another person's name; the new ones show only the owner's own account ("nesrine"). The PNG fallbacks are mode 600 and 0.5–1.8 MB, but a page load uses only the WebP copies: 116,986 bytes for all six (720 and 1440 wide). The crop is about 1.87:1; since 2026-12-04 the 16:10 frame covers it (`object-fit: cover`), trimming a little at the sides.
 
 ## Bytes added on 2026-12-04 (new WebP files)
 
@@ -44,3 +44,7 @@ The owner replaced the three Fight Zone images (`home.jpg`, `dashboard.jpg`, `ad
 ## Weight added to a page load (2026-12-03)
 
 154.2 kB across 11 image requests at 360, 390, 1024 and 1440; 267.6 kB at 844x390, where the swipe rows ask for wider files. Images load only within one viewport of their block.
+
+## Featured frames filled (2026-12-04)
+
+At the owner's request every featured image now fills its 16:10 frame (`object-fit: cover` in `src/index.css`) instead of sitting letterboxed. Wide captures lose a little at the sides. A tall image is cropped around a focus point: `Shot.focus` in `src/data/projects.ts`, applied as `object-position`. Only Farmy's `preview.png` (1242x2688) sets one, `50% 66%`, so the frame shows the phone's "Welcome to Farmy!" screen. Since that crop is magnified, it gained a 1240-wide WebP (`opt/preview-1240.webp`, 61,562 bytes), and all featured images are now requested at the frame width (`(min-width: 1024px) 50vw, 86vw`).

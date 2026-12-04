@@ -337,6 +337,10 @@ Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisi
 - axe (wcag2a/aa, 21aa, 22aa): 0 violations at 1440 and 390, light and dark. More work rows: no contrast failures (lowest 5.08 light, 4.52 dark).
 - Lighthouse 12, 3 runs each: mobile accessibility 100/100/100, performance 96/96/96, LCP 2.06 s each run; desktop accessibility 100/100/100, performance 100/100/100, LCP 0.46–0.54 s.
 
+## Projects: featured images fill their frames (2026-12-04, branch feat/motion-enhancement, not merged)
+
+The owner asked that every image of the three featured projects fill its container, with no bands. `.case-shot__img` now uses `object-fit: cover`. A new optional `Shot.focus` (CSS `object-position`) picks where a tall image is cropped; Farmy's phone graphic uses `50% 66%` so the onboarding screen stays in view. `Projects.tsx` requests every image at the frame width (`FRAME_SIZES`), and Farmy's preview gained a 1240-wide WebP. Checked at 1440 and 390, light and dark: all nine images fill their frames. axe 0 violations; Lighthouse mobile 95–96 (LCP 2.0–2.1 s), desktop 100, a11y 100.
+
 ## Open questions for the owner
 
 

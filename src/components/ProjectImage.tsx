@@ -45,7 +45,16 @@ export function ProjectImage({ shot, sizes, load = true, decorative = false, cla
   return (
     <picture>
       <source type="image/webp" srcSet={srcSet(shot)} sizes={sizes} />
-      <img src={shot.src} width={shot.width} height={shot.height} alt={alt} loading="lazy" decoding="async" className={className} />
+      <img
+        src={shot.src}
+        width={shot.width}
+        height={shot.height}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        className={className}
+        style={shot.focus ? { objectPosition: shot.focus } : undefined}
+      />
     </picture>
   );
 }

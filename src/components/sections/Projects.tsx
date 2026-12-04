@@ -7,7 +7,7 @@ import { WorkIndex } from "./WorkIndex";
 import { useMatch } from "./WorkPreview";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { ProjectImage, useNearViewport } from "@/components/ProjectImage";
-import { featured, secondary, type FeaturedProject, type Shot } from "@/data/projects";
+import { featured, secondary, type FeaturedProject } from "@/data/projects";
 import { applyStep, clearStep, stepFor } from "@/lib/project-sequence";
 
 /** sizes for a screen letterboxed in the 16:10 frame (50vw desktop, 86vw swipe slide): a
@@ -15,10 +15,8 @@ import { applyStep, clearStep, stepFor } from "@/lib/project-sequence";
 /** Mirrors the swipe-row media query in index.css. */
 const SWIPE = "(prefers-reduced-motion: no-preference) and (max-width: 1023px), (prefers-reduced-motion: no-preference) and (hover: none)";
 
-const frameSizes = (s: Shot) => {
-  const f = Math.min(1, s.width / s.height / 1.6);
-  return `(min-width: 1024px) ${Math.ceil(50 * f)}vw, ${Math.ceil(86 * f)}vw`;
-};
+// Every screen fills the frame, so each is requested at the frame's width
+const FRAME_SIZES = "(min-width: 1024px) 50vw, 86vw";
 
 /**
  * Featured screens, three layouts from one list (CSS picks, see index.css):
@@ -46,7 +44,7 @@ function FeaturedMedia({ project }: { project: FeaturedProject }) {
       <ul className="case-media" aria-label={`${project.name} screens`} onScroll={onScroll} tabIndex={swipe ? 0 : undefined}>
         {project.media.map((s) => (
           <li key={s.src} data-shot className="case-shot">
-            <ProjectImage shot={s} sizes={frameSizes(s)} load={near} className="case-shot__img" />
+            <ProjectImage shot={s} sizes={FRAME_SIZES} load={near} className="case-shot__img" />
           </li>
         ))}
       </ul>
