@@ -22,7 +22,7 @@ const experiences = [
     role: "Full-Stack Development Intern",
     company: "STAR Assurances",
     detail: "Corporate Immersion",
-    dates: "Jun 2025 – Jul 2025",
+    dates: "Jul 2025 – Aug 2025", // owner, 2026-12-04 (the CV says Jun – Jul 2025)
     location: "La Goulette, Tunis, Tunisia",
     bullets: [
       "Developed a sales challenge management module using Flutter, Node.js, and Express.js, integrating RESTful APIs, JWT-based authentication, and role-based access control (RBAC).",

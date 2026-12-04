@@ -28,6 +28,13 @@ describe("STEG text", () => {
     expect(row.querySelector(".work-row__year")!.textContent).toBe("Jul 2026 – Aug 2026");
   });
 
+  it("STAR Assurances: Experience and the More work row show the owner's dates, Jul 2025 – Aug 2025", () => {
+    const exp = render(<Experience />).container.textContent!;
+    expect(exp).toContain("Jul 2025 – Aug 2025");
+    expect(exp).not.toContain("Jun 2025 – Jul 2025");
+    expect(secondary.find((w) => w.name === "STAR Challenge")!.dates).toBe("Jul 2025 – Aug 2025");
+  });
+
   it("never calls it an end-of-studies internship, in any language", () => {
     const text = [<Experience key="e" />, <About key="a" />, <WorkIndex key="w" items={secondary} />]
       .map((el) => render(el).container.textContent!)
