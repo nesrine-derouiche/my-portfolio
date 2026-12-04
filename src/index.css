@@ -1001,6 +1001,63 @@ section[tabindex="-1"]:focus {
   font-weight: 600;
   color: hsl(var(--primary-text));
 }
+/* Depth stack (desktop: fine pointer, motion; data-depth set by JS). The stage pins for the
+   viewport height; cards share one perspective container and JS places each one (transform,
+   opacity, blur for the focus's neighbours only, z-index) from lib/cert-depth. Card text sits
+   beside the image; the description and links are in the detail dialog. */
+.cert-stage__bar {
+  display: none;
+}
+.cert-stage[data-depth] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  padding: 5.5rem 0 1.5rem;
+}
+.cert-stage[data-depth] .cert-stage__bar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--foreground) / 0.75);
+  font-variant-numeric: tabular-nums;
+}
+.cert-stage[data-depth] .cert-list {
+  position: relative;
+  display: block;
+  flex: 1;
+  perspective: 1200px;
+  --cert-w: min(880px, 70vw, (100svh - 13rem) * 1.9);
+}
+.cert-stage[data-depth] .cert-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--cert-w);
+  will-change: transform;
+  transition: translate var(--dur-base) var(--ease-out-expo);
+}
+.cert-stage[data-depth] .cert-item:hover {
+  translate: 0 -6px; /* composes with the JS transform; never needed to read or open a card */
+}
+.cert-stage[data-depth] .cert-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.5rem;
+}
+.cert-stage[data-depth] .cert-card__media {
+  flex: 0 0 58%;
+}
+.cert-stage[data-depth] .cert-card__title {
+  font-size: clamp(1.25rem, 1.6vw, 1.75rem);
+}
+.cert-stage[data-depth] .cert-card__desc,
+.cert-stage[data-depth] .cert-links {
+  display: none;
+}
 /* Stage captions: highlighted only while a block is pinned (data-stage set); otherwise all equal */
 .project-stage {
   transition:
