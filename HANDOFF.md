@@ -343,7 +343,7 @@ The owner asked that every image of the three featured projects fill its contain
 
 ## Certifications: depth stack, dialog, fallbacks (2026-12-05, branch feat/motion-enhancement, not merged)
 
-A new section after Education, built from every image in `public/assets/certifications/` (13 images, 14 entries; the award has no image). `AUDIT-CERTS.md` lists each file with its printed title, issuer and date and marks it matching, corrected, new or unverifiable. Data: `src/data/certifications.ts`. Layout maths: `src/lib/cert-depth.ts`. Section: `Certifications.tsx`. Dialog: `CertDialog.tsx`. It is not in the nav (open question below).
+A new section after Education, built from every image in `public/assets/certifications/` (13 images, 14 entries; the award has no image). `AUDIT-CERTS.md` lists each file with its printed title, issuer and date and marks it matching, corrected, new or unverifiable. Data: `src/data/certifications.ts`. Layout maths: `src/lib/cert-depth.ts`. Section: `Certifications.tsx`. Dialog: `CertDialog.tsx`. The nav shows it in place of Languages (owner, 2026-12-05); the Languages section stays on the page, reachable by scrolling.
 
 - **Desktop** (≥1024 px, fine pointer, motion allowed): the section pins and scroll scrubs one 3D depth stack (`scrub: 0.8`). The focused card is largest and sharp; the cards behind recede to the right, smaller, fainter and blurred (up to 3 either side, max 4.5 px); a passed card moves toward the viewer and fades out. Layout is a pure function of scroll progress, so it is the same forward and in reverse. Transform, opacity and filter only, in one `perspective` container. The "01 / 14" counter runs on the same timeline. Keyboard focus on a card scrolls the stack to it.
 - **Dialog:** click or Enter on a card opens a Radix modal with the full image, title, issuer, date, description and "View certificate" (the original image in a new tab; its accessible name says so). Focus is trapped, Escape closes, focus returns to the card that opened it, and left/right arrows or Previous/Next move between certificates (announced politely).
@@ -396,7 +396,6 @@ Each description says only what the issuer's public course page (or the certific
 
 ## Open questions for the owner
 
-- **Certifications in the nav:** the section is not in the nav yet. Should it be?
 - **Certifications, title-based descriptions:** both Bal des Projets attestations and the video-game award are described only from their titles. Send any text you want used.
 - **Fundamentals of Deep Learning date:** the certificate prints no date, so none is shown. Give one if it should appear.
 
