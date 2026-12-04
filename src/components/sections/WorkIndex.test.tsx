@@ -63,7 +63,11 @@ describe("More work index rows", () => {
     // the README's name, with "E-Shop" kept on one line
     expect(tt.querySelector(".work-row__name")!.textContent).toBe("Tunisie Telecom E-Shop");
     expect(tt.querySelector(".work-row__name .whitespace-nowrap")!.textContent).toBe("E-Shop");
-    expect(within(tt).getByRole("list", { name: "Tunisie Telecom E-Shop technologies" }).textContent).toContain("SQLite");
+    // owner-confirmed stack (the README's rebuild): React 19, Vite 8, Express 5
+    const ttStack = [...within(tt).getByRole("list", { name: "Tunisie Telecom E-Shop technologies" }).children].map((li) => li.textContent);
+    expect(ttStack).toEqual(expect.arrayContaining(["React 19", "Vite 8", "Express 5", "SQLite"]));
+    expect(ttStack).not.toContain("React.js");
+    expect(tt.textContent).toContain("Built with React 19, Vite 8 and Express 5");
   });
 });
 
