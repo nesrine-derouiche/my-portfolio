@@ -58,7 +58,8 @@ describe("More work index rows", () => {
     expect(steg.textContent).toContain("Full-Stack & AI Engineering Intern, STEG (Jul 2026 – Aug 2026)");
     expect(steg.textContent).toContain("from application to final evaluation");
     expect(within(steg).getByRole("list", { name: "STEG Internship technologies" }).textContent).toContain("FastAPI");
-    expect(tt.textContent).toContain("Software Development Intern, Tunisie Telecom (Jul 2023)");
+    expect(tt.textContent).not.toMatch(/Karim Feki|built with [A-Z]/);
+    expect(secondary[5].credit).toBe("Software Development Intern, Tunisie Telecom (Jul 2023)"); // no co-author line, no other credit
     expect(tt.textContent).toContain("simulated payments");
     // the README's name, with "E-Shop" kept on one line
     expect(tt.querySelector(".work-row__name")!.textContent).toBe("Tunisie Telecom E-Shop");
