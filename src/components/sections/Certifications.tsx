@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useRef, useState, type UIEvent } from "react";
+import { CertDialog, CertLinks } from "./CertDialog";
 import { useReveal } from "@/hooks/useReveal";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger, ScrollSmoother } from "@/lib/gsap";
@@ -23,15 +23,18 @@ function applyDepth(el: HTMLElement, d: Depth) {
 }
 const clearDepth = (el: HTMLElement) => ["transform", "opacity", "filter", "z-index", "pointer-events"].forEach((k) => el.style.removeProperty(k));
 
-function CertCard({ c, load }: { c: Certification; load: boolean }) {
+type CardProps = { c: Certification; load: boolean; eager: boolean; onOpen: () => void; opener: (el: HTMLButtonElement | null) => void };
+
+function CertCard({ c, load, eager, onOpen, opener }: CardProps) {
   return (
     <li className="cert-item">
-      <div className="cert-card">
+      {/* Name: title, issuer and date (the visible text). The image is described in the dialog. */}
+      <button ref={opener} type="button" className="cert-card" aria-haspopup="dialog" onClick={onOpen}>
         <span className="cert-card__media">
           {c.image && load && (
             <picture>
               <source type="image/webp" srcSet={certSrcSet(c.image)} sizes={CARD_SIZES} />
-              <img src={c.image.src} width={c.image.width} height={c.image.height} alt={c.image.alt} loading="lazy" decoding="async" />
+              <img src={c.image.src} width={c.image.width} height={c.image.height} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
             </picture>
           )}
         </span>
@@ -46,34 +49,10 @@ function CertCard({ c, load }: { c: Certification; load: boolean }) {
             </time>
           )}
         </span>
-      </div>
+      </button>
       <p className="cert-card__desc">{c.description}</p>
       <CertLinks c={c} />
     </li>
-  );
-}
-
-export function CertLinks({ c }: { c: Certification }) {
-  return (
-    <span className="cert-links">
-      {c.image && (
-        <a href={c.image.src} target="_blank" rel="noopener noreferrer" className="link-draw cert-link">
-          View certificate
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          <span className="sr-only">
-            {": "}
-            <span lang={c.lang}>{c.title}</span> (image, opens in a new tab)
-          </span>
-        </a>
-      )}
-      {c.link && (
-        <a href={c.link.href} target="_blank" rel="noopener noreferrer" className="link-draw cert-link">
-          {c.link.label}
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      )}
-    </span>
   );
 }
 
@@ -81,7 +60,19 @@ export function Certifications() {
   const root = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const near = useNearViewport(root);
+  const openers = useRef<(HTMLButtonElement | null)[]>([]);
+  const [open, setOpen] = useState<{ index: number; from: number } | null>(null);
+  const [current, setCurrent] = useState(0); // swipe row position, for the dots
   useReveal(root);
+
+  const onRowScroll = (e: UIEvent<HTMLUListElement>) => {
+    const row = e.currentTarget;
+    const first = row.firstElementChild as HTMLElement | null;
+    if (!first?.offsetWidth || getComputedStyle(row).overflowX !== "auto") return;
+    const step = first.offsetWidth + parseFloat(getComputedStyle(row).columnGap || "0");
+    const i = Math.max(0, Math.min(certifications.length - 1, Math.round(row.scrollLeft / step)));
+    if (i !== current) setCurrent(i);
+  };
 
   // Desktop (fine pointer, motion allowed): the stage pins and the cards move through depth,
   // scrubbed by scroll. The layout is a pure function of the focus position (lib/cert-depth),
@@ -144,12 +135,31 @@ export function Certifications() {
             <span>Certifications</span>
             <span data-cert-count>{counterLabel(0, certifications.length)}</span>
           </div>
-          <ul className="cert-list" aria-labelledby="certifications-title">
-            {certifications.map((c) => (
-              <CertCard key={c.id} c={c} load={near} />
+          <ul className="cert-list" aria-labelledby="certifications-title" onScroll={onRowScroll}>
+            {certifications.map((c, i) => (
+              <CertCard
+                key={c.id}
+                c={c}
+                load={near}
+                eager={i === 0}
+                onOpen={() => setOpen({ index: i, from: i })}
+                opener={(el) => (openers.current[i] = el)}
+              />
             ))}
           </ul>
+          {/* Swipe row only: position, not content (every card is in the list above) */}
+          <div className="cert-dots" aria-hidden="true">
+            {certifications.map((c, i) => (
+              <span key={c.id} className="case-dot" data-on={i === current || undefined} />
+            ))}
+          </div>
         </div>
+        <CertDialog
+          index={open?.index ?? null}
+          onIndex={(index) => setOpen((o) => (o ? { ...o, index } : o))}
+          onClose={() => setOpen(null)}
+          returnFocus={() => open && openers.current[open.from]?.focus({ preventScroll: true })}
+        />
       </div>
     </section>
   );

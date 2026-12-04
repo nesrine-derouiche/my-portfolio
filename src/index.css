@@ -1058,6 +1058,187 @@ section[tabindex="-1"]:focus {
 .cert-stage[data-depth] .cert-links {
   display: none;
 }
+/* Card button (every layout): opens the detail dialog */
+.cert-card {
+  color: inherit;
+  border-radius: calc(var(--radius) - 2px);
+}
+.cert-card:focus-visible {
+  outline-offset: 6px;
+}
+/* Touch / narrow (motion allowed): a horizontal snap row with dots, like the Projects screens.
+   Native overflow scrolling, so a vertical swipe still scrolls the page. */
+.cert-dots {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 1023px),
+  (prefers-reduced-motion: no-preference) and (hover: none) {
+  .cert-stage:not([data-depth]) .cert-list {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .cert-stage:not([data-depth]) .cert-list::-webkit-scrollbar {
+    display: none;
+  }
+  .cert-stage:not([data-depth]) .cert-item {
+    flex: 0 0 min(86%, 30rem);
+    scroll-snap-align: start;
+  }
+  .cert-stage:not([data-depth]) .cert-card__desc,
+  .cert-stage:not([data-depth]) .cert-links {
+    display: none; /* in the detail dialog */
+  }
+  .cert-stage:not([data-depth]) .cert-dots {
+    display: flex;
+  }
+}
+/* Short landscape screens (phones sideways): image beside the text so a card fits the height */
+@media (prefers-reduced-motion: no-preference) and (orientation: landscape) and (max-height: 520px) {
+  .cert-stage:not([data-depth]) .cert-item {
+    flex-basis: min(80%, 40rem);
+  }
+  .cert-stage:not([data-depth]) .cert-card {
+    flex-direction: row;
+    align-items: center;
+  }
+  .cert-stage:not([data-depth]) .cert-card__media {
+    flex: 0 0 55%;
+    max-height: 60svh;
+  }
+}
+
+/* Detail dialog (CertDialog.tsx): flat panel over a flat wash, no shadow */
+.cert-dialog__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: hsl(var(--background) / 0.88);
+}
+.cert-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  display: grid;
+  gap: 1.25rem;
+  width: min(1100px, 100vw - 2rem);
+  height: fit-content;
+  max-height: calc(100svh - 2rem);
+  margin: auto;
+  padding: 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid hsl(var(--foreground) / 0.14);
+  border-radius: var(--radius);
+  background: hsl(var(--background));
+}
+@media (max-width: 1023px) {
+  .cert-dialog {
+    padding-top: 4rem; /* the close button sits above the image */
+  }
+}
+.cert-dialog__media {
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 2px);
+  background: hsl(var(--section-alt));
+}
+.cert-dialog__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 46svh;
+  object-fit: contain;
+}
+.cert-dialog__noimage {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: hsl(var(--foreground) / 0.75);
+}
+.cert-dialog__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-right: 2.5rem; /* clear of the close button */
+}
+.cert-dialog__count {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: hsl(var(--foreground) / 0.75);
+  font-variant-numeric: tabular-nums;
+}
+.cert-dialog__title {
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+}
+.cert-dialog .cert-links {
+  margin-top: 0.25rem;
+}
+.cert-dialog__nav {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.cert-dialog__btn,
+.cert-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  border: 1px solid hsl(var(--foreground) / 0.2);
+  border-radius: var(--radius-pill);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: border-color var(--dur-micro) linear;
+}
+.cert-dialog__btn {
+  padding: 0 1rem;
+}
+.cert-dialog__btn:hover,
+.cert-dialog__close:hover {
+  border-color: hsl(var(--primary));
+}
+.cert-dialog__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.75rem;
+}
+@media (min-width: 1024px) {
+  .cert-dialog {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+    padding: 1.75rem;
+  }
+  .cert-dialog__media img {
+    max-height: calc(100svh - 6rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cert-dialog[data-state="open"],
+  .cert-dialog__overlay[data-state="open"] {
+    animation: cert-fade var(--dur-base) var(--ease-out-expo);
+  }
+}
+@keyframes cert-fade {
+  from {
+    opacity: 0;
+  }
+}
 /* Stage captions: highlighted only while a block is pinned (data-stage set); otherwise all equal */
 .project-stage {
   transition:
