@@ -8,7 +8,7 @@ WebP copies (cwebp, libwebp, BSD licence, a local tool, no npm dependency) are w
 
 | Folder | Files (pixels) | Used | Where |
 |---|---|---|---|
-| fight-zone | home.jpg, dashboard.jpg, admin.jpg (800x500 each) | all 3 | Featured: home → dashboard → admin |
+| fight-zone (replaced 2026-12-04) | home.png (3005x1696), dashboard.png (3009x1701), ai-quotes.png (3010x1703) | all 3 | Featured: public home → member area with the notifications prompt → AI daily motivational message, one per stage line |
 | farmy | pres.jpeg (2912x1610), preview.png (1242x2688), dashboard-login.png (3010x1585, added 2026-12-04) | all 3 | Featured: presentation → phone screen → admin sign-in, one per step |
 | anops | home.png, apps.png, finance.png (1440x900), banner.png | home, apps, finance | Featured: landing → application directory → Finance & Invoicing dashboard |
 | tachelik | home.png, badges.png, quiz-ai.png (1206x2622) | home.png | More work preview (Tache-Lik) |
@@ -32,6 +32,10 @@ WebP copies (cwebp, libwebp, BSD licence, a local tool, no npm dependency) are w
 - **File permissions:** `farmy/dashboard-login.png` is mode 600 (owner-only), as are three unused `star-internship` files. The page serves its WebP copies, so this matters only for browsers without WebP or if a host serves files under another user. Left untouched, because the originals stay as supplied.
 - **steg-internship** contains macOS `._*` resource files (4 KB each). Delete them before adding that folder to git.
 - Certification images are untouched.
+
+## Fight Zone captures (2026-12-04)
+
+The owner replaced the three Fight Zone images (`home.jpg`, `dashboard.jpg`, `admin.jpg`, 800x500, deleted) with full-resolution captures of fight-zone.app. Each capture includes the browser's address bar and extensions, so the WebP copies crop off the top 94 px (`makecrop` in `scripts/optimize-project-images.sh`); the originals are unchanged. The old member-area image showed another person's name; the new ones show only the owner's own account ("nesrine"). The PNG fallbacks are mode 600 and 0.5–1.8 MB, but a page load uses only the WebP copies: 116,986 bytes for all six (720 and 1440 wide). The crop is about 1.87:1, so the 16:10 frame shows thin bands above and below, as with Farmy's first image.
 
 ## Bytes added on 2026-12-04 (new WebP files)
 

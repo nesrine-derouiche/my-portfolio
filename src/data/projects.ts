@@ -84,13 +84,14 @@ export const featured: FeaturedProject[] = [
       "AI-generated daily motivational content",
     ],
     stack: ["Next.js", "React.js", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Google Gemini API"],
+    // The owner's captures (2026-12-04). Width and height are the served WebP crop (browser bar removed).
     media: [
-      shot("fight-zone", "home.jpg", 800, 500, [800],
-        "Fight Zone home page: the headline “Boxing, kickboxing & fitness.” beside a silhouette of an athlete over a barbell, with a card for the next event."),
-      shot("fight-zone", "dashboard.jpg", 800, 500, [800],
-        "Fight Zone member area: a welcome banner, a payment-due notice, the member’s next event, and tiles for messages, notifications, events and achievements."),
-      shot("fight-zone", "admin.jpg", 800, 500, [800],
-        "Fight Zone coach console overview: confirmed income and unpaid totals, counts for members, registrations and events, and the next event."),
+      shot("fight-zone", "home.png", 3005, 1602, [720, 1440],
+        "Fight Zone home page: the headline “Boxing, kickboxing & fitness.” beside the silhouette of an athlete over a barbell, with See upcoming events and Create a free account buttons."),
+      shot("fight-zone", "dashboard.png", 3009, 1607, [720, 1440],
+        "Fight Zone member area: a “Let’s go, Nesrine” welcome card with events attended, shortcuts to events and coach chat, and a prompt to turn on notifications for coach messages, payments and event updates."),
+      shot("fight-zone", "ai-quotes.png", 3010, 1609, [720, 1440],
+        "Fight Zone daily corner talk: a motivational message addressed to Nesrine in large type, above today’s round, “Push hard and protect your partner”."),
     ],
   },
   {
