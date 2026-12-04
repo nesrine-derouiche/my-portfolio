@@ -341,7 +341,64 @@ Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisi
 
 The owner asked that every image of the three featured projects fill its container, with no bands. `.case-shot__img` now uses `object-fit: cover`. A new optional `Shot.focus` (CSS `object-position`) picks where a tall image is cropped; Farmy's phone graphic uses `50% 66%` so the onboarding screen stays in view. `Projects.tsx` requests every image at the frame width (`FRAME_SIZES`), and Farmy's preview gained a 1240-wide WebP. Checked at 1440 and 390, light and dark: all nine images fill their frames. axe 0 violations; Lighthouse mobile 95–96 (LCP 2.0–2.1 s), desktop 100, a11y 100.
 
+## Certifications: depth stack, dialog, fallbacks (2026-12-05, branch feat/motion-enhancement, not merged)
+
+A new section after Education, built from every image in `public/assets/certifications/` (13 images, 14 entries; the award has no image). `AUDIT-CERTS.md` lists each file with its printed title, issuer and date and marks it matching, corrected, new or unverifiable. Data: `src/data/certifications.ts`. Layout maths: `src/lib/cert-depth.ts`. Section: `Certifications.tsx`. Dialog: `CertDialog.tsx`. It is not in the nav (open question below).
+
+- **Desktop** (≥1024 px, fine pointer, motion allowed): the section pins and scroll scrubs one 3D depth stack (`scrub: 0.8`). The focused card is largest and sharp; the cards behind recede to the right, smaller, fainter and blurred (up to 3 either side, max 4.5 px); a passed card moves toward the viewer and fades out. Layout is a pure function of scroll progress, so it is the same forward and in reverse. Transform, opacity and filter only, in one `perspective` container. The "01 / 14" counter runs on the same timeline. Keyboard focus on a card scrolls the stack to it.
+- **Dialog:** click or Enter on a card opens a Radix modal with the full image, title, issuer, date, description and "View certificate" (the original image in a new tab; its accessible name says so). Focus is trapped, Escape closes, focus returns to the card that opened it, and left/right arrows or Previous/Next move between certificates (announced politely).
+- **Touch or under 1024 px:** no pin. A horizontal snap row with dots, as in Projects; vertical scrolling is not blocked.
+- **Reduced motion:** a plain grid (2 columns from 768 px) with descriptions and links, and no pin, depth, blur, scale or scrubbing.
+- **Without JavaScript:** the site is a client-rendered SPA (`index.html` has an empty `#root`), so with scripts off nothing renders, as for every other section. The section's base CSS is the grid, so before the motion script runs and if it fails, the grid and its links show.
+- **Images:** WebP copies at 640 and 1280 wide in `public/assets/certifications/opt/` (26 files, 859,682 bytes), made with `cwebp` (BSD licence) via `scripts/optimize-project-images.sh`. The originals are untouched. Width and height are set, and only the first card loads eagerly. The card image has `alt=""` because its title is the button's name; the dialog image has alt text that describes only what is visible.
+- **Tools:** no new skill, MCP server or npm package. `cwebp` was the only new tool.
+
+### Description sources
+
+Each description says only what the issuer's public course page (or the certificate itself) says the course covers. It does not mention her skill level, scores or results.
+
+| Certificate | Source |
+|---|---|
+| Applications of AI for Predictive Maintenance | nvidia.com/en-gb/training/instructor-led-workshops/predictive-maintenance/ |
+| Generative AI with Diffusion Models | nvidia.com/en-gb/training/instructor-led-workshops/generative-ai-with-diffusion-models/ |
+| Fundamentals of Deep Learning | nvidia.com/en-gb/training/instructor-led-workshops/fundamentals-of-deep-learning/ |
+| AWS Academy Graduate - Cloud Foundations | AWS Academy Cloud Foundations course outline (aubh.edu.bh PDF; kentico.nait.ca) |
+| Hedera Certified Developer Associate HCDA | hashgraphdev.com/courses/hedera-certified-developer-associate-en; courses.hashgraphdev.com/bundles/hedera-technical-track-en |
+| Hedera Business Foundation HBF | hashgraphdev.com/courses/hedera-business-foundation-hbf |
+| Hedera Certified Foundation HCF | courses.hashgraphdev.com/courses/hedera-certified-foundation-hcf-en |
+| JavaScript Essentials 2 | the "graduate has studied" list printed on the certificate; training.cam.ac.uk/ucs/event/5207574 |
+| Python Essentials 1, Python Essentials 2 | the "graduate has studied" list printed on each certificate |
+| Career Essentials in Generative AI | learning.linkedin.com/resources/upskilling-and-reskilling/ai-skill-pathways-library; techrepublic.com/article/career-essentials-generative-ai-review/ |
+| Bal des Projets 2023, Bal des Projets 2024 | **title-based** |
+| 2nd Place - Best Video Game Design | **title-based** |
+
+### Results (Chromium, production build)
+
+- **Depth stack, 1440, light and dark:** forward and reverse match; counter 01 → 14; the pin releases with 0 px jumps; the focused card is always in view; at most 3 cards are blurred at the sampled positions (the unit test checks ≤ 6 at every position).
+- **Frame timing while scrubbing (1440, blur on, 3 runs × 2 themes):** average 16.69–16.71 ms, p95 16.7–16.8 ms, 1–2 frames over 20 ms per run (worst 33–50 ms), and no long tasks.
+- **Dialog, 1440 and 390, both themes:** focus moves in and is trapped; arrows, Escape and focus return all work.
+- **Touch:** a horizontal swipe changes the card and the dot, and a vertical swipe scrolls the page.
+- **Reduced motion:** a grid with 0 transforms.
+- **Fit:** 360, 390, 768, 1024, 1280x650, 1280x720, 1440x900, 1920x1080 and 844x390, both themes: no horizontal overflow, no clipping, and the focused card is fully visible.
+- **axe:** 0 violations in the Certifications section and dialog at 1440 and 390, both themes. One pre-existing contrast failure elsewhere is listed below.
+- **Contrast:** lowest text contrast in the section is 5.08 (light) and 4.52 (dark).
+- **Lighthouse 12, 3 runs each:**
+  - mobile: performance 96/96/96, accessibility 100, LCP 2.1 s (the hero lede is still the LCP element);
+  - desktop: performance 100, accessibility 100, LCP 0.5–0.6 s.
+- **Tests:** vitest 152 passed. Typecheck clean. Lint shows only the 3 baseline errors. Build OK.
+- **Firefox:** checks 29–31 were added to `qa/firefox-check.mjs` and QA-FIREFOX.md. They have not been run in Firefox.
+- **Recordings:** `qa/certs-shots/stack-{light,dark}-1440.webm` (not committed).
+
+### Notes
+
+- **Education contrast, dark (pre-existing):** at 390 px in the dark theme, axe flags `Education.tsx:53`, where #d9564a on #201d1d gives 4.28:1. It is the same on `c7a6554`, before this work, so it was left alone. Say if you want it fixed.
+- **File permissions:** seven certificate PNGs (AWS, the three Hedera files, the three NVIDIA files) are mode 600 (owner-only). The build copies them as they are, so some hosts may refuse to serve them. A `chmod 644` before deploying avoids that.
+
 ## Open questions for the owner
+
+- **Certifications in the nav:** the section is not in the nav yet. Should it be?
+- **Certifications, title-based descriptions:** both Bal des Projets attestations and the video-game award are described only from their titles. Send any text you want used.
+- **Fundamentals of Deep Learning date:** the certificate prints no date, so none is shown. Give one if it should appear.
 
 
 
@@ -352,8 +409,8 @@ The owner asked that every image of the three featured projects fill its contain
 - **Farmy role:** the CV states no role, so none is shown. Provide one if it should appear. (Fight Zone: freelance client project, owner 2026-12-04.)
 - **Fight Zone / Farmy links:** add a repo or demo URL if one becomes public.
 - **CV PDF:** not linked from the hero until a file is supplied.
-- **Award issuer:** "2nd Place - Best Video Game Design" still shows the site's issuer "Competition 2023". There's no certificate image, so the competition name can't be checked. Please name it or supply the certificate (AUDIT.md C6).
-- **Generative AI certificate:** "Career Essentials in Generative AI" (Microsoft & LinkedIn, 2024) has no image in the repo. The site text and its LinkedIn Learning link are kept unverified.
+- **Award issuer:** "2nd Place - Best Video Game Design" still shows the site's issuer "Competition 2023". There's no certificate image, so the competition name can't be checked. Please name it or supply the certificate (AUDIT.md C6, AUDIT-CERTS.md).
+- **Generative AI certificate:** resolved on 2026-12-05. `microsoft-gen-ai.jpeg` is in the repo, so the title, issuer and date are now as printed ("Career Essentials in Generative AI by Microsoft and LinkedIn", LinkedIn Learning and Microsoft, 29 Nov 2024; see AUDIT-CERTS.md).
 - **Canonical domain:** Dev Tunnels URL vs `nesrine-derouiche.is-a.dev`.
 - **Pen trail, echo layer:** the brief describes a faint offset second line, but I could not see one in the reference recording at full resolution. It is implemented at low strength; set `--trail-echo-alpha: 0` in tokens.css to remove it.
 - **Hero, Firefox:** checks 3 (identity reveal), 17 (assembly), 18 (scroll scrub), 19 (fit at 11 sizes) and 20 (labels) in `qa/firefox-check.mjs`, items 3 and 17–20 in QA-FIREFOX.md. Not run in Firefox from here; the new checks were dry-run in Chromium (all pass).
