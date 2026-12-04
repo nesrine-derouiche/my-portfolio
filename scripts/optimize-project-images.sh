@@ -34,3 +34,10 @@ make hireup home.png 360 720
 make star-internship app-acceuil.png 160 320
 make steg-internship screenshots/app/home-screen.png 160 320
 make tunisie-telecom-eshop admin.png 360 720
+# Certificates (public/assets/certifications/opt/<name>-<width>.webp): 640 for cards, 1280 for
+# the detail dialog. The originals stay untouched and are what "View certificate" opens.
+cd ../assets/certifications
+for f in *.png *.jpeg; do
+  mkdir -p opt
+  for w in 640 1280; do cwebp -quiet -q $q -resize "$w" 0 "$f" -o "opt/${f%.*}-$w.webp"; done
+done
