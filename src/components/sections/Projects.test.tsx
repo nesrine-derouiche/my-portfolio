@@ -63,7 +63,7 @@ describe("Featured projects", () => {
     }
   });
 
-  it("keeps the CV and README text and one step per stage line", () => {
+  it("keeps the sources' facts in her own voice, the owner's dates and one step per stage line", () => {
     const { container } = render(<Projects />);
     const [fz, farmy, anops] = cases(container);
     expect(fz.textContent).toContain("Jul 2026 – Aug 2026");
@@ -71,20 +71,21 @@ describe("Featured projects", () => {
     expect(farmy.textContent).toContain("Feb 2026 – Jun 2026");
     expect(farmy.textContent).toContain("Hedera");
     cases(container).forEach((c, i) => expect(c.dataset.steps).toBe(String(featured[i].stages.length)));
-    // AnOps: README (platform, her areas, the design/AI credit) and the owner's list of her parts (2026-12-04)
-    expect(anops.textContent).toContain("Academic year 2026/2027");
-    expect(anops.textContent).toContain("multi-tenant, AI-native business platform");
-    expect(anops.textContent).toContain("Her part covers Marketing & Branding, Subscriptions and Project Documentation");
+    // AnOps: README (platform, her areas) and the owner's list of the parts she built (2026-12-04)
+    expect(anops.textContent).toContain("Oct 2026 – Nov 2026");
+    expect(anops.textContent).toContain("Multi-tenant, AI-native business platform");
     for (const part of [
-      "an AI email template generator built around the company's needs",
+      "I owned Marketing & Branding, Subscriptions and Project Documentation",
+      "AI email templates tailored to each company",
+      "AI logo generation",
       "Telegram integration",
-      "Meta (Facebook) integration where AI generates and publishes posts",
-      "an AI image generator for company logos",
-      "Her modules are fully open to the AI Command Center, where contacts, email and other tasks are managed directly",
-      "The platform's full design and the AnOps AI are credited to another team member.",
+      "Facebook publishing where AI writes and posts content",
+      "My modules connect fully to the AI Command Center",
     ])
       expect(anops.textContent).toContain(part);
-    expect(anops.textContent).not.toMatch(/Karim/);
+    // her own voice; the AI work is hers, not credited away
+    expect(anops.textContent).not.toMatch(/\b(her|she)\b|Karim|credited to another/i);
+    expect(featured[2].description!.split(/\s+/).length).toBeLessThanOrEqual(75);
     const anopsStack = [...anops.querySelector("[aria-label$='technologies']")!.children].map((li) => li.textContent);
     expect(anopsStack).toEqual(expect.arrayContaining(["MongoDB", "Meta Graph API", "Telegram Bot API"]));
     expect(anops.textContent).not.toContain("Finance & Invoicing dashboard");

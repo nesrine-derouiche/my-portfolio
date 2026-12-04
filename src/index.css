@@ -1023,7 +1023,7 @@ section[tabindex="-1"]:focus {
 }
 @media (min-width: 1024px) {
   .work-row {
-    grid-template-columns: 3.5rem minmax(0, 1.8fr) minmax(0, 1fr) 6.5rem;
+    grid-template-columns: 3.5rem minmax(0, 1.8fr) minmax(0, 1fr) 9.5rem; /* the period fits on one line */
     column-gap: 2rem;
     padding-block: 2.25rem;
   }
@@ -1038,6 +1038,7 @@ section[tabindex="-1"]:focus {
   .work-row__year {
     grid-column: 4;
     text-align: right;
+    white-space: nowrap;
   }
 }
 

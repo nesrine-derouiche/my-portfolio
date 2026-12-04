@@ -24,8 +24,8 @@ describe("STEG text", () => {
       r.textContent!.includes("STEG"),
     )!;
     expect(row.querySelector(".work-row__name")!.textContent).toBe("STEG Internship");
-    expect(row.textContent).toContain("Full-Stack & AI Engineering Intern, STEG (Jul 2026 – Aug 2026)");
-    expect(row.querySelector(".work-row__year")!.textContent).toBe("2026");
+    expect(row.textContent).toContain("Full-Stack & AI Engineering Intern · STEG");
+    expect(row.querySelector(".work-row__year")!.textContent).toBe("Jul 2026 – Aug 2026");
   });
 
   it("never calls it an end-of-studies internship, in any language", () => {
