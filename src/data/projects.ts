@@ -202,13 +202,13 @@ export const secondary: WorkItem[] = [
       "STEG internship mobile app home screen in dark mode: a greeting card for the intern, cards for the internship and the project with progress bars, and a bottom tab bar with Accueil, Agenda, Tâches, Notifications and Profil."),
   },
   {
-    // Source: the project README (description, stack, team) and the CV (title, date).
+    // Source: the project README (description, stack) and the CV (title, date).
     name: "Tunisie Telecom E-Shop",
     type: "Full-stack online store",
     year: "2023",
     description:
       "Full-stack online store for a telecom operator: customers browse a catalogue, manage a cart, check out and follow their orders; administrators track sales on a dashboard and manage products and orders. Built with React 19, Vite 8 and Express 5; a demonstration project with simulated payments.",
-    credit: "Software Development Intern, Tunisie Telecom (Jul 2023) · built with Karim Feki, per the README",
+    credit: "Software Development Intern, Tunisie Telecom (Jul 2023)",
     stack: ["React 19", "Vite 8", "React Router", "Tailwind CSS 4", "Node.js", "Express 5", "SQLite", "JWT"],
     links: [{ label: "Repository", href: `${GH}/tunisie-telecom-eshop` }],
     preview: shot("tunisie-telecom-eshop", "admin.png", 1440, 900, [360, 720],
