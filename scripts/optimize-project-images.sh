@@ -22,7 +22,7 @@ makecrop fight-zone home.png "0 94 3005 1602" 720 1440
 makecrop fight-zone dashboard.png "0 94 3009 1607" 720 1440
 makecrop fight-zone ai-quotes.png "0 94 3010 1609" 720 1440
 make farmy pres.jpeg 720 1440
-make farmy preview.png 400 800
+make farmy preview.png 400 800 1240
 make farmy dashboard-login.png 720 1440
 make anops home.png 720 1440
 make anops apps.png 720 1440

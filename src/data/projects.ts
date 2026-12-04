@@ -18,6 +18,8 @@ export type Shot = {
   height: number;
   /** Describes what is visible in the image */
   alt: string;
+  /** Where a featured frame crops around (CSS object-position); centre when absent */
+  focus?: string;
 };
 
 const shot = (project: string, file: string, width: number, height: number, widths: number[], alt: string): Shot => {
@@ -110,8 +112,10 @@ export const featured: FeaturedProject[] = [
     media: [
       shot("farmy", "pres.jpeg", 2912, 1610, [720, 1440],
         "Farmy Net landing page in pale green: the title “Farmy Net”, a line about empowering agriculture, Get Started and Watch Demo buttons."),
-      shot("farmy", "preview.png", 1242, 2688, [400, 800],
-        "Farmy Net mobile app promotion: a phone showing the “Welcome to Farmy!” onboarding screen under the line “Simple meets efficient”."),
+      // A tall promo graphic: the 16:10 frame keeps the phone's onboarding screen
+      { ...shot("farmy", "preview.png", 1242, 2688, [400, 800, 1240],
+        "Farmy Net mobile app: a phone showing the “Welcome to Farmy!” onboarding screen, with an illustration of two farmers and a Continue button."),
+        focus: "50% 66%" },
       shot("farmy", "dashboard-login.png", 3010, 1585, [720, 1440],
         "Farmy admin sign-in on a dark green background: the Farmy logo, the title “Admin Portal”, email and password fields, and an Access Dashboard button."),
     ],
