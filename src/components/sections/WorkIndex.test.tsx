@@ -26,7 +26,7 @@ describe("More work index rows", () => {
 
   it("lists six projects newest first, by the owner's dates, each a link with its name", () => {
     const { container } = render(<WorkIndex items={secondary} />);
-    expect(rows(container).map((r) => r.querySelector(".work-row__name")!.textContent)).toEqual(["STEG Internship", "Tache-Lik", "STAR Challenge", "eco.net", "HireUp", "Tunisie Telecom E-Shop"]);
+    expect(rows(container).map((r) => r.querySelector(".work-row__name")!.textContent)).toEqual(["STEG Internship", "Tâche-Lik", "STAR Challenge", "eco.net", "HireUp", "Tunisie Telecom E-Shop"]);
     expect(rows(container).map((r) => r.querySelector(".work-row__year")!.textContent)).toEqual([
       "Jul 2026 – Aug 2026",
       "Oct 2025 – Dec 2025",
@@ -61,6 +61,8 @@ describe("More work index rows", () => {
     const { container } = render(<WorkIndex items={secondary} />);
     const [steg, tt] = [rows(container)[0], rows(container)[5]];
     expect(steg.textContent).toContain("Full-Stack & AI Engineering Intern · STEG");
+    // STAR Challenge was an internship at STAR Assurances (owner, 2026-12-04); title from the CV
+    expect(rows(container)[2].textContent).toContain("Full-Stack Development Intern · STAR Assurances");
     expect(steg.textContent).toContain("from application to final evaluation");
     expect(within(steg).getByRole("list", { name: "STEG Internship technologies" }).textContent).toContain("FastAPI");
     expect(tt.textContent).not.toMatch(/Karim Feki|built with [A-Z]/);
