@@ -10,10 +10,17 @@ make() { # project file width...
   mkdir -p "$(dirname "$p/opt/$f")"
   for w in "$@"; do cwebp -quiet -q $q -resize "$w" 0 "$p/$f" -o "$p/opt/${f%.*}-$w.webp"; done
 }
-# Featured (landscape frames: 720 and 1440 wide; Fight Zone originals are 800 wide)
-make fight-zone home.jpg 800
-make fight-zone dashboard.jpg 800
-make fight-zone admin.jpg 800
+# Same, cropped first (x y w h, in original pixels): drops the browser toolbar from a capture.
+makecrop() { # project file "x y w h" width...
+  p=$1; f=$2; c=$3; shift 3
+  mkdir -p "$(dirname "$p/opt/$f")"
+  for w in "$@"; do cwebp -quiet -q $q -crop $c -resize "$w" 0 "$p/$f" -o "$p/opt/${f%.*}-$w.webp"; done
+}
+# Featured (landscape frames: 720 and 1440 wide). Fight Zone captures (2026-12-04) include the
+# browser's address bar and extensions: the top 94 px are cropped off.
+makecrop fight-zone home.png "0 94 3005 1602" 720 1440
+makecrop fight-zone dashboard.png "0 94 3009 1607" 720 1440
+makecrop fight-zone ai-quotes.png "0 94 3010 1609" 720 1440
 make farmy pres.jpeg 720 1440
 make farmy preview.png 400 800
 make farmy dashboard-login.png 720 1440

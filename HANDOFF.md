@@ -339,7 +339,6 @@ Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisi
 
 ## Open questions for the owner
 
-- **Name in the Fight Zone screenshot:** the member-area image (`fight-zone/dashboard.jpg`) shows "Welcome back, Karim" and the account name "Karim Feki". Replace the image or blur the name if it shouldn't appear.
 
 
 
@@ -375,6 +374,7 @@ Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisi
 - **Languages:** from the CV only, as text labels (English B2, French B2, Arabic Native). No bars or numeric levels.
 
 ## Resolved
+- **Fight Zone screenshots (closed 2026-12-04, owner):** the owner supplied three new captures (home, member area, AI daily message), which replace the old images, including the one that showed another person's name. They are served cropped, without the browser bar (AUDIT-IMAGES.md). Checks: one image per step forwards and back at 1440; all three load on a phone; axe 0 violations at 1440 and 390, light and dark; Lighthouse, 3 runs each: mobile a11y 100, performance 96, LCP 2.01–2.07 s; desktop a11y 100, performance 100, LCP 0.45–0.46 s.
 - **STAR Assurances dates (closed 2026-12-04, owner):** Jul 2025 – Aug 2025. Experience now matches the More work row (the CV says Jun 2025 – Jul 2025; the owner's dates win). `site-text.test.tsx` checks that both places agree.
 - **Round-4 questions (closed 2026-12-04, owner):** STAR Challenge was an internship at STAR Assurances; its row now reads "Full-Stack Development Intern · STAR Assurances" (the CV's title). The name is "Tâche-Lik" (row and image alt; the repository URLs are unchanged). Fight Zone and the STEG internship both ran Jul 2026 – Aug 2026: Fight Zone was built part-time, alongside the internship. The featured order is now AnOps, Fight Zone, Farmy (also the phone Work view), and Fight Zone's description opens "Freelance client project: …". The phone layout of More work stays as it was, the period at the end of each row, because the owner approved it. A change moving it above the name was prepared but not committed; it is saved as `phone-period-above-name.patch` in the session scratchpad. Checks after these changes: Vitest 138/138, tsc clean, eslint only the 3 baseline errors, build OK; axe 0 violations at 1440 and 390, light and dark; no sideways overflow; AnOps fits the pinned screen as the first block (text 111–788 px of 900) and Fight Zone as the second (167–732 px); Farmy still shows one image per step; Lighthouse, 3 runs each: mobile a11y 100, performance 96–97, LCP 1.91–2.00 s; desktop a11y 100, performance 100, LCP 0.45–0.54 s.
 - **Round-3 questions (closed 2026-12-04, owner):** the AnOps AI features are hers (the credit line is removed); STEG stays "Jul 2026 – Aug 2026". Details: "Projects round 4" above.

@@ -12,7 +12,7 @@ const imgs = (el: HTMLElement) => [...el.querySelectorAll<HTMLImageElement>(".ca
 
 // Owner-supplied files, in the order chosen in AUDIT-IMAGES.md.
 const EXPECTED: Record<string, string[]> = {
-  "fight-zone": ["home.jpg", "dashboard.jpg", "admin.jpg"],
+  "fight-zone": ["home.png", "dashboard.png", "ai-quotes.png"],
   farmy: ["pres.jpeg", "preview.png", "dashboard-login.png"],
   anops: ["home.png", "apps.png", "finance.png"],
 };
