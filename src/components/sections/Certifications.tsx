@@ -61,7 +61,8 @@ export function Certifications() {
   const stageRef = useRef<HTMLDivElement>(null);
   const near = useNearViewport(root);
   const openers = useRef<(HTMLButtonElement | null)[]>([]);
-  const [open, setOpen] = useState<{ index: number; from: number } | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const openedFrom = useRef(0); // the card that opened the dialog gets focus back on close
   const [current, setCurrent] = useState(0); // swipe row position, for the dots
   useReveal(root);
 
@@ -142,7 +143,10 @@ export function Certifications() {
                 c={c}
                 load={near}
                 eager={i === 0}
-                onOpen={() => setOpen({ index: i, from: i })}
+                onOpen={() => {
+                  openedFrom.current = i;
+                  setOpen(i);
+                }}
                 opener={(el) => (openers.current[i] = el)}
               />
             ))}
@@ -155,10 +159,10 @@ export function Certifications() {
           </div>
         </div>
         <CertDialog
-          index={open?.index ?? null}
-          onIndex={(index) => setOpen((o) => (o ? { ...o, index } : o))}
+          index={open}
+          onIndex={setOpen}
           onClose={() => setOpen(null)}
-          returnFocus={() => open && openers.current[open.from]?.focus({ preventScroll: true })}
+          returnFocus={() => openers.current[openedFrom.current]?.focus({ preventScroll: true })}
         />
       </div>
     </section>
