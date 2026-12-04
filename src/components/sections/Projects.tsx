@@ -164,7 +164,7 @@ export function Projects() {
         {/* Secondary work: lighter, compact, after the CV-based case studies */}
         <div className="mt-28 md:mt-36">
           <h3 className="font-display text-display-md">More work</h3>
-          <p className="mt-3 max-w-2xl text-lg text-foreground">Earlier team projects, all on GitHub.</p>
+          <p className="mt-3 max-w-2xl text-lg text-foreground">Internships and team projects, newest first, each with its code on GitHub.</p>
 
           <WorkIndex items={secondary} />
         </div>

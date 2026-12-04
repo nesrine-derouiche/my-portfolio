@@ -19,8 +19,7 @@ function InlineThumb({ shot }: { shot: Shot }) {
 
 /**
  * "More work" as a numbered index. Each row: number, name (the row's link, stretched over the
- * whole row), a short type line, the site's description and credit, the stack and, where the
- * site gives one, the year. Hover and keyboard focus share one look: the name shifts and the
+ * whole row), a short type line, the description and role, the stack and the period. Hover and keyboard focus share one look: the name shifts and the
  * row's accent turns coral. Every row keeps its repository links as before.
  */
 export function WorkIndex({ items }: { items: WorkItem[] }) {
@@ -91,7 +90,7 @@ export function WorkIndex({ items }: { items: WorkItem[] }) {
               {/* Touch, small screens and reduced motion: the image sits in the row instead */}
               {!enabled && w.preview && <InlineThumb shot={w.preview} />}
             </div>
-            {w.year && <p className="work-row__year text-sm font-medium tabular-nums text-foreground/80">{w.year}</p>}
+            <p className="work-row__year text-sm font-medium tabular-nums text-foreground/80">{w.dates}</p>
           </li>
         ))}
       </ol>

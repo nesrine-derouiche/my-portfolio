@@ -24,13 +24,18 @@ function pointer(el: Element, type: string, x = 300, y = 300) {
 describe("More work index rows", () => {
   beforeEach(() => mockMedia({ fine: false, reduce: false }));
 
-  it("lists six projects: the site's four in its order, then STEG and Tunisie Telecom, each a link with its name", () => {
+  it("lists six projects newest first, by the owner's dates, each a link with its name", () => {
     const { container } = render(<WorkIndex items={secondary} />);
-    expect(rows(container).map((r) => r.querySelector(".work-row__name")!.textContent)).toEqual(["Tache-Lik", "STAR Challenge", "eco.net", "HireUp", "STEG Internship", "Tunisie Telecom E-Shop"]);
-    expect(rows(container).map((r) => r.querySelector<HTMLAnchorElement>(".work-row__link")!.getAttribute("href")).slice(4)).toEqual([
-      "https://github.com/nesrine-derouiche/intern26",
-      "https://github.com/nesrine-derouiche/tunisie-telecom-eshop",
+    expect(rows(container).map((r) => r.querySelector(".work-row__name")!.textContent)).toEqual(["STEG Internship", "Tache-Lik", "STAR Challenge", "eco.net", "HireUp", "Tunisie Telecom E-Shop"]);
+    expect(rows(container).map((r) => r.querySelector(".work-row__year")!.textContent)).toEqual([
+      "Jul 2026 – Aug 2026",
+      "Oct 2025 – Dec 2025",
+      "Jul 2025 – Aug 2025",
+      "Feb 2025 – Jun 2025",
+      "Feb 2024 – Jun 2024",
+      "Jul 2023",
     ]);
+    expect(rows(container).map((r) => r.querySelector<HTMLAnchorElement>(".work-row__link")!.getAttribute("href"))).toContain("https://github.com/nesrine-derouiche/intern26");
     rows(container).forEach((r, i) => {
       const link = r.querySelector<HTMLAnchorElement>(".work-row__link")!;
       expect(link.getAttribute("href")).toBe(secondary[i].links[0].href);
@@ -39,7 +44,7 @@ describe("More work index rows", () => {
     });
   });
 
-  it("keeps each row's text: description, credit, stack, links; a year only where a source gives one", () => {
+  it("keeps each row's text: description, role, stack, links; in her own voice, never the third person", () => {
     const { container } = render(<WorkIndex items={secondary} />);
     rows(container).forEach((r, i) => {
       const w = secondary[i];
@@ -47,19 +52,19 @@ describe("More work index rows", () => {
       expect(r.textContent).toContain(w.credit);
       expect([...within(r).getByRole("list", { name: `${w.name} technologies` }).children].map((li) => li.textContent)).toEqual(w.stack);
       expect([...within(r).getByRole("list", { name: `${w.name} on GitHub` }).querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(w.links.map((l) => l.href));
-      expect(w.description.startsWith(w.type)).toBe(true);
+      expect(r.textContent).not.toMatch(/\b(her|she|hers)\b/i);
+      expect(w.credit).not.toMatch(/\(|\d{4}/); // the period has its own column
     });
-    expect(rows(container).map((r) => r.querySelector(".work-row__year")?.textContent ?? null)).toEqual([null, null, "2024–2025", null, "2026", "2023"]);
   });
 
-  it("new rows keep their sources' wording, title and dates", () => {
+  it("STEG and Tunisie Telecom keep their sources' facts and titles", () => {
     const { container } = render(<WorkIndex items={secondary} />);
-    const [steg, tt] = rows(container).slice(4);
-    expect(steg.textContent).toContain("Full-Stack & AI Engineering Intern, STEG (Jul 2026 – Aug 2026)");
+    const [steg, tt] = [rows(container)[0], rows(container)[5]];
+    expect(steg.textContent).toContain("Full-Stack & AI Engineering Intern · STEG");
     expect(steg.textContent).toContain("from application to final evaluation");
     expect(within(steg).getByRole("list", { name: "STEG Internship technologies" }).textContent).toContain("FastAPI");
     expect(tt.textContent).not.toMatch(/Karim Feki|built with [A-Z]/);
-    expect(secondary[5].credit).toBe("Software Development Intern, Tunisie Telecom (Jul 2023)"); // no co-author line, no other credit
+    expect(secondary[5].credit).toBe("Software Development Intern · Tunisie Telecom"); // no co-author line, no other credit
     expect(tt.textContent).toContain("simulated payments");
     // the README's name, with "E-Shop" kept on one line
     expect(tt.querySelector(".work-row__name")!.textContent).toBe("Tunisie Telecom E-Shop");
@@ -68,7 +73,7 @@ describe("More work index rows", () => {
     const ttStack = [...within(tt).getByRole("list", { name: "Tunisie Telecom E-Shop technologies" }).children].map((li) => li.textContent);
     expect(ttStack).toEqual(expect.arrayContaining(["React 19", "Vite 8", "Express 5", "SQLite"]));
     expect(ttStack).not.toContain("React.js");
-    expect(tt.textContent).toContain("Built with React 19, Vite 8 and Express 5");
+    expect(tt.textContent).toContain("Built on React 19, Vite 8 and Express 5");
   });
 });
 
@@ -95,11 +100,11 @@ describe("Touch fallback and reduced motion", () => {
     expect(container.querySelector("ol")!.dataset.preview).toBe("inline");
     const thumbs = rows(container).map((r) => r.querySelector<HTMLImageElement>(".work-row__thumb img"));
     expect(thumbs.map((t) => t?.getAttribute("src") ?? null)).toEqual([
+      "/projects/steg-internship/screenshots/app/home-screen.png",
       "/projects/tachelik/home.png",
       "/projects/star-internship/app-acceuil.png",
       "/projects/econet/home.png",
       "/projects/hireup/home.png",
-      "/projects/steg-internship/screenshots/app/home-screen.png",
       "/projects/tunisie-telecom-eshop/admin.png",
     ]);
     for (const t of thumbs.filter(Boolean)) expect(t!.alt.length).toBeGreaterThan(20);
