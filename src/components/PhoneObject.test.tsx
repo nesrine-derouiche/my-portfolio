@@ -54,11 +54,11 @@ describe("PhoneObject tabs", () => {
     expect(within(readable(container)[0]).getByText("Fight Zone")).toBeInTheDocument();
   });
 
-  it("Work lists Fight Zone, Farmy and AnOps with the featured blocks' wording", () => {
+  it("Work lists AnOps, Fight Zone and Farmy with the featured blocks' wording", () => {
     const { container } = render(<PhoneObject />);
     fireEvent.click(screen.getByRole("tab", { name: "Work" }));
     const view = readable(container)[0];
-    expect([...view.querySelectorAll(".phone-row-title")].map((t) => t.textContent)).toEqual(["Fight Zone", "Farmy", "AnOps"]);
+    expect([...view.querySelectorAll(".phone-row-title")].map((t) => t.textContent)).toEqual(["AnOps", "Fight Zone", "Farmy"]);
     for (const f of featured) {
       expect(view.textContent).toContain(f.kind!);
       expect(view.textContent).toContain(f.dates!);

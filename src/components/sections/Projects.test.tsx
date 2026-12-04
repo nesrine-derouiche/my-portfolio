@@ -25,9 +25,9 @@ beforeAll(() => {
 describe("Featured projects", () => {
   beforeEach(() => mockMedia({ fine: false, reduce: false }));
 
-  it("shows Fight Zone, Farmy and AnOps in that order", () => {
+  it("shows AnOps, Fight Zone and Farmy in that order (owner, 2026-12-04)", () => {
     const { container } = render(<Projects />);
-    expect(cases(container).map((c) => c.querySelector("h3")!.textContent)).toEqual(["Fight Zone", "Farmy", "AnOps"]);
+    expect(cases(container).map((c) => c.querySelector("h3")!.textContent)).toEqual(["AnOps", "Fight Zone", "Farmy"]);
   });
 
   it("shows the owner's three images per project with their file names, in order, one per stage line", () => {
@@ -65,9 +65,10 @@ describe("Featured projects", () => {
 
   it("keeps the sources' facts in her own voice, the owner's dates and one step per stage line", () => {
     const { container } = render(<Projects />);
-    const [fz, farmy, anops] = cases(container);
+    const [anops, fz, farmy] = cases(container);
     expect(fz.textContent).toContain("Jul 2026 – Aug 2026");
     expect(fz.textContent).toContain("Google Gemini API");
+    expect(fz.textContent).toContain("Freelance client project"); // owner, 2026-12-04
     expect(farmy.textContent).toContain("Feb 2026 – Jun 2026");
     expect(farmy.textContent).toContain("Hedera");
     cases(container).forEach((c, i) => expect(c.dataset.steps).toBe(String(featured[i].stages.length)));
@@ -85,7 +86,7 @@ describe("Featured projects", () => {
       expect(anops.textContent).toContain(part);
     // her own voice; the AI work is hers, not credited away
     expect(anops.textContent).not.toMatch(/\b(her|she)\b|Karim|credited to another/i);
-    expect(featured[2].description!.split(/\s+/).length).toBeLessThanOrEqual(75);
+    expect(featured[0].description!.split(/\s+/).length).toBeLessThanOrEqual(75);
     const anopsStack = [...anops.querySelector("[aria-label$='technologies']")!.children].map((li) => li.textContent);
     expect(anopsStack).toEqual(expect.arrayContaining(["MongoDB", "Meta Graph API", "Telegram Bot API"]));
     expect(anops.textContent).not.toContain("Finance & Invoicing dashboard");
