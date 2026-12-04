@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach } from "vitest";
 import { render, within } from "@testing-library/react";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { Certifications } from "./Certifications";
 import { certifications } from "@/data/certifications";
@@ -65,5 +65,38 @@ describe("Certifications inventory", () => {
     for (const c of certifications) expect(c.description.length, c.id).toBeGreaterThan(20);
     const { container } = render(<Certifications />);
     expect(container.textContent).not.toMatch(/expir|valid until/i);
+  });
+});
+
+// Reduced motion, and the markup before any motion script runs (the "no-JS" layout of this
+// section): a plain grid, every card complete, no transforms, every link a real file.
+describe("Certifications fallbacks", () => {
+  it("under reduced motion: no depth stack, no inline transforms, every card complete", () => {
+    mockMedia({ fine: true, reduce: true });
+    const { container } = render(<Certifications />);
+    expect(container.querySelector(".cert-stage")!.hasAttribute("data-depth")).toBe(false);
+    const items = [...container.querySelectorAll<HTMLElement>(".cert-item")];
+    expect(items).toHaveLength(certifications.length);
+    for (const li of items) {
+      expect(li.getAttribute("style")).toBeNull();
+      expect(li.querySelector(".cert-card__title")!.textContent).toBeTruthy();
+      expect(li.querySelector(".cert-card__issuer")!.textContent).toBeTruthy();
+      expect(li.querySelector(".cert-card__desc")!.textContent!.length).toBeGreaterThan(20);
+    }
+  });
+
+  it("links every certificate to its original image, in a new tab, named as such", () => {
+    mockMedia({ fine: false, reduce: true });
+    const { container } = render(<Certifications />);
+    const links = [...container.querySelectorAll<HTMLAnchorElement>(".cert-item a[href^='/assets/certifications/']")];
+    expect(links).toHaveLength(files.length);
+    for (const a of links) {
+      expect(existsSync(resolve(FOLDER, a.getAttribute("href")!.split("/").pop()!))).toBe(true);
+      expect(a.target).toBe("_blank");
+      expect(a.rel).toContain("noopener");
+      expect(a.textContent).toMatch(/^View certificate: .+ \(image, opens in a new tab\)$/);
+    }
+    // WebP copies exist for every card image
+    for (const c of certifications) for (const w of c.image?.webp ?? []) expect(existsSync(resolve(FOLDER, "opt", w.src.split("/").pop()!)), w.src).toBe(true);
   });
 });
