@@ -268,6 +268,39 @@ The report was not at `/mnt/user-data/uploads/`. The copy used is `~/Downloads/R
 - **Firefox:** checks 25–28 in `qa/firefox-check.mjs` and QA-FIREFOX.md are updated for six rows and Farmy's three images. They are **not run**: Firefox cannot start from the sandboxed shell here. The same behaviour was checked in Chromium (`qa/projects-new.mjs`).
 - **QA note:** with ScrollSmoother, `scrollIntoView` and Playwright's element screenshots scroll the smoother's wrapper rather than the window, so ScrollTrigger misses the move. The QA scripts now scroll the window. Real reading paths (wheel, keyboard Tab) reveal every row normally.
 
+## Projects round 4: her own voice, owner's dates (2026-12-04, branch feat/motion-enhancement, not merged)
+
+- **Voice:** every project text is now written as Nesrine, in action verbs with an implied "I" ("Engineered…", "Built…", "I owned…"), matching About's first person. Nothing on the site refers to her as "her" or "she"; tests check the rows and the AnOps block. The same facts as before, with stronger wording, no metrics and no new claims. This replaces the earlier rule of quoting the CV verbatim for Fight Zone and Farmy, at the owner's request.
+- **AnOps:** cut from 110 to 70 words. The owner says each team member built their own AI features, so the line crediting "the platform's full design and the AnOps AI" to another member is removed, and the AI features are presented as hers. "Within the team" keeps it a team project.
+- **Dates (owner, 2026-12-04), in the site's month format:** Fight Zone Jul 2026 – Aug 2026; Farmy Feb 2026 – Jun 2026; AnOps Oct 2026 – Nov 2026 (was "Academic year 2026/2027"); STEG Internship Jul 2026 – Aug 2026; Tache-Lik Oct 2025 – Dec 2025; STAR Challenge Jul 2025 – Aug 2025; eco.net Feb 2025 – Jun 2025 (was "2024–2025"); HireUp Feb 2024 – Jun 2024; Tunisie Telecom E-Shop Jul 2023. STEG stays "Jul 2026 – Aug 2026", as the owner prefers.
+- **More work:** every row now has its period in the right-hand column (`WorkItem.year` renamed `dates`, now required). The column is 9.5rem with `nowrap`, so each period stays on one line. Rows run newest first. Role lines replace the old credit lines and no longer carry dates: "Full-Stack & AI Engineering Intern · STEG", "Mobile Developer · Team project", "Developer · Team project", "Forums Management module · ESPRIT team project", "AI/ML Engineer · Be.net team project", "Software Development Intern · Tunisie Telecom". Type lines no longer have to repeat the description's opening words. The intro now reads "Internships and team projects, newest first, each with its code on GitHub."
+- **Featured order** is unchanged (Fight Zone, Farmy, AnOps), as set in round 1. The phone Work view follows it and shows AnOps as Oct 2026 – Nov 2026.
+
+### AnOps: source of each claim (replaces the round-3 table)
+
+| Claim on the site | Source |
+|---|---|
+| Multi-tenant, AI-native business platform for small and mid-sized companies | README |
+| HR, Finance, Inventory, Purchasing, Manufacturing and Marketing in one workspace | README |
+| Within the team, I owned Marketing & Branding, Subscriptions and Project Documentation | README (domain split) |
+| AI email templates tailored to each company | owner, 2026-12-04 |
+| AI logo generation | owner, 2026-12-04 |
+| Telegram integration | owner, 2026-12-04 |
+| Facebook publishing where AI writes and posts content | owner, 2026-12-04 |
+| My modules connect fully to the AI Command Center, which handles contacts, email and everyday tasks to cut repetitive work | owner, 2026-12-04 |
+| The AI features are hers (no credit to another member) | owner, 2026-12-04 |
+| Dates Oct 2026 – Nov 2026 | owner, 2026-12-04 |
+| Kind, stack, stage captions | README |
+
+### Checks (production build, Chromium)
+
+- Vitest 138/138, `tsc` clean, `eslint` only the 3 baseline errors, `npm run build` OK.
+- Rendered page at 1440 and 390: 0 matches for "Karim Feki", "fin d'études", "end-of-studies", "credited to another", "Academic year", and no "her"/"she" anywhere.
+- More work at 1440, 1024 and 390, light and dark: no sideways overflow, and every period on one line.
+- AnOps block: fits the pinned screen at 1440 (text 111–788 px of 900); no overflow at 390.
+- axe: 0 violations at 1440 and 390, light and dark. Lowest contrast 5.08 (light) and 4.52 (dark); small coral text is #b13125 in light mode.
+- Lighthouse 12, 3 runs each: mobile a11y 100/100/100, performance 96/98/96, LCP 1.93–2.07 s; desktop a11y 100/100/100, performance 100/100/100, LCP 0.45–0.46 s.
+
 ## Projects round 3: owner's answers recorded (2026-12-04, branch feat/motion-enhancement, not merged)
 
 Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisie Telecom co-author, `5ff0c55` AnOps. The five round-2 questions are closed (see Resolved).
@@ -279,7 +312,7 @@ Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisi
 - **AnOps:** stays featured. Description and stack are updated; the kind, dates, three images and their captions are unchanged. The captions describe what each image shows (landing page, application directory, Finance dashboard), and none of them contradicts the new description. The phone Work view is built from the featured data (`WORK` in `profile.ts`), and its AnOps line ("AnOps · Multi-Tenant Business Platform · Academic year 2026/2027") is unchanged because the kind and dates did not change.
 - **AnOps stack:** Auth.js and Vitest are dropped and Meta Graph API and Telegram Bot API are added, so the chips lean towards her parts. All eight come from the README's stack table.
 
-### AnOps: source of each claim
+### AnOps: source of each claim (round 3, superseded by round 4)
 
 | Claim on the site | Source |
 |---|---|
@@ -306,8 +339,12 @@ Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisi
 
 ## Open questions for the owner
 
-- **AnOps AI wording:** the README credits "the AnOps AI" (the AI Command Center) to another member. The owner lists the Command Center's access to her modules as part of her work, so the site says "Her modules are fully open to the AI Command Center" and keeps the README's credit line. Her own AI features (email templates, posts, logo images) sit beside that credit, which a reader could find confusing. Confirm the wording, or say if the credit line should read "the AI Command Center" instead of "the AnOps AI".
-- **STEG day-level dates:** shown as "Jul 2026 – Aug 2026" to match the other rows' month format. Say if you want the full "1 Jul – 31 Aug 2026" there instead.
+- **STAR Challenge role:** the folder is named `star-internship` and the period is Jul–Aug 2025. Was this an internship at STAR? If so, give the job title and the row can read "<title> · STAR" like STEG and Tunisie Telecom. Until then it reads "Developer · Team project", because the backend README only lists her among the authors.
+- **Tache-Lik spelling:** your list says "Tâche lik"; the site and the repositories say "Tache-Lik". Say if the name should change.
+- **Featured order:** Fight Zone, Farmy, AnOps (set in round 1). By date, AnOps (Oct–Nov 2026) is the newest. Say if AnOps should lead.
+- **Fight Zone and STEG overlap:** both run Jul 2026 – Aug 2026, as given. Confirm, in case one of them is a typo.
+- **Phone layout of More work:** under 1024 px the period sits at the end of each row, below the stack and image. Say if it should move up beside the name.
+
 
 - **`twitter:site` handle:** `@nesrine_derouiche` was in `index.html` with no source (not in the CV, LinkedIn not readable, no link on GitHub). It was removed in `9956e86`. Restore it if you confirm the account is hers.
 - **LinkedIn text:** the profile only shows a sign-in wall to logged-out visitors, so nothing from it is used. Paste anything you want included.
@@ -341,6 +378,7 @@ Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisi
 - **Languages:** from the CV only, as text labels (English B2, French B2, Arabic Native). No bars or numeric levels.
 
 ## Resolved
+- **Round-3 questions (closed 2026-12-04, owner):** the AnOps AI features are hers (the credit line is removed); STEG stays "Jul 2026 – Aug 2026". Details: "Projects round 4" above.
 - **Round-2 questions (closed 2026-12-04, owner):** STEG dates 1 Jul to 31 Aug 2026, never called end-of-studies; Tunisie Telecom stack React 19, Vite 8, Express 5 with the CV's Jul 2023 date; Tunisie Telecom co-author line removed; AnOps stays featured with her parts from the owner; the name stays "STEG Internship". Details: "Projects round 3" above.
 - **Wrong "CDIO" certificate titles:** now "Attestation de participation · Bal des Projets, 10ème édition" (ESPRIT, 28 Jul 2023) and "… 11ème édition" (ESPRIT, 12 Jun 2024), taken from the certificate images. CDIO is only a partner logo on them.
 
