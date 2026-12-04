@@ -21,7 +21,7 @@ export type Depth = {
 export const NEIGHBOURS = 3;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const round = (v: number) => Math.round(v * 1000) / 1000;
+const round = (v: number) => Math.round(v * 1000) / 1000 || 0; // no -0
 
 export function depthFor(d: number): Depth {
   if (d >= 0) {
@@ -37,12 +37,13 @@ export function depthFor(d: number): Depth {
     };
   }
   const t = Math.min(-d, 1);
+  const opacity = round(clamp(1 - t * 2.2, 0, 1));
   return {
     x: round(-t * 22),
     y: round(t * 8),
     z: round(t * 560),
-    opacity: round(clamp(1 - t * 2.2, 0, 1)),
-    blur: round(t * 8),
+    opacity,
+    blur: opacity > 0 ? round(t * 8) : 0, // a card that has faded out is never blurred
     zIndex: 110,
     interactive: d > -0.5,
   };
