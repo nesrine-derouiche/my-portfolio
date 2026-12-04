@@ -268,13 +268,47 @@ The report was not at `/mnt/user-data/uploads/`. The copy used is `~/Downloads/R
 - **Firefox:** checks 25–28 in `qa/firefox-check.mjs` and QA-FIREFOX.md are updated for six rows and Farmy's three images. They are **not run**: Firefox cannot start from the sandboxed shell here. The same behaviour was checked in Chromium (`qa/projects-new.mjs`).
 - **QA note:** with ScrollSmoother, `scrollIntoView` and Playwright's element screenshots scroll the smoother's wrapper rather than the window, so ScrollTrigger misses the move. The QA scripts now scroll the window. Real reading paths (wheel, keyboard Tab) reveal every row normally.
 
+## Projects round 3: owner's answers recorded (2026-12-04, branch feat/motion-enhancement, not merged)
+
+Commits: `98681df` STEG dates, `02ef3c0` Tunisie Telecom stack, `b5a0698` Tunisie Telecom co-author, `5ff0c55` AnOps. The five round-2 questions are closed (see Resolved).
+
+- **STEG dates:** confirmed by the owner as 1 Jul to 31 Aug 2026. Shown in the site's month format, "Jul 2026 – Aug 2026", in Experience and on the More work row, like every other row. The job title stays the CV's ("Full-Stack & AI Engineering Intern") and the description stays the report's. It is never called an end-of-studies internship (no "end-of-studies", "fin d'études"); `site-text.test.tsx` enforces that across Experience, About and More work.
+- **STEG name:** "STEG Internship" everywhere, as the owner decided.
+- **Tunisie Telecom E-Shop:** the owner confirmed React 19, Vite 8 and Express 5. The row's stack and description use them. The date stays the CV's (Jul 2023), and so does the title ("Software Development Intern, Tunisie Telecom (Jul 2023)").
+- **Tunisie Telecom co-author:** the "built with" credit naming the README's co-author is removed, with no replacement credit. The test checks that no name or "built with <Name>" credit appears.
+- **AnOps:** stays featured. Description and stack are updated; the kind, dates, three images and their captions are unchanged. The captions describe what each image shows (landing page, application directory, Finance dashboard), and none of them contradicts the new description. The phone Work view is built from the featured data (`WORK` in `profile.ts`), and its AnOps line ("AnOps · Multi-Tenant Business Platform · Academic year 2026/2027") is unchanged because the kind and dates did not change.
+- **AnOps stack:** Auth.js and Vitest are dropped and Meta Graph API and Telegram Bot API are added, so the chips lean towards her parts. All eight come from the README's stack table.
+
+### AnOps: source of each claim
+
+| Claim on the site | Source |
+|---|---|
+| Team project; multi-tenant, AI-native business platform for small and mid-sized companies | README |
+| HR & Payroll, Finance, Inventory, Purchasing, Manufacturing and Marketing share one workspace | README |
+| Her part covers Marketing & Branding, Subscriptions and Project Documentation | README (domain split) |
+| An AI email template generator built around the company's needs | owner, 2026-12-04 |
+| Telegram integration | owner, 2026-12-04 |
+| Meta (Facebook) integration where AI generates and publishes posts | owner, 2026-12-04 |
+| An AI image generator for company logos | owner, 2026-12-04 |
+| Her modules are fully open to the AI Command Center, where contacts, email and other tasks are managed directly, to reduce repetitive work and simplify management | owner, 2026-12-04 |
+| The platform's full design and the AnOps AI are credited to another team member | README |
+| Kind "Multi-Tenant Business Platform", dates "Academic year 2026/2027" | README |
+| Stack: Next.js 16, React 19, TypeScript, MongoDB, Tailwind CSS 4, Stripe, Meta Graph API, Telegram Bot API | README (stack table) |
+| Stage captions (public portal, application directory, Finance) | README screenshot captions, matching the images |
+
+### Checks (production build, Chromium)
+
+- `npx vitest run`: 19 files, 138 tests pass. `tsc --noEmit`: clean. `eslint .`: the 3 baseline errors in untouched files, nothing new. `npm run build`: OK.
+- Text search of the rendered page (1440 and 390) and of `src/` and `index.html` for "Karim Feki", "fin d'études" and "end-of-studies": 0 matches on the site.
+- AnOps block, 1440 and 390, light and dark: overflowX 0. At 1440 the text fits the pinned screen (69–830 px of 900). The "AnOps" h3 reports scrollHeight > clientHeight because of the display font's line box; the screenshots show no clipping. Lowest contrast in the block is 5.08 (light) and 4.52 (dark); small coral text is #b13125 in light mode.
+- axe (wcag2a/aa, 21aa, 22aa): 0 violations at 1440 and 390, light and dark. More work rows: no contrast failures (lowest 5.08 light, 4.52 dark).
+- Lighthouse 12, 3 runs each: mobile accessibility 100/100/100, performance 96/96/96, LCP 2.06 s each run; desktop accessibility 100/100/100, performance 100/100/100, LCP 0.46–0.54 s.
+
 ## Open questions for the owner
 
-- **STEG wording, "stage de fin d'études":** the report calls the STEG internship an end-of-studies internship (stage de fin d'études, academic year 2025–2026). The CV lists it as a Jul–Aug 2026 internship and says the final-year internship is still sought, starting January 2027. The site follows the CV. Dates match (report: 1 July – 31 August 2026; CV: Jul 2026 – Aug 2026), and the report gives no job title, so the CV's "Full-Stack & AI Engineering Intern" is used. No conflict on title or dates; please confirm the wording.
-- **Tunisie Telecom stack and period:** the README describes the project as built in July 2023 and later "rebuilt into a complete, production-style codebase"; its stack (React 19, Vite 8, Express 5, SQLite) is the rebuild's. The CV describes the July 2023 work as a React.js e-commerce application. The row shows the README's stack and the CV's July 2023 date. Confirm, or say if the stack should show only what was used in 2023.
-- **Tunisie Telecom co-author:** the row says "built with Karim Feki, per the README" because the README names both authors. Remove the name if you'd rather not show it.
-- **AnOps role:** the README splits AnOps by domain; hers are Marketing & Branding, Subscriptions and Project Documentation, which the description states. The README credits the full design and the AI to another member. Confirm AnOps should stay featured on that basis.
-- **STEG name:** shown as "STEG Internship" (the owner's wording). The report's title is "Plateforme Intelligente de Gestion des Stagiaires et des Flux Administratifs de la STEG". Say if a longer name is wanted.
+- **AnOps AI wording:** the README credits "the AnOps AI" (the AI Command Center) to another member. The owner lists the Command Center's access to her modules as part of her work, so the site says "Her modules are fully open to the AI Command Center" and keeps the README's credit line. Her own AI features (email templates, posts, logo images) sit beside that credit, which a reader could find confusing. Confirm the wording, or say if the credit line should read "the AI Command Center" instead of "the AnOps AI".
+- **STEG day-level dates:** shown as "Jul 2026 – Aug 2026" to match the other rows' month format. Say if you want the full "1 Jul – 31 Aug 2026" there instead.
+
 - **`twitter:site` handle:** `@nesrine_derouiche` was in `index.html` with no source (not in the CV, LinkedIn not readable, no link on GitHub). It was removed in `9956e86`. Restore it if you confirm the account is hers.
 - **LinkedIn text:** the profile only shows a sign-in wall to logged-out visitors, so nothing from it is used. Paste anything you want included.
 - **Fight Zone / Farmy screenshots:** resolved on 2026-12-03. The real images in `public/projects/` replace the placeholders (see `AUDIT-IMAGES.md`).
@@ -307,6 +341,7 @@ The report was not at `/mnt/user-data/uploads/`. The copy used is `~/Downloads/R
 - **Languages:** from the CV only, as text labels (English B2, French B2, Arabic Native). No bars or numeric levels.
 
 ## Resolved
+- **Round-2 questions (closed 2026-12-04, owner):** STEG dates 1 Jul to 31 Aug 2026, never called end-of-studies; Tunisie Telecom stack React 19, Vite 8, Express 5 with the CV's Jul 2023 date; Tunisie Telecom co-author line removed; AnOps stays featured with her parts from the owner; the name stays "STEG Internship". Details: "Projects round 3" above.
 - **Wrong "CDIO" certificate titles:** now "Attestation de participation · Bal des Projets, 10ème édition" (ESPRIT, 28 Jul 2023) and "… 11ème édition" (ESPRIT, 12 Jun 2024), taken from the certificate images. CDIO is only a partner logo on them.
 
 - **Back-to-top over cards (mobile):** fixed in `Back-to-top: clear project cards on mobile`. It now shows only past the hero while scrolling up or at the footer.
