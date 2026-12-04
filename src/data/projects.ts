@@ -93,17 +93,17 @@ export const featured: FeaturedProject[] = [
   {
     id: "anops",
     name: "AnOps",
-    // Source: the AnOps README (github.com/nesrine-derouiche/AnOps). Not in the CV.
+    // Sources: the AnOps README, and the owner (2026-12-04) for her parts. Not in the CV. Claims: HANDOFF.md.
     kind: "Multi-Tenant Business Platform",
     dates: "Academic year 2026/2027",
     description:
-      "Team project: a multi-tenant, AI-native business platform for small and mid-sized companies, where HR & Payroll, Finance, Inventory, Purchasing, Manufacturing and Marketing share one workspace and every change the AI assistant proposes is confirmed by a person. Her domains: Marketing & Branding, Subscriptions and Project Documentation.",
+      "Team project: a multi-tenant, AI-native business platform for small and mid-sized companies, where HR & Payroll, Finance, Inventory, Purchasing, Manufacturing and Marketing share one workspace. Her part covers Marketing & Branding, Subscriptions and Project Documentation: an AI email template generator built around the company's needs, Telegram integration, Meta (Facebook) integration where AI generates and publishes posts, and an AI image generator for company logos. Her modules are fully open to the AI Command Center, where contacts, email and other tasks are managed directly, to reduce repetitive work and simplify management. The platform's full design and the AnOps AI are credited to another team member.",
     stages: [
       "Public portal: one platform for every operation",
       "Application directory: one workspace, shared records",
       "Finance: cash flow, receivables, income vs expenses",
     ],
-    stack: ["Next.js 16", "React 19", "TypeScript", "MongoDB", "Auth.js", "Tailwind CSS 4", "Stripe", "Vitest"],
+    stack: ["Next.js 16", "React 19", "TypeScript", "MongoDB", "Tailwind CSS 4", "Stripe", "Meta Graph API", "Telegram Bot API"],
     media: [
       shot("anops", "home.png", 1440, 900, [720, 1440],
         "AnOps landing page: the headline “One platform. Every operation.” with Try it free and Sign in buttons."),
