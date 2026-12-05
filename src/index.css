@@ -1538,3 +1538,20 @@ section[tabindex="-1"]:focus {
   color: inherit;
   border-radius: 2px;
 }
+/* Coursework tags. Hover only on fine pointers, never needed to read them. The lift uses
+   the `translate` property so it adds to the scroll wave's transform instead of replacing it. */
+@media (hover: hover) and (pointer: fine) {
+  .edu-tag {
+    transition:
+      border-color var(--dur-micro) linear,
+      translate var(--dur-micro) var(--ease-out-expo);
+  }
+  .edu-tag:hover {
+    border-color: hsl(var(--primary-text));
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .edu-tag:hover {
+    translate: 0 -2px;
+  }
+}
