@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
-import { COPIES, ROWS, TAG_MIN, easeSpeed, emphasis, litOpacity, targetSpeed, wrap } from "@/lib/edu-motion";
+import { COPIES, ROWS, easeSpeed, isActive, litOpacity, targetSpeed, wrap } from "@/lib/edu-motion";
 
 // Source: CV "Education", verbatim (AUDIT.md §9, row 6). No grades, GPA or graduation date: the CV gives none.
 const education = {
@@ -89,7 +89,7 @@ export function Education() {
     if (!el || !wrapEl || !motion) return; // reduced motion: the static list only
     el.dataset.loop = "on";
     const tracks = gsap.utils.toArray<HTMLElement>("[data-track]", el);
-    type Pill = { el: HTMLElement; ring: HTMLElement; mid: number; half: number; e: number };
+    type Pill = { el: HTMLElement; mid: number; on: boolean };
     let rows: { track: HTMLElement; set: number; pills: Pill[]; offset: number; v: number }[] = [];
     let width = 0;
     const measure = () => {
@@ -97,12 +97,11 @@ export function Education() {
       rows = tracks.map((track, r) => {
         const set = (track.firstElementChild as HTMLElement).offsetWidth;
         const prev = rows[r];
-        const pills = [...track.querySelectorAll<HTMLElement>("[data-pill]")].map((p) => ({
+        // only the real tags change; blank pills never do
+        const pills = [...track.querySelectorAll<HTMLElement>("[data-tag]")].map((p) => ({
           el: p,
-          ring: p.firstElementChild as HTMLElement,
           mid: p.offsetLeft + p.offsetWidth / 2,
-          half: p.offsetWidth / 2,
-          e: -1,
+          on: p.hasAttribute("data-active"),
         }));
         return { track, set, pills, offset: prev?.offset ?? set * 0.37 * r, v: prev?.v ?? 0 };
       });
@@ -117,14 +116,12 @@ export function Education() {
         row.offset += row.v * dt;
         const x = row.set > 0 ? -wrap(row.offset, row.set) : 0; // not laid out yet: hold still
         row.track.style.transform = `translate3d(${x}px, 0, 0)`;
+        // a real tag shows its text while it crosses the centre; the CSS transition does the change
         for (const p of row.pills) {
-          const cx = p.mid + x;
-          if (cx < -p.half || cx > width + p.half) continue; // off the row: not drawn
-          const e = emphasis(cx, width);
-          if (Math.abs(e - p.e) < 0.005) continue;
-          p.e = e;
-          p.el.style.opacity = String(TAG_MIN + (1 - TAG_MIN) * e);
-          p.ring.style.opacity = String(e);
+          const on = isActive(p.mid + x, width);
+          if (on === p.on) continue;
+          p.on = on;
+          p.el.toggleAttribute("data-active", on);
         }
       });
     };
@@ -146,7 +143,6 @@ export function Education() {
     });
     const onRefresh = () => {
       measure();
-      rows.forEach((row) => row.pills.forEach((p) => (p.e = -1)));
       render(0);
     };
     ScrollTrigger.addEventListener("refresh", onRefresh);
@@ -156,7 +152,7 @@ export function Education() {
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       delete el.dataset.loop;
       tracks.forEach((t) => t.style.removeProperty("transform"));
-      el.querySelectorAll<HTMLElement>("[data-pill], [data-pill] > span").forEach((n) => n.style.removeProperty("opacity"));
+      el.querySelectorAll("[data-active]").forEach((n) => n.removeAttribute("data-active"));
     };
   }, root);
 
@@ -203,19 +199,30 @@ export function Education() {
         </div>
       </div>
 
-      {/* Moving rows: a visual copy of the list above (aria-hidden), shown only when motion is on */}
+      {/* Moving rows (motion on): blank pills with the real tags among them, all aria-hidden.
+          The list above stays as the screen-reader copy. */}
       <div data-loop-rows className="edu-rows" aria-hidden="true">
         {ROWS.map((row, r) => (
           <div key={r} className="edu-row">
             <div data-track={r} className="edu-track">
               {Array.from({ length: COPIES }, (_, c) => (
                 <div key={c} className="edu-set">
-                  {row.map((i) => (
-                    <span key={i} data-pill className="edu-pill">
-                      <span className="edu-pill__ring" />
-                      {education.coursework[i]}
-                    </span>
-                  ))}
+                  {row.map((item, k) =>
+                    typeof item === "number" ? (
+                      <span key={k} data-pill data-tag={item} className="edu-pill">
+                        <span className="edu-pill__bg" />
+                        <span className="edu-pill__fill" />
+                        <span className="edu-pill__ring" />
+                        <span className="edu-pill__label">
+                          <span className="edu-pill__text">{education.coursework[item]}</span>
+                        </span>
+                      </span>
+                    ) : (
+                      <span key={k} data-pill data-blank className={`edu-pill edu-pill--${item}`}>
+                        <span className="edu-pill__bg" />
+                      </span>
+                    ),
+                  )}
                 </div>
               ))}
             </div>

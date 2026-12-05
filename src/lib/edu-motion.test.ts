@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { COPIES, DIM, MAX_SPEED, ROWS, ROW_DIR, ROW_SPEED, TAG_MIN, easeSpeed, emphasis, litOpacity, targetSpeed, wrap } from "./edu-motion";
+import { BLANK_REM, COPIES, DIM, MAX_SPEED, ROWS, ROW_DIR, ROW_SPEED, easeSpeed, isActive, litOpacity, targetSpeed, wrap } from "./edu-motion";
 
 const WORDS = 33; // characters in "Engineering Degree, Computer Science" without spaces
 const steps = Array.from({ length: 201 }, (_, k) => k / 200);
@@ -27,14 +27,15 @@ describe("Education light-up", () => {
 });
 
 describe("Education coursework loop", () => {
-  it("uses each of the eight real tags once per set, in order, and nothing else", () => {
-    expect(ROWS.flat()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  it("uses each of the eight real tags once per set, in order, among blank pills of fixed widths", () => {
+    expect(ROWS.flat().filter((x) => typeof x === "number")).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    for (const x of ROWS.flat()) if (typeof x !== "number") expect(Object.keys(BLANK_REM)).toContain(x);
   });
 
   it("wraps without a jump: the tags on screen are in the same places just before and after the seam", () => {
-    const set = 412.5; // one set's width, px
-    const pills = [10, 150, 290]; // pill left edges inside a set (each 110 px wide, 12 px gap after the set)
-    const w = 110;
+    const set = 1412.5; // one set's width, px (COPIES sets cover the screen plus one set)
+    const pills = [10, 450, 900]; // pill left edges inside a set (each 300 px wide)
+    const w = 300;
     // Left edges of every pill that is at least partly on screen (0 … 1200 px), row translated by −wrap(offset)
     const shown = (offset: number) =>
       Array.from({ length: COPIES }, (_, c) => pills.map((l) => l + c * set - wrap(offset, set)))
@@ -70,15 +71,42 @@ describe("Education coursework loop", () => {
     expect(v).toBeCloseTo(-28, 0);
   });
 
-  it("lights tags in the centre of the row and dims them toward the edges, never below the floor", () => {
-    expect(emphasis(500, 1000)).toBe(1);
-    expect(emphasis(0, 1000)).toBe(0);
-    expect(emphasis(1000, 1000)).toBe(0);
-    for (let x = 0; x <= 1000; x += 25) {
-      const e = emphasis(x, 1000);
-      expect(e).toBeGreaterThanOrEqual(0);
-      expect(TAG_MIN + (1 - TAG_MIN) * e).toBeGreaterThanOrEqual(TAG_MIN);
+  // Layout model of a set at two widths (sizes from index.css; tag width estimated from its length)
+  const NAMES = ["Software Engineering", "Software Architecture", "Full-Stack Development", "Mobile Application Development", "AI for Mobile Systems", "DevOps and Cloud Computing", "Database Systems", "UI/UX Design"];
+  const layouts = [
+    { label: "1440", width: 1440, unit: 20, pad: 24, ch: 8.6, gap: 12 },
+    { label: "360", width: 360, unit: 16, pad: 20, ch: 7.6, gap: 12 },
+  ];
+  const setOf = (row: (typeof ROWS)[number], l: (typeof layouts)[number]) => {
+    let x = 0;
+    const tags: { i: number; mid: number }[] = [];
+    for (const item of row) {
+      const w = typeof item === "number" ? NAMES[item].length * l.ch + 2 * l.pad : BLANK_REM[item] * l.unit;
+      if (typeof item === "number") tags.push({ i: item, mid: x + w / 2 });
+      x += w + l.gap;
     }
+    return { set: x, tags };
+  };
+
+  it.each(layouts)("at $label px every real tag becomes active once per cycle, and never more than two at once", (l) => {
+    ROWS.forEach((row) => {
+      const { set, tags } = setOf(row, l);
+      const seen = new Set<number>();
+      for (let offset = 0; offset < set; offset += 1) {
+        const x = -wrap(offset, set);
+        const on = Array.from({ length: COPIES }, (_, c) => tags.map((t) => ({ i: t.i, cx: t.mid + c * set + x }))).flat().filter((t) => isActive(t.cx, l.width));
+        expect(on.length).toBeLessThanOrEqual(2);
+        on.forEach((t) => seen.add(t.i));
+      }
+      expect([...seen].sort()).toEqual(tags.map((t) => t.i).sort());
+    });
+  });
+
+  it("the active zone is centred on the row", () => {
+    expect(isActive(720, 1440)).toBe(true);
+    expect(isActive(0, 1440)).toBe(false);
+    expect(isActive(1440, 1440)).toBe(false);
+    expect(isActive(180, 360)).toBe(true);
   });
 });
 
@@ -114,8 +142,7 @@ describe("Education contrast", () => {
     const dim = fg.map((v, i) => DIM * v + (1 - DIM) * bg[i]);
     expect(ratio(dim, bg)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
-    // the dimmest tag (row edges) uses the same floor
-    const tag = fg.map((v, i) => TAG_MIN * v + (1 - TAG_MIN) * bg[i]);
-    expect(ratio(tag, bg)).toBeGreaterThanOrEqual(4.5);
+    // active coursework tag: text in the ground colour on a solid foreground fill
+    expect(ratio(rgb(hslOf(block, "background")), fg)).toBeGreaterThanOrEqual(4.5);
   });
 });
