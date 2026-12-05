@@ -50,24 +50,24 @@ describe("Education content", () => {
 });
 
 describe("Education motion", () => {
-  // jsdom has no layout, so ScrollTrigger may place progress anywhere: check the styles are
-  // written and stay inside the effect's range (browser positions are checked in qa/edu-check.mjs)
-  it("with motion: words and tags are driven (inline opacity and transform within range)", () => {
+  it("with motion: letters are driven, the rows loop and the list becomes screen-reader only", () => {
     mockMedia({ fine: true, reduce: false });
     const { container } = render(<Education />);
-    for (const w of container.querySelectorAll<HTMLElement>("[data-lit]")) {
-      expect(+w.style.opacity).toBeGreaterThanOrEqual(DIM);
-      expect(+w.style.opacity).toBeLessThanOrEqual(1);
+    expect(container.querySelector("#education")!.getAttribute("data-loop")).toBe("on");
+    for (const l of container.querySelectorAll<HTMLElement>("[data-lit]")) {
+      expect(+l.style.opacity).toBeGreaterThanOrEqual(DIM);
+      expect(+l.style.opacity).toBeLessThanOrEqual(1);
     }
-    for (const t of container.querySelectorAll<HTMLElement>("[data-chip]")) expect(t.style.transform).toMatch(/^translate3d\(0, [\d.]+px, 0\) scale\([\d.]+\)$/);
+    for (const t of container.querySelectorAll<HTMLElement>("[data-track]")) expect(t.style.transform).toMatch(/^translate3d\(-?[\d.]+px, 0, 0\)$/);
   });
 
   it("reduced motion: no inline transforms or opacity, all text and tags at full ink", () => {
     mockMedia({ fine: true, reduce: true });
     const { container } = render(<Education />);
-    const els = container.querySelectorAll("[data-lit], [data-chip]");
-    expect(els.length).toBe(33 + 8);
+    const els = container.querySelectorAll("[data-lit], [data-chip], [data-track], [data-pill]");
+    expect(els.length).toBe(33 + 8 + 3 + 8 * 8);
     for (const e of els) expect(e.getAttribute("style")).toBeNull();
+    expect(container.querySelector("#education")!.hasAttribute("data-loop")).toBe(false);
   });
 
   it("applies hover only to fine pointers, so touch screens get none", () => {

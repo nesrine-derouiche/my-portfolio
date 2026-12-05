@@ -1555,3 +1555,90 @@ section[tabindex="-1"]:focus {
     translate: 0 -2px;
   }
 }
+
+/* Coursework rows (motion on): three clipped rows that loop; the list above becomes screen-reader
+   only. Without motion (reduced motion, before scripts) the rows and the pause button are hidden. */
+.edu-rows,
+.edu-pause {
+  display: none;
+}
+#education[data-loop] .edu-tags {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+#education[data-loop] .edu-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  overflow: hidden; /* rows never widen the page */
+  contain: paint;
+}
+#education[data-loop] .edu-pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid hsl(var(--foreground) / 0.2);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.edu-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.edu-set {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.75rem;
+  padding-right: 0.75rem; /* one gap after the set, so a set's width is exactly one loop step */
+}
+.edu-pill {
+  position: relative;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border: 1px solid hsl(var(--foreground) / 0.15);
+  border-radius: 999px;
+  padding: 0.6rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  opacity: 0.68;
+}
+@media (min-width: 768px) {
+  .edu-rows {
+    gap: 1rem;
+  }
+  .edu-pill {
+    padding: 0.75rem 1.5rem;
+    font-size: 1.125rem;
+  }
+}
+/* Lit in the centre of the row: a coral ring fades in (opacity only) */
+.edu-pill__ring {
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid hsl(var(--primary-text));
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+.dark .edu-pill__ring {
+  border-color: hsl(5 65% 60%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .edu-pause:hover {
+    border-color: hsl(var(--primary-text));
+  }
+}
