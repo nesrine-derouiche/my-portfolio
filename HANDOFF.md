@@ -394,58 +394,57 @@ Each description says only what the issuer's public course page (or the certific
 - **Education contrast, dark (pre-existing):** at 390 px in the dark theme, axe flagged `Education.tsx:53`, where #d9564a on #201d1d gives 4.28:1. Fixed on 2026-12-05 in the Education rebuild (see that section).
 - **File permissions:** seven certificate PNGs (AWS, the three Hedera files, the three NVIDIA files) are mode 600 (owner-only). The build copies them as they are, so some hosts may refuse to serve them. A `chmod 644` before deploying avoids that.
 
-## Education: scroll light-up and coursework tag wave (2026-12-05, branch feat/motion-enhancement, not merged)
+## Education, round 2: template light-up and looping tag rows (2026-12-05, branch feat/motion-enhancement, not merged)
 
-The interaction is taken from the reference video (`Screen Recording 2026-12-05 at 7.56.14 PM.mov`); `AUDIT-EDUCATION.md` describes what it does and what was rebuilt. The two reference screenshots named in the brief were not attached, so the layout notes come from the video. Content is unchanged: ESPRIT School of Engineering, Engineering Degree, Computer Science, Sep 2022 – Present, Ariana, Tunisia, and the eight courses in the same order.
+Round 1 (word light-up and a scrubbed tag wave) was not accepted. Round 2 rebuilds the reference template's motion system (zen-customizable-webgl-shader-agency-template-v2, #about, and the owner's recording `Screen Recording 2026-12-05 at 8.22.02 PM.mov`). Only the motion is taken; the template's text, colours, type, layout and WebGL are not. `AUDIT-EDUCATION.md` is the one-page analysis. Content is unchanged: ESPRIT School of Engineering (link to https://www.esprit.tn, "(opens in a new tab)"), Engineering Degree, Computer Science, Sep 2022 – Present, Ariana, Tunisia, and the eight courses in the same order.
 
-- **Institution link:** the name itself links to https://www.esprit.tn (new tab; accessible name "ESPRIT School of Engineering (opens in a new tab)"), with the underline draw and the site focus ring. The separate "esprit.tn" link is gone.
-- **Date line:** "Sep 2022 – Present · Ariana, Tunisia", all coral. In dark mode the shared coral is 4.27:1 on this section's ground, which was the pre-existing axe failure noted under Certifications. This line now uses `hsl(5 65% 60%)` in dark mode (4.70:1), so that failure is fixed. Light mode is unchanged (#b13125, 5.54:1).
-- **Light-up** (`src/lib/edu-motion.ts`, `wordOpacity`): the degree line and the "Relevant coursework" label, 6 words in one sequence.
-  - Each word goes from 0.68 to full ink with a soft edge 1.5 words wide.
-  - Scrubbed with 0.6 s smoothing and reversible. Opacity only.
-  - Screen readers get one `sr-only` string per line; the word spans are `aria-hidden`.
-  - The institution link is never dimmed.
-- **Tag wave** (`tagState`): a staggered rise of up to 16 px, scale from 0.96 to 1, and opacity from 0.68 to 1.
-  - Scrubbed straight to scroll (`scrub: true`), so it never trails the scroll position.
-  - Transform and opacity only, so the list keeps its size.
-  - Hover, for fine pointers only: lift by 2 px (the `translate` property, which adds to the wave's transform) and a coral border. Touch gets no hover.
-  - Tags have no focus stops.
-- **Reduced motion:** no inline styles; everything at full ink and in place.
-- **Removed:** the old timed chip entrance and the block's fade-in. Both started from opacity 0, which the brief rules out (text must meet AA at every point).
-- **Commits:** there is no separate "responsive, reduced-motion and touch fallbacks" commit. The reduced-motion guard and the fine-pointer-only hover are part of the light-up and tag commits, and the responsive checks needed no change. I didn't make an empty commit.
-- **Tools:** no new skill, MCP server or package.
+**Template analysis (measured in the browser):**
+- Text lights **letter by letter**: each of the 116 characters has a dim copy (opacity 0.3) and a lit copy; character *i* owns 1/n of the progress. It runs while the paragraph top moves from about 57% to 31% of the viewport, linear and reversible. The heading is never dimmed.
+- **5 rows** of pills, each one group repeated twice, moving right with a CSS keyframe at 19–32 px/s. Time only: scroll has no effect. Paused off screen. Edge mask over 5%. Labelled pills always lit, plus empty filler pills. Reduced motion: one static wrapped group.
+
+**What was built:**
+- **Light-up** (`litOpacity` in `src/lib/edu-motion.ts`): the degree line, 33 letters, from 0.68 to full ink with a 3-letter soft edge. Degree top from 60% to 30% of the viewport, 0.6 s smoothing, reversible, opacity only. The institution name is not dimmed (like the template's heading). Screen readers get one `sr-only` string.
+- **Rows:** 3 full-bleed rows, clipped by the section (no horizontal page scroll).
+- **Loop model: time-driven, scroll-modulated.** One model, because the brief asks for time AND scroll.
+  - Idle speed 22, 28 and 18 px/s (measured 22.0 / 28.0 / 18.0); rows alternate direction.
+  - Scrolling raises the speed with scroll velocity, capped at 60 px/s, and sets the direction from the last scroll direction. Speed eases toward its target (about 0.35 s), so it never jumps.
+  - Seam: each row translates by −(offset mod one set width), so a wrap lands on an identical copy (no jump, no gap; unit-tested).
+  - Runs on the GSAP ticker only while the rows are on screen and the tab is visible; delta clamped to 50 ms. Transform and opacity only.
+- **Emphasis:** a tag is full ink with a coral ring in the central band of its row and eases to 0.68 toward the edges (replaces the template's edge mask; no gradient). The dark-mode ring uses the same coral as the date line.
+- **Pause control:** a visible "Pause" / "Play" pill beside "Relevant coursework", `aria-pressed`, accessible name "Pause coursework motion" / "Play coursework motion". The only new focus stop.
+
+**Duplicate arrangement (design decision, flagged):** the rows hold only the eight real tags, split 3 / 3 / 2 in their original order (row 1: Software Engineering, Software Architecture, Full-Stack Development; row 2: Mobile Application Development, AI for Mobile Systems, DevOps and Cloud Computing; row 3: Database Systems, UI/UX Design). Each row's set is repeated 8 times so it always covers the screen plus one set (the 2-tag set is 400 px at 1440). No filler pills. All moving rows are `aria-hidden`; the real list of eight is kept as a screen-reader-only list, read once and in order. Under reduced motion that list is the visible one.
+
+**Reduced motion:** static list of the eight tags, no rows, no Pause button, no light-up (no inline styles).
+
+**Commits:** 19067cb audit, 9d06df7 light-up, 980e4d0 rows and pause, 07d81ad tests, plus this HANDOFF commit. There is no separate "reduced-motion, touch and responsive fallbacks" commit: those fallbacks are in the rows commit's CSS and testing found nothing to change, so I didn't make an empty commit.
 
 ### Results (Chromium, production build)
 
-- **Contrast,** lowest measured in the section at the start (dim), middle and end (lit) of the light-up:
-  - light: 5.11 dim (faded words and tags) and 5.54 lit (coral date line);
-  - dark: 4.70 (coral date line) at every stage. The dim words are 7.51 and full ink is 14.87 (from the tokens).
-  - No failures at 1440 or 390.
-- **axe:** 0 violations at 1440 and 390, light and dark.
-- **Fit** at 360, 390, 768, 1024, 1280, 1440 and 844x390, both themes: no horizontal overflow, no clipped text, no overlapping tags, and every word fully lit at the end. At 360 the degree line wraps to 2 lines and both lines light up.
-- **Tag rows:** 2 at 1440, 3 from 768 to 1280 and at 844x390, 7 at 360 and 390 (see the open question).
-- **Forward and reverse** at 7 scroll positions (1440): identical word and tag states. Desktop hover gives `translate: 0px -2px` and a coral border.
-- **Touch (390, emulated swipes):**
-  - 943 px scrolled over 328 frames;
-  - the first tag's offset never moves backwards while scrolling down, and its largest step is 4.97 px per frame;
-  - frames average 16.67 ms (worst 16.8 ms, none over 20 ms);
-  - a tap gives no hover.
-- **Frame timing at 1440,** wheel scroll down and up through the section, 3 runs per theme:
-  - average 16.78 ms, p95 16.7–16.8 ms;
-  - 1–2 frames over 20 ms per run (worst 33–50 ms);
-  - CLS 0.
-- **Reduced motion (1440, 390):** 0 styled elements, opacity 1, transform none.
+- **Loop:** 22.0 / 28.0 / 18.0 px/s idle with scrolling stopped. The Pause button sets every row to 0.0 px/s; Play brings them back. Rows hold still off screen. Largest step per frame 0.5 px.
+- **Frame timing,** wheel scroll through the section and 4 s of idle loop:
+  - desktop 1440: average 16.67 ms, worst 16.8 ms (both);
+  - mobile emulation 390 at 4x CPU throttle: average 16.67 ms, worst 16.8 ms (both).
+  - Layout shift from Education: 0. The 0.0025 page total is at load (nav and a font swap), not this section.
+- **Contrast,** lowest of every text node at 11 points through the light-up and 6 points of the loop (opacity blended):
+  - light: 5.11 (a dim letter or edge tag at 0.68);
+  - dark: 4.70 (the coral date line). Dim letters and tags are 7.51 in dark.
+  - 0 failures.
+- **axe:** 0 violations, light and dark.
+- **Responsive** at 360, 390, 768, 1024, 1280, 1440 and 844x390, both themes, motion and reduced motion: no horizontal overflow, no clipped tag text, no overlap of the heading and the Pause button.
+- **Touch (390, emulated swipes):** a vertical swipe over the rows scrolls the page (301 px); a horizontal swipe scrolls nothing sideways.
 - **Lighthouse 12, 3 runs each:**
-  - mobile: performance 97/96/96, accessibility 100, LCP 2.1 s, CLS 0.001 (the hero lede is still the LCP element);
-  - desktop: performance 100, accessibility 100, LCP 0.5 s.
-- **Tests:** vitest 164 passed (12 new). Typecheck clean. Lint shows only the 3 baseline errors. Build OK.
-- **Firefox:** check 32 was added to `qa/firefox-check.mjs` and QA-FIREFOX.md. It has not been run in Firefox.
-- **QA files (not committed):** script `qa/edu-check.mjs`; recordings `qa/edu-shots/edu-{light,dark}.webm` (1440) and `edu-mobile-light.webm` (390, touch); screenshots `qa/edu-shots/fit-*`.
+  - mobile: performance 96 / 96 / 96, accessibility 100, LCP 2.06–2.08 s (hero lede);
+  - desktop: performance 100 ×3, accessibility 100, LCP 0.46–0.58 s (hero name).
+- **Tests:** vitest 168 passed, with new tests for the seam wrap, pause control, reduced motion, the aria-hidden duplicate rule and the lowest contrast in both themes. Typecheck clean. Lint shows only the 3 baseline errors. Build OK.
+- **Firefox:** check 32 in `qa/firefox-check.mjs` and item 32 in QA-FIREFOX.md were rewritten for round 2. Not run in Firefox.
+- **QA files (not committed):** `qa/edu-check.mjs` (shots, a11y, timing, record), `qa/edu-loop.mjs`, `qa/edu-resp.mjs`. Recordings in `qa/edu-shots/`: `r2-1440-{light,dark}-down-up.webm`, `r2-1440-loop-still-and-pause.webm`, `r2-390-touch.webm`. Screenshots `qa/edu-shots/r2-*` (start, mid, end, midloop).
 
 ## Open questions for the owner
 
-- **Education tag rows on phones:** the brief asks for 2–3 rows on mobile, but the course names are too long for that at 360–390 px. Each tag is 170–240 px wide, so most rows hold one tag (7 rows at 360). Shrinking the tags to 14 px saved only one row at 390, so they keep the Skills chip size. Two or three rows would need shorter names or a different treatment (for example a two-column list). Say which you prefer.
-- **Education date colour:** the date line is now all coral, like the brief. In Experience only the dates are coral. Should they match?
+- **Education, tags lit by scroll position?** Now a tag lights when the loop carries it into the centre of its row (time, sped up by scroll). The template's own pills are always lit. The alternative is lighting the tags in order with scroll progress, like the degree line. Which do you want?
+- **Education, duplicated tags:** a seamless loop needs repeats; each row repeats its real tags (8 copies, all hidden from screen readers, no filler). Do you accept the repeats, or prefer fewer rows with more tags each?
+- **Education date colour:** the date line is all coral. In Experience only the dates are coral. Should they match?
 - **Education link in the nav:** should the ESPRIT link also appear in the nav? It is not there now.
 
 - **Certifications, title-based descriptions:** both Bal des Projets attestations and the video-game award are described only from their titles. Send any text you want used.
