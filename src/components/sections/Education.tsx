@@ -166,15 +166,7 @@ export function Education() {
         <SectionHeading id="education-title">Education</SectionHeading>
 
         <div className="grid grid-cols-1 gap-6 border-t border-foreground/10 pt-8 lg:grid-cols-12 lg:gap-x-8">
-          <p className="edu-meta text-sm font-semibold lg:col-span-4">
-            {education.dates}
-            <span className="mx-2" aria-hidden="true">
-              ·
-            </span>
-            {education.location}
-          </p>
-
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-8 lg:row-start-1">
             <h3 className="font-display text-display-md">
               <a href={education.url} target="_blank" rel="noopener noreferrer" className="link-draw edu-inst">
                 {education.institution}
@@ -184,8 +176,16 @@ export function Education() {
             <p data-degree className="mt-3 text-xl font-medium text-foreground md:text-2xl">
               <LitText text={education.degree} words={DEGREE_WORDS} />
             </p>
+          </div>
 
-            <h4 id="coursework-title" className="mt-8 text-lg font-semibold text-foreground">
+          {/* Desktop: right column, top-aligned with the institution name. DOM order = reading order. */}
+          <div className="text-sm lg:col-span-4 lg:row-start-1 lg:pt-2 lg:text-right">
+            <p className="edu-meta font-semibold">{education.dates}</p>
+            <p className="mt-1 font-medium text-foreground">{education.location}</p>
+          </div>
+
+          <div className="lg:col-span-8">
+            <h4 id="coursework-title" className="text-lg font-semibold text-foreground">
               Relevant coursework
             </h4>
             <ul data-coursework aria-labelledby="coursework-title" className="edu-tags mt-4 flex flex-wrap gap-2">
