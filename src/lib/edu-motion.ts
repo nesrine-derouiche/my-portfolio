@@ -22,9 +22,10 @@ export function litOpacity(i: number, n: number, p: number): number {
 /**
  * Coursework rows (AUDIT-EDUCATION.md): like the template, each row is a sequence of pills. Most
  * are blank shapes (fixed widths, no text); the eight real tags sit among them, 3 / 3 / 2 in their
- * order, and show their text only while they cross the centre of their row. Every real tag has at
- * least one blank of 12rem or more (or two smaller ones) on each side, so two real tags are always
- * further apart than the active zone and at most two can show text at once.
+ * order. Every pill stays on view and real tags always show their text; a real tag turns active
+ * (its fill colour only) while it crosses the centre of its row. Every real tag has at least one
+ * blank of 12rem or more (or two smaller ones) on each side, so two real tags are always further
+ * apart than the active zone and at most two are active at once.
  */
 export type Blank = "s" | "m" | "l" | "xl";
 /** Blank pill widths, rem (scaled by 1.25 from 768 px in CSS). */
@@ -65,7 +66,7 @@ export function activeHalf(width: number): number {
 }
 
 /**
- * A real tag is active (shows its text) while its centre is inside the zone at the row centre and
+ * A real tag is active (solid fill) while its centre is inside the zone at the row centre and
  * the whole pill (half-width `half`) is on screen, so a name is never cut by the screen edge.
  */
 export function isActive(x: number, width: number, half = 0): boolean {

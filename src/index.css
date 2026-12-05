@@ -1575,7 +1575,7 @@ section[tabindex="-1"]:focus {
 #education[data-loop] .edu-rows {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
   margin-top: 1.5rem;
   padding: 0.5rem 0; /* room for the ring and shadow inside the clip */
   overflow: hidden; /* rows never widen the page */
@@ -1587,10 +1587,11 @@ section[tabindex="-1"]:focus {
   will-change: transform;
 }
 .edu-set {
+  --pill-gap: 1rem; /* clear gaps, about a third of the pill height, as in the template */
   display: flex;
   flex-shrink: 0;
-  gap: 0.75rem;
-  padding-right: 0.75rem; /* one gap after the set, so a set's width is exactly one loop step */
+  gap: var(--pill-gap);
+  padding-right: var(--pill-gap); /* one gap after the set, so a set's width is exactly one loop step */
 }
 /* Pills, like the template: blank shapes with a soft shadow, and the real tags among them.
    The shadow is an owner-approved exception to the flat-surface rule, on the blank surface only. */
@@ -1637,47 +1638,41 @@ section[tabindex="-1"]:focus {
 .dark .edu-pill__ring {
   border-color: hsl(5 65% 60%);
 }
-/* The label keeps the tag at its natural width; its text is only on view while active.
-   It slides in at full colour once the fill is solid, so visible text is always at full contrast. */
+/* The label sets the tag's natural width. Its text is always on view (the rows stay readable);
+   only the colours change when the tag is active. */
 .edu-pill__label {
   position: relative;
   display: block;
   height: 100%;
-  overflow: hidden;
   padding: 0 1.25rem;
-  border-radius: inherit;
   white-space: nowrap;
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: var(--pill-h);
-  color: hsl(var(--background));
-}
-.edu-pill__text {
-  display: block;
-  transform: translateY(110%);
-  transition: transform 0.2s var(--ease-out-expo);
+  color: hsl(var(--foreground));
+  transition: color 0.3s linear;
 }
 .edu-pill__bg,
 .edu-pill__fill,
 .edu-pill__ring {
-  transition: opacity 0.3s linear 0.2s; /* leaving: the text goes first, then the fill */
+  transition: opacity 0.3s linear;
 }
-.edu-pill[data-active] .edu-pill__text {
-  transform: none;
-  transition: transform 0.45s var(--ease-out-expo) 0.3s; /* arriving: the fill first, then the text */
+.edu-pill[data-active] .edu-pill__label {
+  color: hsl(var(--background));
 }
 .edu-pill[data-active] .edu-pill__fill,
 .edu-pill[data-active] .edu-pill__ring {
   opacity: 1;
-  transition-delay: 0s;
 }
 .edu-pill[data-active] .edu-pill__bg {
   opacity: 0;
-  transition-delay: 0s;
 }
 @media (min-width: 768px) {
   .edu-rows {
-    gap: 1rem;
+    gap: 1.125rem;
+  }
+  .edu-set {
+    --pill-gap: 1.125rem;
   }
   .edu-pill {
     --pill-h: 3.25rem;

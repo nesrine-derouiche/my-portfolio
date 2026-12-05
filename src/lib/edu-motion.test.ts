@@ -74,8 +74,8 @@ describe("Education coursework loop", () => {
   // Layout model of a set at two widths (sizes from index.css; tag width estimated from its length)
   const NAMES = ["Software Engineering", "Software Architecture", "Full-Stack Development", "Mobile Application Development", "AI for Mobile Systems", "DevOps and Cloud Computing", "Database Systems", "UI/UX Design"];
   const layouts = [
-    { label: "1440", width: 1440, unit: 20, pad: 24, ch: 8.6, gap: 12 },
-    { label: "360", width: 360, unit: 16, pad: 20, ch: 7.6, gap: 12 },
+    { label: "1440", width: 1440, unit: 20, pad: 24, ch: 8.6, gap: 18 },
+    { label: "360", width: 360, unit: 16, pad: 20, ch: 7.6, gap: 16 },
   ];
   const setOf = (row: (typeof ROWS)[number], l: (typeof layouts)[number]) => {
     let x = 0;
