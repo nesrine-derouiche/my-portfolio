@@ -10,6 +10,7 @@ import { scrollToTarget, jumpToSection, SECTION_LINKS } from "@/lib/scroll";
 // Source: CV header only (AUDIT.md §9). Same accessible names as the Contact section.
 const NAME = "Nesrine Derouiche";
 const NAME_WORDS = NAME.split(" ");
+const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
 const EXTERNAL = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/nesrine-derouiche/" },
@@ -68,7 +69,8 @@ export function Footer() {
     ({ motion }) => {
       const el = footer.current;
       const nameEl = name.current;
-      if (!el || !nameEl || !motion) return;
+      // Fine hovering pointer and motion only. Touch, reduced motion and no JS keep the plain name.
+      if (!el || !nameEl || !motion || !window.matchMedia(FINE_POINTER).matches) return;
       el.dataset.nameFx = "on";
       const letters = gsap.utils.toArray<HTMLElement>("[data-letter]", nameEl);
       const scale = letters.map(() => 1);
