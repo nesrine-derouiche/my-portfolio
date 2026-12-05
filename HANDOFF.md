@@ -391,10 +391,62 @@ Each description says only what the issuer's public course page (or the certific
 
 ### Notes
 
-- **Education contrast, dark (pre-existing):** at 390 px in the dark theme, axe flags `Education.tsx:53`, where #d9564a on #201d1d gives 4.28:1. It is the same on `c7a6554`, before this work, so it was left alone. Say if you want it fixed.
+- **Education contrast, dark (pre-existing):** at 390 px in the dark theme, axe flagged `Education.tsx:53`, where #d9564a on #201d1d gives 4.28:1. Fixed on 2026-12-05 in the Education rebuild (see that section).
 - **File permissions:** seven certificate PNGs (AWS, the three Hedera files, the three NVIDIA files) are mode 600 (owner-only). The build copies them as they are, so some hosts may refuse to serve them. A `chmod 644` before deploying avoids that.
 
+## Education: scroll light-up and coursework tag wave (2026-12-05, branch feat/motion-enhancement, not merged)
+
+The interaction is taken from the reference video (`Screen Recording 2026-12-05 at 7.56.14 PM.mov`); `AUDIT-EDUCATION.md` describes what it does and what was rebuilt. The two reference screenshots named in the brief were not attached, so the layout notes come from the video. Content is unchanged: ESPRIT School of Engineering, Engineering Degree, Computer Science, Sep 2022 – Present, Ariana, Tunisia, and the eight courses in the same order.
+
+- **Institution link:** the name itself links to https://www.esprit.tn (new tab; accessible name "ESPRIT School of Engineering (opens in a new tab)"), with the underline draw and the site focus ring. The separate "esprit.tn" link is gone.
+- **Date line:** "Sep 2022 – Present · Ariana, Tunisia", all coral. In dark mode the shared coral is 4.27:1 on this section's ground, which was the pre-existing axe failure noted under Certifications. This line now uses `hsl(5 65% 60%)` in dark mode (4.70:1), so that failure is fixed. Light mode is unchanged (#b13125, 5.54:1).
+- **Light-up** (`src/lib/edu-motion.ts`, `wordOpacity`): the degree line and the "Relevant coursework" label, 6 words in one sequence.
+  - Each word goes from 0.68 to full ink with a soft edge 1.5 words wide.
+  - Scrubbed with 0.6 s smoothing and reversible. Opacity only.
+  - Screen readers get one `sr-only` string per line; the word spans are `aria-hidden`.
+  - The institution link is never dimmed.
+- **Tag wave** (`tagState`): a staggered rise of up to 16 px, scale from 0.96 to 1, and opacity from 0.68 to 1.
+  - Scrubbed straight to scroll (`scrub: true`), so it never trails the scroll position.
+  - Transform and opacity only, so the list keeps its size.
+  - Hover, for fine pointers only: lift by 2 px (the `translate` property, which adds to the wave's transform) and a coral border. Touch gets no hover.
+  - Tags have no focus stops.
+- **Reduced motion:** no inline styles; everything at full ink and in place.
+- **Removed:** the old timed chip entrance and the block's fade-in. Both started from opacity 0, which the brief rules out (text must meet AA at every point).
+- **Commits:** there is no separate "responsive, reduced-motion and touch fallbacks" commit. The reduced-motion guard and the fine-pointer-only hover are part of the light-up and tag commits, and the responsive checks needed no change. I didn't make an empty commit.
+- **Tools:** no new skill, MCP server or package.
+
+### Results (Chromium, production build)
+
+- **Contrast,** lowest measured in the section at the start (dim), middle and end (lit) of the light-up:
+  - light: 5.11 dim (faded words and tags) and 5.54 lit (coral date line);
+  - dark: 4.70 (coral date line) at every stage. The dim words are 7.51 and full ink is 14.87 (from the tokens).
+  - No failures at 1440 or 390.
+- **axe:** 0 violations at 1440 and 390, light and dark.
+- **Fit** at 360, 390, 768, 1024, 1280, 1440 and 844x390, both themes: no horizontal overflow, no clipped text, no overlapping tags, and every word fully lit at the end. At 360 the degree line wraps to 2 lines and both lines light up.
+- **Tag rows:** 2 at 1440, 3 from 768 to 1280 and at 844x390, 7 at 360 and 390 (see the open question).
+- **Forward and reverse** at 7 scroll positions (1440): identical word and tag states. Desktop hover gives `translate: 0px -2px` and a coral border.
+- **Touch (390, emulated swipes):**
+  - 943 px scrolled over 328 frames;
+  - the first tag's offset never moves backwards while scrolling down, and its largest step is 4.97 px per frame;
+  - frames average 16.67 ms (worst 16.8 ms, none over 20 ms);
+  - a tap gives no hover.
+- **Frame timing at 1440,** wheel scroll down and up through the section, 3 runs per theme:
+  - average 16.78 ms, p95 16.7–16.8 ms;
+  - 1–2 frames over 20 ms per run (worst 33–50 ms);
+  - CLS 0.
+- **Reduced motion (1440, 390):** 0 styled elements, opacity 1, transform none.
+- **Lighthouse 12, 3 runs each:**
+  - mobile: performance 97/96/96, accessibility 100, LCP 2.1 s, CLS 0.001 (the hero lede is still the LCP element);
+  - desktop: performance 100, accessibility 100, LCP 0.5 s.
+- **Tests:** vitest 164 passed (12 new). Typecheck clean. Lint shows only the 3 baseline errors. Build OK.
+- **Firefox:** check 32 was added to `qa/firefox-check.mjs` and QA-FIREFOX.md. It has not been run in Firefox.
+- **QA files (not committed):** script `qa/edu-check.mjs`; recordings `qa/edu-shots/edu-{light,dark}.webm` (1440) and `edu-mobile-light.webm` (390, touch); screenshots `qa/edu-shots/fit-*`.
+
 ## Open questions for the owner
+
+- **Education tag rows on phones:** the brief asks for 2–3 rows on mobile, but the course names are too long for that at 360–390 px. Each tag is 170–240 px wide, so most rows hold one tag (7 rows at 360). Shrinking the tags to 14 px saved only one row at 390, so they keep the Skills chip size. Two or three rows would need shorter names or a different treatment (for example a two-column list). Say which you prefer.
+- **Education date colour:** the date line is now all coral, like the brief. In Experience only the dates are coral. Should they match?
+- **Education link in the nav:** should the ESPRIT link also appear in the nav? It is not there now.
 
 - **Certifications, title-based descriptions:** both Bal des Projets attestations and the video-game award are described only from their titles. Send any text you want used.
 - **Fundamentals of Deep Learning date:** the certificate prints no date, so none is shown. Give one if it should appear.
