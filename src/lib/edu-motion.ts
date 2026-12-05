@@ -20,21 +20,28 @@ export function litOpacity(i: number, n: number, p: number): number {
 }
 
 /**
- * Coursework rows (AUDIT-EDUCATION.md): the eight real tags split 3 / 3 / 2 in their order,
- * each row's set repeated so it always covers the row. Rows drift on time, alternate direction,
- * and scroll speeds them up and sets their direction.
+ * Coursework rows (AUDIT-EDUCATION.md): like the template, each row is a sequence of pills. Most
+ * are blank shapes (fixed widths, no text); the eight real tags sit among them, 3 / 3 / 2 in their
+ * order, and show their text only while they cross the centre of their row. Every real tag has at
+ * least one blank of 12rem or more (or two smaller ones) on each side, so two real tags are always
+ * further apart than the active zone and at most two can show text at once.
  */
-export const ROWS = [[0, 1, 2], [3, 4, 5], [6, 7]] as const;
-/** Copies of each row's set; the narrowest set (2 tags) still covers 1920 px plus one set. */
-export const COPIES = 8;
+export type Blank = "s" | "m" | "l" | "xl";
+/** Blank pill widths, rem (scaled by 1.25 from 768 px in CSS). */
+export const BLANK_REM: Record<Blank, number> = { s: 5, m: 8, l: 12, xl: 16 };
+export const ROWS: readonly (readonly (number | Blank)[])[] = [
+  [0, "m", "s", 1, "l", 2, "xl", "m"],
+  ["s", 3, "l", "m", 4, "xl", 5, "m"],
+  [6, "xl", "s", "l", 7, "m", "l", "s"],
+];
+/** Copies of each row's set; the narrowest set still covers 1920 px plus one set. */
+export const COPIES = 3;
 /** Idle drift per row, px/s (about 13% under round 2: the template drifts at 19–32 px/s). */
 export const ROW_SPEED = [19, 24, 16] as const;
 /** Base direction per row: 1 moves left, −1 moves right. */
 export const ROW_DIR = [1, -1, 1] as const;
 /** Fastest a row ever moves, even during a fast scroll, px/s. */
 export const MAX_SPEED = 60;
-/** Lowest tag opacity (row edges); 0.68 of ink keeps tag text above AA. */
-export const TAG_MIN = 0.68;
 
 /** Offset within one set: the row translates by −wrap(offset), so a wrap lands on an identical copy. */
 export function wrap(offset: number, setWidth: number): number {
@@ -52,9 +59,12 @@ export function easeSpeed(current: number, target: number, dt: number): number {
   return current + (target - current) * (1 - Math.exp(-dt / 0.35));
 }
 
-/** Emphasis of a tag whose centre is at x in a row of the given width: 1 in the centre band, 0 at the edges. */
-export function emphasis(x: number, width: number): number {
-  const d = Math.abs(x - width / 2) / (width / 2);
-  const t = clamp01((d - 0.3) / 0.45);
-  return round(1 - t * t * (3 - 2 * t));
+/** Half-width of the active zone at the centre of a row of the given width, px. */
+export function activeHalf(width: number): number {
+  return Math.min(260, Math.max(130, width * 0.18));
+}
+
+/** A real tag is active (shows its text) while its centre is inside the zone at the row centre. */
+export function isActive(x: number, width: number): boolean {
+  return Math.abs(x - width / 2) < activeHalf(width);
 }

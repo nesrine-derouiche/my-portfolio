@@ -73,9 +73,14 @@ describe("Education motion", () => {
     expect(rows.getAttribute("aria-hidden")).toBe("true");
     const pills = [...container.querySelectorAll("[data-pill]")];
     for (const p of pills) expect(p.closest("[aria-hidden='true']")).toBe(rows);
-    // one set per row holds the real tags in order; the rest are repeats of it
-    const firstSets = [...rows.querySelectorAll("[data-track]")].map((t) => [...t.firstElementChild!.children].map((c) => c.textContent));
+    // blank pills carry no text; one set per row holds the real tags in order, the rest repeat it
+    const blanks = rows.querySelectorAll("[data-blank]");
+    expect(blanks.length).toBeGreaterThan(0);
+    for (const b of blanks) expect(b.textContent).toBe("");
+    const firstSets = [...rows.querySelectorAll("[data-track]")].map((t) => [...t.firstElementChild!.querySelectorAll("[data-tag]")].map((c) => c.textContent));
     expect(firstSets.flat()).toEqual(COURSEWORK);
+    // only real tags carry text, and none is active before the loop has measured a row
+    for (const p of pills) expect(p.textContent === "" ? p.hasAttribute("data-blank") : p.hasAttribute("data-tag")).toBe(true);
     expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(COURSEWORK);
     expect(rows.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
   });
@@ -92,7 +97,8 @@ describe("Education motion", () => {
     mockMedia({ fine: true, reduce: true });
     const { container } = render(<Education />);
     const els = container.querySelectorAll("[data-lit], [data-chip], [data-track], [data-pill]");
-    expect(els.length).toBe(33 + 8 + 3 + 8 * 8);
+    expect(els.length).toBe(33 + 8 + 3 + 3 * 24);
+    expect(container.querySelector("[data-active]")).toBeNull();
     for (const e of els) expect(e.getAttribute("style")).toBeNull();
     expect(container.querySelector("#education")!.hasAttribute("data-loop")).toBe(false);
   });

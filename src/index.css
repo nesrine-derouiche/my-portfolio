@@ -1576,7 +1576,8 @@ section[tabindex="-1"]:focus {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
+  padding: 0.5rem 0; /* room for the ring and shadow inside the clip */
   overflow: hidden; /* rows never widen the page */
   contain: paint;
 }
@@ -1591,36 +1592,99 @@ section[tabindex="-1"]:focus {
   gap: 0.75rem;
   padding-right: 0.75rem; /* one gap after the set, so a set's width is exactly one loop step */
 }
+/* Pills, like the template: blank shapes with a soft shadow, and the real tags among them.
+   The shadow is an owner-approved exception to the flat-surface rule, on the blank surface only. */
 .edu-pill {
+  --pill-h: 2.75rem;
+  --pill-unit: 1rem;
+  --pill-shadow: 0 2px 6px hsl(0 10% 15% / 0.08), 0 1px 2px hsl(0 10% 15% / 0.06);
   position: relative;
   flex-shrink: 0;
-  white-space: nowrap;
-  border: 1px solid hsl(var(--foreground) / 0.15);
+  height: var(--pill-h);
   border-radius: 999px;
-  padding: 0.6rem 1.25rem;
-  font-size: 1rem;
-  font-weight: 500;
-  color: hsl(var(--foreground));
-  opacity: 0.68;
+}
+.dark .edu-pill {
+  --pill-shadow: 0 2px 6px rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.edu-pill--s { width: calc(5 * var(--pill-unit)); }
+.edu-pill--m { width: calc(8 * var(--pill-unit)); }
+.edu-pill--l { width: calc(12 * var(--pill-unit)); }
+.edu-pill--xl { width: calc(16 * var(--pill-unit)); }
+.edu-pill__bg,
+.edu-pill__fill,
+.edu-pill__ring {
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* Neutral surface and soft shadow: every blank pill, and a real tag while inactive */
+.edu-pill__bg {
+  inset: 0;
+  background: hsl(var(--card));
+  box-shadow: var(--pill-shadow);
+}
+/* Active real tag: solid ink (light) or blush (dark) fill, text in the ground colour, coral ring */
+.edu-pill__fill {
+  inset: 0;
+  background: hsl(var(--foreground));
+  opacity: 0;
+}
+.edu-pill__ring {
+  inset: -4px;
+  border: 1.5px solid hsl(var(--primary-text));
+  opacity: 0;
+}
+.dark .edu-pill__ring {
+  border-color: hsl(5 65% 60%);
+}
+/* The label keeps the tag at its natural width; its text is only on view while active.
+   It slides in at full colour once the fill is solid, so visible text is always at full contrast. */
+.edu-pill__label {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  padding: 0 1.25rem;
+  border-radius: inherit;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: var(--pill-h);
+  color: hsl(var(--background));
+}
+.edu-pill__text {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 0.2s var(--ease-out-expo);
+}
+.edu-pill__bg,
+.edu-pill__fill,
+.edu-pill__ring {
+  transition: opacity 0.3s linear 0.2s; /* leaving: the text goes first, then the fill */
+}
+.edu-pill[data-active] .edu-pill__text {
+  transform: none;
+  transition: transform 0.45s var(--ease-out-expo) 0.3s; /* arriving: the fill first, then the text */
+}
+.edu-pill[data-active] .edu-pill__fill,
+.edu-pill[data-active] .edu-pill__ring {
+  opacity: 1;
+  transition-delay: 0s;
+}
+.edu-pill[data-active] .edu-pill__bg {
+  opacity: 0;
+  transition-delay: 0s;
 }
 @media (min-width: 768px) {
   .edu-rows {
     gap: 1rem;
   }
   .edu-pill {
-    padding: 0.75rem 1.5rem;
-    font-size: 1.125rem;
+    --pill-h: 3.25rem;
+    --pill-unit: 1.25rem;
   }
-}
-/* Lit in the centre of the row: a coral ring fades in (opacity only) */
-.edu-pill__ring {
-  position: absolute;
-  inset: -1px;
-  border: 1.5px solid hsl(var(--primary-text));
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
-}
-.dark .edu-pill__ring {
-  border-color: hsl(5 65% 60%);
+  .edu-pill__label {
+    padding: 0 1.5rem;
+    font-size: 1.0625rem;
+  }
 }
