@@ -99,6 +99,17 @@ describe("Education motion", () => {
     expect(rows.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
   });
 
+  it("the loop never hides a pill: no inline opacity, visibility or display on any pill, real tags always carry their name", () => {
+    mockMedia({ fine: true, reduce: false });
+    const { container } = render(<Education />);
+    for (const p of container.querySelectorAll<HTMLElement>("[data-pill], [data-pill] *")) {
+      expect(p.style.opacity).toBe("");
+      expect(p.style.visibility).toBe("");
+      expect(p.style.display).toBe("");
+    }
+    for (const t of container.querySelectorAll("[data-tag]")) expect(COURSEWORK).toContain(t.textContent);
+  });
+
   it("has no pause control and adds no focus stops beyond the institution link", () => {
     mockMedia({ fine: true, reduce: false });
     const { container } = render(<Education />);
