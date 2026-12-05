@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { scrollToTarget, jumpToSection, SECTION_LINKS } from "@/lib/scroll";
 
 // Source: CV header only (AUDIT.md §9). Same accessible names as the Contact section.
+const NAME = "Nesrine Derouiche";
+const NAME_WORDS = NAME.split(" ");
+
 const EXTERNAL = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/nesrine-derouiche/" },
   { label: "GitHub", href: "https://github.com/nesrine-derouiche" },
@@ -19,6 +22,7 @@ export function Footer() {
     setLinks(SECTION_LINKS.filter(({ href }) => document.querySelector(href)));
   }, []);
   const footer = useRef<HTMLElement>(null);
+  const name = useRef<HTMLParagraphElement>(null);
   const [pastHero, setPastHero] = useState(false);
   const [inFooter, setInFooter] = useState(false);
   const [scrollingUp, setScrollingUp] = useState(false);
@@ -58,8 +62,25 @@ export function Footer() {
   return (
     <footer ref={footer} className="bg-foreground text-background">
       <div className="container mx-auto px-4 pb-10 pt-20 md:pt-32">
-        {/* The name returns at full width */}
-        <p className="font-display text-[clamp(2.5rem,11vw,10rem)] leading-[1.05] tracking-tight">Nesrine Derouiche</p>
+        {/* The name returns at full width. The plain text is what everyone reads (and all that shows
+            without the effect); the per-letter layer is a visual copy only, aria-hidden. */}
+        <p ref={name} className="footer-name font-display text-[clamp(2.5rem,11vw,10rem)] leading-[1.05] tracking-tight">
+          <span className="footer-name__plain">{NAME}</span>
+          <span className="footer-name__letters" aria-hidden="true">
+            {NAME_WORDS.map((w, wi) => (
+              <span key={wi}>
+                <span className="footer-name__word">
+                  {[...w].map((ch, ci) => (
+                    <span key={ci} data-letter className="footer-name__letter">
+                      {ch}
+                    </span>
+                  ))}
+                </span>
+                {wi < NAME_WORDS.length - 1 ? " " : ""}
+              </span>
+            ))}
+          </span>
+        </p>
 
         <div className="mt-16 grid grid-cols-1 gap-10 md:grid-cols-2">
           <nav aria-label="Footer">
