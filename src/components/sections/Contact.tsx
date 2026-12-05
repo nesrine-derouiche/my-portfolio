@@ -16,7 +16,6 @@ const AVAILABILITY = [
 const EXTERNAL = [
   { label: "LinkedIn", text: "linkedin.com/in/nesrine-derouiche", href: "https://www.linkedin.com/in/nesrine-derouiche/" },
   { label: "GitHub", text: "github.com/nesrine-derouiche", href: "https://github.com/nesrine-derouiche" },
-  { label: "Portfolio", text: "nesrine-derouiche.is-a.dev", href: "https://nesrine-derouiche.is-a.dev/" },
 ];
 
 /*
