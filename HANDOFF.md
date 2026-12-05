@@ -506,12 +506,54 @@ Owner adjustments after round 4; everything else is unchanged.
 
 **Results (Chromium, production build):** all 7 sizes x 2 themes pass (no hidden pill, no overflow, overlap or clipped tag, one accent hue only); reduced motion shows the static list. Speeds 19.0 / 24.0 / 16.0 px/s at 1440 and 19.1 / 24.2 / 16.1 at 390, seamless wrap. axe 0 at 1440 and 390, both themes. Touch: vertical swipe scrolls the page, horizontal scrolls nothing. Frame timing: desktop average 16.67 ms, worst 16.8 ms; mobile 390 at 4x CPU, idle loop worst 16.8 ms, scroll average 16.86 ms with one 33.3 ms frame (p95 16.8 ms). Lighthouse x3: mobile 96 / 96 / 97, desktop 100 x3, accessibility 100, LCP 2.1 s mobile and 0.5–0.6 s desktop. Vitest 170 passed (the active-zone tests were removed with that logic), typecheck clean, lint at the baseline, build OK. Firefox check 32 updated, not run in Firefox. Screenshots and recordings: `qa/edu-shots/r5-*` (not committed).
 
+## Footer: Halden-style letter interaction on the name (2026-12-06, branch feat/motion-enhancement, not merged)
+
+Reference analysis: `AUDIT-FOOTER.md`. The template bolds letters on a variable font (weight 600 → 850, smooth falloff over about 0.87 em, settled about 0.6 s after leaving). We took the interaction system only. None of the template's letterforms, layout, colours, copy or code were used.
+
+**What it does:**
+- **Response:** with a fine hovering pointer, each letter of "Nesrine Derouiche" in the footer scales with the pointer's distance from its centre. The closest letter goes to 1.12; neighbours fall off on a smoothstep curve and reach rest at 0.9 em. That is about 1.08–1.09 for the letters next to it at 1440.
+- **Easing:** letters move 15% of the remaining way per frame (frame-rate independent). When the pointer leaves the footer they return to rest in 0.59 s (measured), with an ease-out. Re-entry continues from the current scale, with no jump.
+- **Scale, not weight:** the site loads Fraunces only at 300, 400 and 500, and weight changes glyph widths. Scale is transform-only, so the name never reflows. Each letter scales around 50% / 70% of its box.
+- **Colour:** none. Ink stays ink (blush on the footer's ink ground). This is an open question.
+- **Accessibility:** the plain name stays as one text string, read once as "Nesrine Derouiche". The per-letter layer is aria-hidden and only shown while the effect is on. No focus stop is added.
+- **Fallbacks:** touch, reduced motion and no JS show today's plain name with no split. A CSS media guard keeps the plain name on touch and reduced motion.
+- **Performance:** the loop runs on the GSAP ticker only while a letter is moving and the footer is on screen, and stops when everything is at rest. Layout is read in pointer and scroll handlers; the frame loop only writes transforms.
+- **Scope:** the footer links, social links and copyright line are untouched.
+
+**Commits:** f834e86 audit; b6d5af7 letter split with accessible name; d461738 pointer-distance response with easing and settle; 109f816 touch, reduced-motion and no-JS fallbacks; 8f133dc tests and verification; then this HANDOFF commit.
+
+**Tools:** no new skill, MCP server or package.
+
+### Results (Chromium, production build)
+
+- **Responsive,** at 360, 390, 768, 1024, 1440 and 844x390, light and dark, pointer on the 5th letter:
+  - the closest letter reaches 1.12 and its neighbours less;
+  - no horizontal overflow and no letter outside the footer or the screen;
+  - the footer links, social links and copyright keep their exact positions, and the name's height does not change.
+- **Touch (390) and reduced motion (1440):** no effect, the plain name, no letter layer.
+- **Settle:** the peak is 1.12. After leaving: 1.102 (0 ms), 1.028 (137 ms), 1.008 (273 ms), 1.002 (409 ms), 1 at 589 ms. After a fast sweep across the name and back, every letter is at 1 within 0.7 s.
+- **Frame timing,** pointer sweeping the name 4 times at 1440 (3 runs): average 16.67 ms, worst 16.8 ms, p95 16.8 ms.
+- **Contrast** (the colour does not change with scale): 12.56:1 in light mode, 15.71:1 in dark.
+- **axe:** 0 violations at 1440 and 390, light and dark, with the effect active. The accessible name is "Nesrine Derouiche".
+- **Lighthouse 12, 3 runs each:**
+  - mobile: performance 96 ×3, accessibility 100, LCP 2.1 s (the hero lede);
+  - desktop: performance 100 ×3, accessibility 100, LCP 0.5 s (the hero name). The hero still paints first.
+- **Build checks:** Vitest 181 passed. Typecheck clean. Lint at the baseline (12 problems: 3 errors, 9 warnings). Build OK.
+- **Firefox:** check 33 was added to `qa/firefox-check.mjs` and to QA-FIREFOX.md. Item 32 was also brought up to date with Education round 5. Neither has been run in Firefox.
+- **Noted, not from this change:** jumping straight to the bottom of the page records a layout shift of about 0.033 from the Certifications cards' text (`.cert-card__text`) settling. The footer adds none.
+- **QA files (not committed):**
+  - `qa/footer-check.mjs`;
+  - recordings `qa/footer-shots/1440-{light,dark}-sweep.webm` (rest, slow sweep, fast return, settle after leaving);
+  - screenshots `qa/footer-shots/{light,dark}-{size}-{rest,hover}.png` and `touch-390-rest.png`.
+
 ## Open questions for the owner
 
 - **Education, description terms:** do you confirm that ESPRIT covers machine learning, deep learning, computer vision, and ANN, CNN and RNN? The CV doesn't list them.
 - **Education, lighting:** should it stay centred (a tag lights as it crosses the middle of its row), or switch to scroll-driven?
 - **Education, shadow exception:** are you happy with the soft shadow on the blank pills?
 - **Education, unlit text at 3:1:** the dimmed letters are below the 4.5:1 body-text level until they light up (the readable copy for screen readers is full text). Say if you want the floor back at 4.5:1 (a subtler effect).
+- **Footer name, colour:** keep the scale only, or also shift the closest letter toward coral (one extra colour, within the palette)?
+- **Footer name, page heading:** should the same letter wave also apply to the hero name at the top of the page?
 - **Education link in the nav:** should the ESPRIT link also appear in the nav? It is not there now.
 
 - **Certifications, title-based descriptions:** both Bal des Projets attestations and the video-game award are described only from their titles. Send any text you want used.
