@@ -31,7 +31,12 @@ describe("Education content", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toContain("noopener");
     expect(screen.queryByText("esprit.tn")).toBeNull();
-    expect(container.querySelector(".edu-meta")!.textContent).toBe("Sep 2022 – Present·Ariana, Tunisia");
+    const date = container.querySelector(".edu-meta")!;
+    expect(date.textContent).toBe("Sep 2022 – Present");
+    expect(date.nextElementSibling!.textContent).toBe("Ariana, Tunisia");
+    // DOM order is the reading order: name, subtitle, date, location, coursework label, tags
+    const order = ["h3 a", "[data-degree]", ".edu-meta", ".edu-meta + p", "#coursework-title", "[data-coursework]"].map((q) => container.querySelector(q)!);
+    for (let i = 1; i < order.length; i++) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const list = screen.getByRole("list", { name: "Relevant coursework" });
     expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual(COURSEWORK);
     // Tags have no action, so no focus stops
