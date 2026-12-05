@@ -10,6 +10,10 @@ beforeAll(() => {
   window.scrollTo = (() => {}) as typeof window.scrollTo;
 });
 
+const DESC =
+  "I trained in full-stack and mobile engineering with an artificial intelligence focus: machine learning, deep learning, computer vision, ANN, CNN and RNN, plus iOS, Android and UI/UX design.";
+const DESC_LETTERS = DESC.replace(/ /g, "").length;
+
 const COURSEWORK = [
   "Software Engineering",
   "Software Architecture",
@@ -34,8 +38,8 @@ describe("Education content", () => {
     const date = container.querySelector(".edu-meta")!;
     expect(date.textContent).toBe("Sep 2022 – Present");
     expect(date.nextElementSibling!.textContent).toBe("Ariana, Tunisia");
-    // DOM order is the reading order: name, subtitle, date, location, coursework label, tags
-    const order = ["h3 a", "[data-degree]", ".edu-meta", ".edu-meta + p", "#coursework-title", "[data-coursework]"].map((q) => container.querySelector(q)!);
+    // DOM order is the reading order: name, subtitle, description, date, location, coursework label, tags
+    const order = ["h3 a", "[data-degree]", "[data-desc]", ".edu-meta", ".edu-meta + p", "#coursework-title", "[data-coursework]"].map((q) => container.querySelector(q)!);
     for (let i = 1; i < order.length; i++) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const list = screen.getByRole("list", { name: "Relevant coursework" });
     expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual(COURSEWORK);
@@ -48,8 +52,17 @@ describe("Education content", () => {
     const { container } = render(<Education />);
     const degree = container.querySelector("[data-degree]")!;
     expect(degree.querySelector(".sr-only")!.textContent).toBe("Engineering Degree, Computer Science");
-    const lit = [...container.querySelectorAll("[data-lit]")];
+    const lit = [...degree.querySelectorAll("[data-lit]")];
     expect(lit.map((l) => l.textContent).join("")).toBe("EngineeringDegree,ComputerScience");
+    // the description: one unbroken string for screen readers, letters only in the hidden layer
+    const desc = container.querySelector("[data-desc]")!;
+    expect(desc.querySelector(".sr-only")!.textContent).toBe(DESC);
+    expect([...desc.querySelectorAll("[data-lit]")].map((l) => l.textContent).join("")).toBe(DESC.replace(/ /g, ""));
+    expect(desc.querySelector("[data-lit]")!.closest("[aria-hidden='true']")).not.toBeNull();
+    expect(desc.textContent).not.toMatch(/\b(she|her|Nesrine)\b/); // first person only
+    // both lit lines use the same light-up; the institution name is never split or lit
+    expect(container.querySelectorAll("[data-litline]")).toHaveLength(2);
+    expect(container.querySelector("h3 [data-lit]")).toBeNull();
     for (const w of lit) expect(w.closest("[aria-hidden='true']")).not.toBeNull();
   });
 });
@@ -97,7 +110,7 @@ describe("Education motion", () => {
     mockMedia({ fine: true, reduce: true });
     const { container } = render(<Education />);
     const els = container.querySelectorAll("[data-lit], [data-chip], [data-track], [data-pill]");
-    expect(els.length).toBe(33 + 8 + 3 + 3 * 24);
+    expect(els.length).toBe(33 + DESC_LETTERS + 8 + 3 + 3 * 24);
     expect(container.querySelector("[data-active]")).toBeNull();
     for (const e of els) expect(e.getAttribute("style")).toBeNull();
     expect(container.querySelector("#education")!.hasAttribute("data-loop")).toBe(false);
