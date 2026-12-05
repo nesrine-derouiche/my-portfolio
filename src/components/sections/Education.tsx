@@ -97,7 +97,7 @@ export function Education() {
     if (!el || !wrapEl || !motion) return; // reduced motion: the static list only
     el.dataset.loop = "on";
     const tracks = gsap.utils.toArray<HTMLElement>("[data-track]", el);
-    type Pill = { el: HTMLElement; mid: number; on: boolean };
+    type Pill = { el: HTMLElement; mid: number; half: number; on: boolean };
     let rows: { track: HTMLElement; set: number; pills: Pill[]; offset: number; v: number }[] = [];
     let width = 0;
     const measure = () => {
@@ -109,6 +109,7 @@ export function Education() {
         const pills = [...track.querySelectorAll<HTMLElement>("[data-tag]")].map((p) => ({
           el: p,
           mid: p.offsetLeft + p.offsetWidth / 2,
+          half: p.offsetWidth / 2,
           on: p.hasAttribute("data-active"),
         }));
         return { track, set, pills, offset: prev?.offset ?? set * 0.37 * r, v: prev?.v ?? 0 };
@@ -126,7 +127,7 @@ export function Education() {
         row.track.style.transform = `translate3d(${x}px, 0, 0)`;
         // a real tag shows its text while it crosses the centre; the CSS transition does the change
         for (const p of row.pills) {
-          const on = isActive(p.mid + x, width);
+          const on = isActive(p.mid + x, width, p.half);
           if (on === p.on) continue;
           p.on = on;
           p.el.toggleAttribute("data-active", on);

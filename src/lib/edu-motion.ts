@@ -64,7 +64,10 @@ export function activeHalf(width: number): number {
   return Math.min(260, Math.max(130, width * 0.18));
 }
 
-/** A real tag is active (shows its text) while its centre is inside the zone at the row centre. */
-export function isActive(x: number, width: number): boolean {
-  return Math.abs(x - width / 2) < activeHalf(width);
+/**
+ * A real tag is active (shows its text) while its centre is inside the zone at the row centre and
+ * the whole pill (half-width `half`) is on screen, so a name is never cut by the screen edge.
+ */
+export function isActive(x: number, width: number, half = 0): boolean {
+  return Math.abs(x - width / 2) < activeHalf(width) && x - half >= 0 && x + half <= width;
 }

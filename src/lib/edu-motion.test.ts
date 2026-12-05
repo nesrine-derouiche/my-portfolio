@@ -79,10 +79,10 @@ describe("Education coursework loop", () => {
   ];
   const setOf = (row: (typeof ROWS)[number], l: (typeof layouts)[number]) => {
     let x = 0;
-    const tags: { i: number; mid: number }[] = [];
+    const tags: { i: number; mid: number; half: number }[] = [];
     for (const item of row) {
       const w = typeof item === "number" ? NAMES[item].length * l.ch + 2 * l.pad : BLANK_REM[item] * l.unit;
-      if (typeof item === "number") tags.push({ i: item, mid: x + w / 2 });
+      if (typeof item === "number") tags.push({ i: item, mid: x + w / 2, half: w / 2 });
       x += w + l.gap;
     }
     return { set: x, tags };
@@ -94,7 +94,8 @@ describe("Education coursework loop", () => {
       const seen = new Set<number>();
       for (let offset = 0; offset < set; offset += 1) {
         const x = -wrap(offset, set);
-        const on = Array.from({ length: COPIES }, (_, c) => tags.map((t) => ({ i: t.i, cx: t.mid + c * set + x }))).flat().filter((t) => isActive(t.cx, l.width));
+        const on = Array.from({ length: COPIES }, (_, c) => tags.map((t) => ({ i: t.i, half: t.half, cx: t.mid + c * set + x }))).flat().filter((t) => isActive(t.cx, l.width, t.half));
+        for (const t of on) expect(t.cx - t.half >= 0 && t.cx + t.half <= l.width).toBe(true); // never cut by the screen edge
         expect(on.length).toBeLessThanOrEqual(2);
         on.forEach((t) => seen.add(t.i));
       }
@@ -107,6 +108,7 @@ describe("Education coursework loop", () => {
     expect(isActive(0, 1440)).toBe(false);
     expect(isActive(1440, 1440)).toBe(false);
     expect(isActive(180, 360)).toBe(true);
+    expect(isActive(180, 360, 200)).toBe(false); // wider than the screen: never active half-cut
   });
 });
 
