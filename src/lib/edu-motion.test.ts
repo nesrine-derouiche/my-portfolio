@@ -132,6 +132,8 @@ const ratio = (a: number[], b: number[]) => {
   return (x + 0.05) / (y + 0.05);
 };
 
+const css = readFileSync(resolve(__dirname, "../index.css"), "utf8");
+
 describe("Education contrast", () => {
   const light = tokens.slice(tokens.indexOf(":root {"), tokens.indexOf(".dark {"));
   const dark = tokens.slice(tokens.indexOf(".dark {"));
@@ -144,7 +146,21 @@ describe("Education contrast", () => {
     const dim = fg.map((v, i) => DIM * v + (1 - DIM) * bg[i]);
     expect(ratio(dim, bg)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
-    // active coursework tag: text in the ground colour on a solid foreground fill
-    expect(ratio(rgb(hslOf(block, "background")), fg)).toBeGreaterThanOrEqual(4.5);
+    // active coursework tag: blush text on the solid primary fill (same fill in both themes)
+    const blush = rgb(hslOf(block, block === light ? "background" : "foreground"));
+    expect(ratio(blush, rgb(hslOf(css, "pill-active")))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("Education accent", () => {
+  it("uses one accent only, the logo primary's hue (5), for pill fills and shadows", () => {
+    expect(hslOf(tokens, "brand-primary")).toEqual([5, 0.65, 0.57]); // the logo's #d95448
+    const block = css.slice(css.indexOf(".edu-pill {"), css.indexOf("@media (min-width: 768px)", css.indexOf(".edu-pill {")));
+    // every colour in the pill rules is the primary, its deepened fill, the blush/ink tokens or a neutral surface
+    const hsls = [...block.matchAll(/hsl\(((?:var\([^)]*\)|[^()])*)\)/g)].map((m) => m[1].trim());
+    for (const h of hsls) expect(h).toMatch(/^(var\(--brand-primary\)( \/ [\d.]+)?|var\(--pill-active\)|var\(--pill-active-text\)|var\(--foreground\)|0 0% 100%|0 6% 19%)$/);
+    expect(hslOf(css, "pill-active")[0]).toBe(5);
+    expect(block).not.toMatch(/rgb\(|#[0-9a-f]{3,6}\b|primary-text|__ring/i);
+    expect(block.match(/--pill-shadow:[^;]*/g)!.every((v) => v.includes("--brand-primary"))).toBe(true);
   });
 });

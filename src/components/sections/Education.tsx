@@ -224,7 +224,6 @@ export function Education() {
                       <span key={k} data-pill data-tag={item} className="edu-pill">
                         <span className="edu-pill__bg" />
                         <span className="edu-pill__fill" />
-                        <span className="edu-pill__ring" />
                         <span className="edu-pill__label">
                           {education.coursework[item]}
                         </span>
