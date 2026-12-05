@@ -550,14 +550,6 @@
   height: 1.15em;
   flex-shrink: 0;
 }
-.phone-copy-status {
-  position: absolute;
-  right: 0;
-  top: -1.6em;
-  white-space: nowrap;
-  font-size: clamp(10px, 3.5cqw, 12px);
-  font-weight: 600;
-}
 .phone-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1496,17 +1488,41 @@ section[tabindex="-1"]:focus {
 
 /* ---- Contact band + shared copy/press styles ----------------------------- */
 /* Copy confirmation fades/rises in; instant under reduced motion (tokens are 0ms) */
-.copy-status {
-  min-height: 1.75rem;
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity var(--dur-base) var(--ease-out-expo),
-    transform var(--dur-base) var(--ease-out-expo);
+/* Copy buttons confirm on the button itself: both labels share one grid cell, so the button
+   keeps the width of the wider one; they swap with a short fade and lift (none under reduced motion). */
+.copy-label {
+  display: inline-grid;
+  gap: inherit;
 }
-.copy-status[data-show="true"] {
+.copy-label__idle,
+.copy-label__done {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  transition:
+    opacity 200ms var(--ease-out-expo),
+    transform 200ms var(--ease-out-expo);
+}
+.copy-label__done,
+[data-copied] .copy-label__idle {
+  opacity: 0;
+  transform: translateY(0.25em);
+}
+[data-copied] .copy-label__idle {
+  transform: translateY(-0.25em);
+}
+[data-copied] .copy-label__done {
   opacity: 1;
   transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-label__idle,
+  .copy-label__done {
+    transition: none;
+    transform: none !important;
+  }
 }
 /* Button press (Phase 3): scale 0.97 while pressed, spring back on release. Works on touch
    (:active), off under reduced motion. Keeps the colour transitions the buttons already had. */

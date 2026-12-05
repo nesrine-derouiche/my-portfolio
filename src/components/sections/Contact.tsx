@@ -63,8 +63,7 @@ export function Contact() {
             <Magnetic>
               <CopyEmailButton
                 email={EMAIL}
-                className="min-h-14 rounded-full bg-[hsl(0_10%_10%)] px-8 py-3 text-[1.1875rem] font-bold text-[hsl(0_33%_92%)] transition-colors hover:bg-[hsl(0_10%_20%)]"
-                statusClassName="text-xl font-bold"
+                className="min-h-14 whitespace-nowrap rounded-full bg-[hsl(0_10%_10%)] px-8 py-3 text-[1.1875rem] font-bold text-[hsl(0_33%_92%)] transition-colors hover:bg-[hsl(0_10%_20%)]"
               />
             </Magnetic>
           </div>

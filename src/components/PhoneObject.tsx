@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { ArrowRight, Copy, Github, Globe, Linkedin, Mail } from "lucide-react";
+import { ArrowRight, Check, Copy, Github, Globe, Linkedin, Mail } from "lucide-react";
 import nesrineProfile from "/assets/nesrine-profile.png";
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { TiltCard } from "@/components/ui/tilt-card";
@@ -399,14 +399,9 @@ function PanelContent({ view }: { view: ViewId }) {
             </a>
             <CopyEmailButton
               email={EMAIL}
-              label={
-                <>
-                  <Copy aria-hidden="true" className="phone-row-icon" />
-                  <span className="sr-only">Copy email address</span>
-                </>
-              }
+              idle={<Copy aria-hidden="true" className="phone-row-icon" />}
+              done={<Check aria-hidden="true" className="phone-row-icon" />}
               className="phone-icon-button"
-              statusClassName="phone-copy-status"
             />
           </li>
           {[

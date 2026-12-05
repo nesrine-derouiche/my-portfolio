@@ -106,10 +106,12 @@ const runAll = async () => {
   await new Promise((r) => setTimeout(r, 120));
   gsap.globalTimeline.timeScale(1);
 };
-// The type column as assistive tech reads it: aria-hidden copies (the split identity words) left out.
+// The type column as assistive tech reads it: aria-hidden copies (the split identity words) left out,
+// and a button with an aria-label read as that label (the copy button).
 const heroText = () => {
   const copy = document.querySelector("[data-hero-type]")!.cloneNode(true) as HTMLElement;
   copy.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove());
+  copy.querySelectorAll("button[aria-label]").forEach((n) => (n.textContent = n.getAttribute("aria-label")));
   return copy.textContent!.replace(/\s+/g, " ").trim();
 };
 
