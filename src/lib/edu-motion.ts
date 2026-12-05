@@ -60,16 +60,3 @@ export function targetSpeed(row: number, scrollVelocity: number, scrollDir: numb
 export function easeSpeed(current: number, target: number, dt: number): number {
   return current + (target - current) * (1 - Math.exp(-dt / 0.35));
 }
-
-/** Half-width of the active zone at the centre of a row of the given width, px. */
-export function activeHalf(width: number): number {
-  return Math.min(260, Math.max(130, width * 0.18));
-}
-
-/**
- * A real tag is active (solid fill) while its centre is inside the zone at the row centre and
- * the whole pill (half-width `half`) is on screen, so a name is never cut by the screen edge.
- */
-export function isActive(x: number, width: number, half = 0): boolean {
-  return Math.abs(x - width / 2) < activeHalf(width) && x - half >= 0 && x + half <= width;
-}

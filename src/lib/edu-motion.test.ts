@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { BLANK_REM, COPIES, MAX_SPEED, ROWS, ROW_DIR, ROW_SPEED, easeSpeed, isActive, litLevel, targetSpeed, wrap } from "./edu-motion";
+import { BLANK_REM, COPIES, MAX_SPEED, ROWS, ROW_DIR, ROW_SPEED, easeSpeed, litLevel, targetSpeed, wrap } from "./edu-motion";
 
 const WORDS = 33; // characters in "Engineering Degree, Computer Science" without spaces
 const steps = Array.from({ length: 201 }, (_, k) => k / 200);
@@ -70,46 +70,6 @@ describe("Education coursework loop", () => {
     for (let i = 0; i < 120; i++) v = easeSpeed(v, -28, dt);
     expect(v).toBeCloseTo(-28, 0);
   });
-
-  // Layout model of a set at two widths (sizes from index.css; tag width estimated from its length)
-  const NAMES = ["Software Engineering", "Software Architecture", "Full-Stack Development", "Mobile Application Development", "AI for Mobile Systems", "DevOps and Cloud Computing", "Database Systems", "UI/UX Design"];
-  const layouts = [
-    { label: "1440", width: 1440, unit: 20, pad: 24, ch: 8.6, gap: 18 },
-    { label: "360", width: 360, unit: 16, pad: 20, ch: 7.6, gap: 16 },
-  ];
-  const setOf = (row: (typeof ROWS)[number], l: (typeof layouts)[number]) => {
-    let x = 0;
-    const tags: { i: number; mid: number; half: number }[] = [];
-    for (const item of row) {
-      const w = typeof item === "number" ? NAMES[item].length * l.ch + 2 * l.pad : BLANK_REM[item] * l.unit;
-      if (typeof item === "number") tags.push({ i: item, mid: x + w / 2, half: w / 2 });
-      x += w + l.gap;
-    }
-    return { set: x, tags };
-  };
-
-  it.each(layouts)("at $label px every real tag becomes active once per cycle, and never more than two at once", (l) => {
-    ROWS.forEach((row) => {
-      const { set, tags } = setOf(row, l);
-      const seen = new Set<number>();
-      for (let offset = 0; offset < set; offset += 1) {
-        const x = -wrap(offset, set);
-        const on = Array.from({ length: COPIES }, (_, c) => tags.map((t) => ({ i: t.i, half: t.half, cx: t.mid + c * set + x }))).flat().filter((t) => isActive(t.cx, l.width, t.half));
-        for (const t of on) expect(t.cx - t.half >= 0 && t.cx + t.half <= l.width).toBe(true); // never cut by the screen edge
-        expect(on.length).toBeLessThanOrEqual(2);
-        on.forEach((t) => seen.add(t.i));
-      }
-      expect([...seen].sort()).toEqual(tags.map((t) => t.i).sort());
-    });
-  });
-
-  it("the active zone is centred on the row", () => {
-    expect(isActive(720, 1440)).toBe(true);
-    expect(isActive(0, 1440)).toBe(false);
-    expect(isActive(1440, 1440)).toBe(false);
-    expect(isActive(180, 360)).toBe(true);
-    expect(isActive(180, 360, 200)).toBe(false); // wider than the screen: never active half-cut
-  });
 });
 
 // Contrast of the dim and lit states against the Education ground, from the theme tokens
@@ -140,36 +100,33 @@ describe("Education contrast", () => {
   it.each([
     ["light", light],
     ["dark", dark],
-  ])("before and after light-up states and the active tag meet AA (4.5:1) in %s mode", (_, block) => {
+  ])("light-up states and the coursework tags meet their contrast levels in %s mode", (_, block) => {
     const fg = rgb(hslOf(block, "foreground"));
     const bg = rgb(hslOf(block, "section-alt"));
-    // before state: the ink tint at the theme's floor (--lit-dim in index.css)
+    // before state: the light ink tint (--lit-dim in index.css), 3:1 (large-text AA), and lighter than round 4's 4.5:1 tint
     const scope = block === light ? css.slice(css.indexOf("#education {")) : css.slice(css.indexOf(".dark #education {"));
-    const num = (name: string) => +scope.match(new RegExp(`--${name}:\\s*([\\d.]+)`))![1];
-    const a = num("lit-dim");
+    const a = +scope.match(/--lit-dim:\s*([\d.]+)/)![1];
     const dim = fg.map((v, i) => a * v + (1 - a) * bg[i]);
-    expect(ratio(dim, bg)).toBeGreaterThanOrEqual(4.5);
-    // after state: full ink; worst case, the ground fully tinted by the shadow at its peak alpha
-    const logo = rgb(hslOf(tokens, "brand-primary"));
-    const sa = num("lit-shadow-a");
-    expect(sa).toBeGreaterThan(0);
-    expect(ratio(fg, bg.map((v, i) => sa * logo[i] + (1 - sa) * v))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(dim, bg)).toBeGreaterThanOrEqual(3);
+    expect(ratio(dim, bg)).toBeLessThan(4.5);
+    // after state: full ink, no shadow
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
-    // active coursework tag: blush text on the solid primary fill (same fill in both themes)
+    expect(css).not.toMatch(/text-shadow[^;]*brand-primary|--lit-shadow/);
+    // every real tag: blush text on the solid primary fill (same fill in both themes)
     const blush = rgb(hslOf(block, block === light ? "background" : "foreground"));
     expect(ratio(blush, rgb(hslOf(css, "pill-active")))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
 describe("Education accent", () => {
-  it("uses one accent only, the logo primary's hue (5), for pill fills and shadows", () => {
+  it("uses one accent only, the logo primary's hue (5), for every pill, with no shadows", () => {
     expect(hslOf(tokens, "brand-primary")).toEqual([5, 0.65, 0.57]); // the logo's #d95448
     const block = css.slice(css.indexOf(".edu-pill {"), css.indexOf("@media (min-width: 768px)", css.indexOf(".edu-pill {")));
-    // every colour in the pill rules is the primary, its deepened fill, the blush/ink tokens or a neutral surface
+    // every colour in the pill rules is the primary (blank tint), its deepened fill, or the blush token
     const hsls = [...block.matchAll(/hsl\(((?:var\([^)]*\)|[^()])*)\)/g)].map((m) => m[1].trim());
-    for (const h of hsls) expect(h).toMatch(/^(var\(--brand-primary\)( \/ [\d.]+)?|var\(--pill-active\)|var\(--pill-active-text\)|var\(--foreground\)|0 0% 100%|0 6% 19%)$/);
+    expect(hsls.length).toBeGreaterThan(0);
+    for (const h of hsls) expect(h).toMatch(/^(var\(--brand-primary\)( \/ [\d.]+)?|var\(--pill-active\)|var\(--pill-active-text\))$/);
     expect(hslOf(css, "pill-active")[0]).toBe(5);
-    expect(block).not.toMatch(/rgb\(|#[0-9a-f]{3,6}\b|primary-text|__ring/i);
-    expect(block.match(/--pill-shadow:[^;]*/g)!.every((v) => v.includes("--brand-primary"))).toBe(true);
+    expect(block).not.toMatch(/rgb\(|#[0-9a-f]{3,6}\b|primary-text|box-shadow|text-shadow/i);
   });
 });
