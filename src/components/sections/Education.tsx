@@ -125,7 +125,7 @@ export function Education() {
         row.offset += row.v * dt;
         const x = row.set > 0 ? -wrap(row.offset, row.set) : 0; // not laid out yet: hold still
         row.track.style.transform = `translate3d(${x}px, 0, 0)`;
-        // a real tag shows its text while it crosses the centre; the CSS transition does the change
+        // a real tag turns active (fill colour) while it crosses the centre; CSS does the transition
         for (const p of row.pills) {
           const on = isActive(p.mid + x, width, p.half);
           if (on === p.on) continue;
@@ -226,7 +226,7 @@ export function Education() {
                         <span className="edu-pill__fill" />
                         <span className="edu-pill__ring" />
                         <span className="edu-pill__label">
-                          <span className="edu-pill__text">{education.coursework[item]}</span>
+                          {education.coursework[item]}
                         </span>
                       </span>
                     ) : (
