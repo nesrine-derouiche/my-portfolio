@@ -1,5 +1,5 @@
 import { Fragment, useRef } from "react";
-import { ArrowDown, Copy, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowDown, Check, Copy, Github, Linkedin, Mail } from "lucide-react";
 import { scrollToTarget } from "@/lib/scroll";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
@@ -283,14 +283,19 @@ export function Hero() {
           <li className="relative">
             <CopyEmailButton
               email={EMAIL}
-              label={
+              idle={
                 <>
                   <Copy aria-hidden="true" />
-                  Copy<span className="sr-only"> email address</span>
+                  Copy
                 </>
               }
-              className={SOCIAL}
-              statusClassName="absolute left-0 top-full mt-1 whitespace-nowrap text-sm font-medium"
+              done={
+                <>
+                  <Check aria-hidden="true" />
+                  Copied
+                </>
+              }
+              className={cn(SOCIAL, "whitespace-nowrap")}
             />
           </li>
         </ul>
