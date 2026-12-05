@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { useReveal } from "@/hooks/useReveal";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap } from "@/lib/gsap";
@@ -50,27 +49,22 @@ export function Education() {
         <SectionHeading id="education-title">Education</SectionHeading>
 
         <div data-reveal className="grid grid-cols-1 gap-6 border-t border-foreground/10 pt-8 lg:grid-cols-12 lg:gap-x-8">
-          <p className="text-sm font-semibold text-primary-text lg:col-span-4">
+          <p className="edu-meta text-sm font-semibold lg:col-span-4">
             {education.dates}
-            <span className="mx-2 text-foreground/70" aria-hidden="true">
+            <span className="mx-2" aria-hidden="true">
               ·
             </span>
-            <span className="font-medium text-foreground/80">{education.location}</span>
+            {education.location}
           </p>
 
           <div className="lg:col-span-8">
-            <h3 className="font-display text-display-md">{education.institution}</h3>
+            <h3 className="font-display text-display-md">
+              <a href={education.url} target="_blank" rel="noopener noreferrer" className="link-draw edu-inst">
+                {education.institution}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </h3>
             <p className="mt-2 text-lg font-medium text-foreground">{education.degree}</p>
-            <a
-              href={education.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-draw mt-3 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-primary-text"
-            >
-              esprit.tn
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only"> (ESPRIT website, opens in a new tab)</span>
-            </a>
 
             <h4 id="coursework-title" className="mt-8 text-lg font-semibold text-foreground">
               Relevant coursework

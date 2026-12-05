@@ -1523,3 +1523,18 @@ section[tabindex="-1"]:focus {
     transition-duration: var(--dur-micro);
   }
 }
+
+/* ---- Education ---- */
+/* Date and location: one coral line. In dark mode the shared coral is 4.27:1 on the
+   section ground, so this line uses a slightly lighter coral (4.69:1). */
+.edu-meta {
+  color: hsl(var(--primary-text));
+}
+.dark .edu-meta {
+  color: hsl(5 65% 60%);
+}
+/* Institution name is the link: ink colour, underline draws on hover and focus */
+.edu-inst {
+  color: inherit;
+  border-radius: 2px;
+}
