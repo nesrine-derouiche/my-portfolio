@@ -1557,9 +1557,8 @@ section[tabindex="-1"]:focus {
 }
 
 /* Coursework rows (motion on): three clipped rows that loop; the list above becomes screen-reader
-   only. Without motion (reduced motion, before scripts) the rows and the pause button are hidden. */
-.edu-rows,
-.edu-pause {
+   only. Without motion (reduced motion, before scripts) the rows are hidden. */
+.edu-rows {
   display: none;
 }
 #education[data-loop] .edu-tags {
@@ -1580,18 +1579,6 @@ section[tabindex="-1"]:focus {
   margin-top: 2rem;
   overflow: hidden; /* rows never widen the page */
   contain: paint;
-}
-#education[data-loop] .edu-pause {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border: 1px solid hsl(var(--foreground) / 0.2);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: hsl(var(--foreground));
 }
 .edu-track {
   display: flex;
@@ -1636,9 +1623,4 @@ section[tabindex="-1"]:focus {
 }
 .dark .edu-pill__ring {
   border-color: hsl(5 65% 60%);
-}
-@media (hover: hover) and (pointer: fine) {
-  .edu-pause:hover {
-    border-color: hsl(var(--primary-text));
-  }
 }

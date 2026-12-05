@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Education } from "./Education";
@@ -75,16 +75,12 @@ describe("Education motion", () => {
     expect(rows.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
   });
 
-  it("the pause control toggles with a clear name and state", () => {
+  it("has no pause control and adds no focus stops beyond the institution link", () => {
     mockMedia({ fine: true, reduce: false });
-    render(<Education />);
-    const btn = screen.getByRole("button", { name: "Pause coursework motion" });
-    expect(btn.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(btn);
-    const play = screen.getByRole("button", { name: "Play coursework motion" });
-    expect(play.getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(play);
-    expect(screen.getByRole("button", { name: "Pause coursework motion" }).getAttribute("aria-pressed")).toBe("false");
+    const { container } = render(<Education />);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(container.querySelector(".edu-pause")).toBeNull();
+    expect([...container.querySelectorAll("a, button, input, [tabindex]")].map((e) => e.textContent)).toEqual(["ESPRIT School of Engineering (opens in a new tab)"]);
   });
 
   it("reduced motion: no inline transforms or opacity, all text and tags at full ink", () => {

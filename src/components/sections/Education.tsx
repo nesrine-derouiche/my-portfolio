@@ -1,5 +1,4 @@
-import { useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { useRef } from "react";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -82,10 +81,7 @@ export function Education() {
   }, root);
 
   // Coursework rows: a time-driven loop that scroll speeds up and turns around. Runs on the
-  // GSAP ticker only while the rows are on screen, the tab is visible and the loop is not paused.
-  const [paused, setPaused] = useState(false);
-  const pausedRef = useRef(false);
-  pausedRef.current = paused;
+  // GSAP ticker only while the rows are on screen and the tab is visible.
 
   useGsap(({ motion }) => {
     const el = root.current;
@@ -117,7 +113,7 @@ export function Education() {
     const render = (dt: number) => {
       vel *= Math.exp(-dt / 0.25); // scroll boost fades once scrolling stops
       rows.forEach((row, r) => {
-        row.v = pausedRef.current ? 0 : easeSpeed(row.v, targetSpeed(r, vel, dir), dt);
+        row.v = easeSpeed(row.v, targetSpeed(r, vel, dir), dt);
         row.offset += row.v * dt;
         const x = row.set > 0 ? -wrap(row.offset, row.set) : 0; // not laid out yet: hold still
         row.track.style.transform = `translate3d(${x}px, 0, 0)`;
@@ -189,21 +185,9 @@ export function Education() {
               <LitText text={education.degree} words={DEGREE_WORDS} />
             </p>
 
-            <div className="mt-8 flex items-center justify-between gap-4">
-              <h4 id="coursework-title" className="text-lg font-semibold text-foreground">
-                Relevant coursework
-              </h4>
-              <button
-                type="button"
-                className="edu-pause"
-                aria-pressed={paused}
-                onClick={() => setPaused((v) => !v)}
-              >
-                {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
-                {paused ? "Play" : "Pause"}
-                <span className="sr-only"> coursework motion</span>
-              </button>
-            </div>
+            <h4 id="coursework-title" className="mt-8 text-lg font-semibold text-foreground">
+              Relevant coursework
+            </h4>
             <ul data-coursework aria-labelledby="coursework-title" className="edu-tags mt-4 flex flex-wrap gap-2">
               {education.coursework.map((c) => (
                 <li
