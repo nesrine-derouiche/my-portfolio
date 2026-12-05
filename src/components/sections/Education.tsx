@@ -11,6 +11,9 @@ const education = {
   dates: "Sep 2022 – Present",
   location: "Ariana, Tunisia",
   url: "https://www.esprit.tn",
+  // Terms supplied by the owner (not in the CV's coursework list); to be confirmed against ESPRIT courses.
+  description:
+    "I trained in full-stack and mobile engineering with an artificial intelligence focus: machine learning, deep learning, computer vision, ANN, CNN and RNN, plus iOS, Android and UI/UX design.",
   coursework: [
     "Software Engineering",
     "Software Architecture",
@@ -23,9 +26,9 @@ const education = {
   ],
 };
 
-// The degree line lights up letter by letter with scroll (AUDIT-EDUCATION.md)
+// The degree line and the description light up letter by letter with scroll (AUDIT-EDUCATION.md)
 const DEGREE_WORDS = education.degree.split(" ");
-const LIT_COUNT = education.degree.replace(/ /g, "").length;
+const DESC_WORDS = education.description.split(" ");
 
 /**
  * One accessible string for screen readers; the per-letter spans are a visual layer only
@@ -58,26 +61,31 @@ function LitText({ text, words }: { text: string; words: string[] }) {
 export function Education() {
   const root = useRef<HTMLElement>(null);
 
-  // Light-up: each letter's opacity follows scroll (scrubbed, reversible). Reduced motion: full ink.
+  // Light-up: each letter's opacity follows scroll (scrubbed, reversible). Each lit line (degree,
+  // description) has the same range relative to its own top. Reduced motion: full ink.
   useGsap(({ motion }) => {
     const el = root.current;
     if (!el || !motion) return;
-    const letters = gsap.utils.toArray<HTMLElement>("[data-lit]", el);
-    const state = { p: 0 };
-    const render = () => letters.forEach((l, i) => (l.style.opacity = String(litOpacity(i, LIT_COUNT, state.p))));
-    render();
-    gsap.to(state, {
-      p: 1,
-      ease: "none",
-      onUpdate: render,
-      scrollTrigger: {
-        trigger: el.querySelector("[data-degree]"),
-        start: "top 60%", // same range as the template: text top from 60% to 30% of the viewport
-        end: "top 30%",
-        scrub: 0.6,
-      },
+    const all: HTMLElement[] = [];
+    gsap.utils.toArray<HTMLElement>("[data-litline]", el).forEach((line) => {
+      const letters = gsap.utils.toArray<HTMLElement>("[data-lit]", line);
+      all.push(...letters);
+      const state = { p: 0 };
+      const render = () => letters.forEach((l, i) => (l.style.opacity = String(litOpacity(i, letters.length, state.p))));
+      render();
+      gsap.to(state, {
+        p: 1,
+        ease: "none",
+        onUpdate: render,
+        scrollTrigger: {
+          trigger: line,
+          start: "top 60%", // same range as the template: text top from 60% to 30% of the viewport
+          end: "top 30%",
+          scrub: 0.6,
+        },
+      });
     });
-    return () => letters.forEach((l) => l.style.removeProperty("opacity"));
+    return () => all.forEach((l) => l.style.removeProperty("opacity"));
   }, root);
 
   // Coursework rows: a time-driven loop that scroll speeds up and turns around. Runs on the
@@ -169,8 +177,11 @@ export function Education() {
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </h3>
-            <p data-degree className="mt-3 text-xl font-medium text-foreground md:text-2xl">
+            <p data-degree data-litline className="mt-3 text-xl font-medium text-foreground md:text-2xl">
               <LitText text={education.degree} words={DEGREE_WORDS} />
+            </p>
+            <p data-desc data-litline className="mt-4 max-w-[60rem] text-base leading-relaxed text-foreground md:text-lg">
+              <LitText text={education.description} words={DESC_WORDS} />
             </p>
           </div>
 
