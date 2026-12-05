@@ -1594,49 +1594,48 @@ section[tabindex="-1"]:focus {
   padding-right: var(--pill-gap); /* one gap after the set, so a set's width is exactly one loop step */
 }
 /* Pills, like the template: blank shapes with a soft shadow, and the real tags among them.
-   The shadow is an owner-approved exception to the flat-surface rule, on the blank surface only. */
+   One accent only: the logo's primary (--brand-primary, #d95448). The shadow, tinted with it, is an
+   owner-approved exception to the flat-surface rule, on the inactive pill surface only. The active
+   fill is the same hue, deepened to hsl(5 65% 44%) so blush text on it passes AA (the logo tone
+   itself gives 3.16:1). */
 .edu-pill {
   --pill-h: 2.75rem;
   --pill-unit: 1rem;
-  --pill-shadow: 0 2px 6px hsl(0 10% 15% / 0.08), 0 1px 2px hsl(0 10% 15% / 0.06);
+  --pill-surface: hsl(0 0% 100%);
+  --pill-shadow: 0 6px 16px -4px hsl(var(--brand-primary) / 0.22), 0 1px 3px hsl(var(--brand-primary) / 0.14);
+  --pill-active: 5 65% 44%;
+  --pill-active-text: var(--background); /* blush */
   position: relative;
   flex-shrink: 0;
   height: var(--pill-h);
   border-radius: 999px;
 }
 .dark .edu-pill {
-  --pill-shadow: 0 2px 6px rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.35);
+  --pill-surface: hsl(0 6% 19%);
+  --pill-shadow: 0 6px 18px -4px hsl(var(--brand-primary) / 0.3), 0 1px 3px hsl(var(--brand-primary) / 0.2);
+  --pill-active-text: var(--foreground); /* blush in dark mode */
 }
 .edu-pill--s { width: calc(5 * var(--pill-unit)); }
 .edu-pill--m { width: calc(8 * var(--pill-unit)); }
 .edu-pill--l { width: calc(12 * var(--pill-unit)); }
 .edu-pill--xl { width: calc(16 * var(--pill-unit)); }
 .edu-pill__bg,
-.edu-pill__fill,
-.edu-pill__ring {
+.edu-pill__fill {
   position: absolute;
   border-radius: inherit;
   pointer-events: none;
 }
-/* Neutral surface and soft shadow: every blank pill, and a real tag while inactive */
+/* Light, clear surface with the primary-tinted shadow: every blank pill, and a real tag while inactive */
 .edu-pill__bg {
   inset: 0;
-  background: hsl(var(--card));
+  background: var(--pill-surface);
   box-shadow: var(--pill-shadow);
 }
-/* Active real tag: solid ink (light) or blush (dark) fill, text in the ground colour, coral ring */
+/* Active real tag: solid primary fill with blush text, no ring */
 .edu-pill__fill {
   inset: 0;
-  background: hsl(var(--foreground));
+  background: hsl(var(--pill-active));
   opacity: 0;
-}
-.edu-pill__ring {
-  inset: -4px;
-  border: 1.5px solid hsl(var(--primary-text));
-  opacity: 0;
-}
-.dark .edu-pill__ring {
-  border-color: hsl(5 65% 60%);
 }
 /* The label sets the tag's natural width. Its text is always on view (the rows stay readable);
    only the colours change when the tag is active. */
@@ -1653,15 +1652,13 @@ section[tabindex="-1"]:focus {
   transition: color 0.3s linear;
 }
 .edu-pill__bg,
-.edu-pill__fill,
-.edu-pill__ring {
+.edu-pill__fill {
   transition: opacity 0.3s linear;
 }
 .edu-pill[data-active] .edu-pill__label {
-  color: hsl(var(--background));
+  color: hsl(var(--pill-active-text));
 }
-.edu-pill[data-active] .edu-pill__fill,
-.edu-pill[data-active] .edu-pill__ring {
+.edu-pill[data-active] .edu-pill__fill {
   opacity: 1;
 }
 .edu-pill[data-active] .edu-pill__bg {
