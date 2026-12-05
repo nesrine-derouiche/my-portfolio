@@ -394,57 +394,68 @@ Each description says only what the issuer's public course page (or the certific
 - **Education contrast, dark (pre-existing):** at 390 px in the dark theme, axe flagged `Education.tsx:53`, where #d9564a on #201d1d gives 4.28:1. Fixed on 2026-12-05 in the Education rebuild (see that section).
 - **File permissions:** seven certificate PNGs (AWS, the three Hedera files, the three NVIDIA files) are mode 600 (owner-only). The build copies them as they are, so some hosts may refuse to serve them. A `chmod 644` before deploying avoids that.
 
-## Education, round 2: template light-up and looping tag rows (2026-12-05, branch feat/motion-enhancement, not merged)
+## Education, round 3: owner adjustments (2026-12-05, branch feat/motion-enhancement, not merged)
 
-Round 1 (word light-up and a scrubbed tag wave) was not accepted. Round 2 rebuilds the reference template's motion system (zen-customizable-webgl-shader-agency-template-v2, #about, and the owner's recording `Screen Recording 2026-12-05 at 8.22.02 PM.mov`). Only the motion is taken; the template's text, colours, type, layout and WebGL are not. `AUDIT-EDUCATION.md` is the one-page analysis. Content is unchanged: ESPRIT School of Engineering (link to https://www.esprit.tn, "(opens in a new tab)"), Engineering Degree, Computer Science, Sep 2022 – Present, Ariana, Tunisia, and the eight courses in the same order.
+Round 2 (template letter light-up and looping rows) was accepted in principle. Round 3 makes the owner's adjustments. `AUDIT-EDUCATION.md` has the template analysis and what is built. Unchanged: the institution link (https://www.esprit.tn, "(opens in a new tab)", never dimmed), the degree line's letter light-up, centre lighting, the eight coursework names and order, colours, type and both themes.
 
-**Template analysis (measured in the browser):**
-- Text lights **letter by letter**: each of the 116 characters has a dim copy (opacity 0.3) and a lit copy; character *i* owns 1/n of the progress. It runs while the paragraph top moves from about 57% to 31% of the viewport, linear and reversible. The heading is never dimmed.
-- **5 rows** of pills, each one group repeated twice, moving right with a CSS keyframe at 19–32 px/s. Time only: scroll has no effect. Paused off screen. Edge mask over 5%. Labelled pills always lit, plus empty filler pills. Reduced motion: one static wrapped group.
+**Changes:**
+- **Pause control removed** (button, state, tests, Firefox text). The rows still stop off screen and in a hidden tab, and reduced motion stops everything. Education adds no focus stop.
+- **Layout:** name, subtitle and description on the left. Date (coral, #b13125 in light mode) and location (body ink) are two lines in the right column on desktop, top-aligned with the name (same 12-column grid and container edges as Experience and Projects). DOM order = reading order: name, subtitle, description, date, location, coursework label, tags. On phones it all stacks in that order.
+- **Slower loop:** 19, 24 and 16 px/s idle (round 2 less about 13%). The scroll cap (60 px/s), the eased speed and the seamless wrap are unchanged.
+- **Template-style rows:**
+  - Most pills are blank shapes in four fixed widths (5, 8, 12 and 16 rem, ×1.25 from 768 px), with no text in the DOM, on the card surface with a soft shadow.
+  - The real tags sit among them and look blank until active.
+  - A tag is active while its centre is inside the zone at the middle of its row (half-width 18% of the row, 130–260 px) and the whole pill is on screen. It then turns solid (ink fill, blush text in light mode; blush fill, ink text in dark mode) with a coral ring, and its name slides in once the fill is solid. Visible text is therefore always at full contrast. Transform and opacity only.
+- **Description** (new, under the subtitle), with the same letter light-up as the degree line: same unit, direction, range (its own top from 60% to 30% of the viewport), 0.6 s smoothing, 0.68 floor and reversal. One `sr-only` string for screen readers. Reduced motion: full ink.
 
-**What was built:**
-- **Light-up** (`litOpacity` in `src/lib/edu-motion.ts`): the degree line, 33 letters, from 0.68 to full ink with a 3-letter soft edge. Degree top from 60% to 30% of the viewport, 0.6 s smoothing, reversible, opacity only. The institution name is not dimmed (like the template's heading). Screen readers get one `sr-only` string.
-- **Rows:** 3 full-bleed rows, clipped by the section (no horizontal page scroll).
-- **Loop model: time-driven, scroll-modulated.** One model, because the brief asks for time AND scroll.
-  - Idle speed 22, 28 and 18 px/s (measured 22.0 / 28.0 / 18.0); rows alternate direction.
-  - Scrolling raises the speed with scroll velocity, capped at 60 px/s, and sets the direction from the last scroll direction. Speed eases toward its target (about 0.35 s), so it never jumps.
-  - Seam: each row translates by −(offset mod one set width), so a wrap lands on an identical copy (no jump, no gap; unit-tested).
-  - Runs on the GSAP ticker only while the rows are on screen and the tab is visible; delta clamped to 50 ms. Transform and opacity only.
-- **Emphasis:** a tag is full ink with a coral ring in the central band of its row and eases to 0.68 toward the edges (replaces the template's edge mask; no gradient). The dark-mode ring uses the same coral as the date line.
-- **Pause control:** a visible "Pause" / "Play" pill beside "Relevant coursework", `aria-pressed`, accessible name "Pause coursework motion" / "Play coursework motion". The only new focus stop.
+**Shadow exception (owner-approved):** the flat-surface rule is broken in one place only, the blank pill surface (`.edu-pill__bg`, also under inactive real tags). Light: `0 2px 6px hsl(0 10% 15% / 0.08), 0 1px 2px hsl(0 10% 15% / 0.06)`. Dark: `0 2px 6px rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.35)`. The active tag and the reduced-motion list have no shadow. A unit test checks that this shadow is used nowhere else.
 
-**Duplicate arrangement (design decision, flagged):** the rows hold only the eight real tags, split 3 / 3 / 2 in their original order (row 1: Software Engineering, Software Architecture, Full-Stack Development; row 2: Mobile Application Development, AI for Mobile Systems, DevOps and Cloud Computing; row 3: Database Systems, UI/UX Design). Each row's set is repeated 8 times so it always covers the screen plus one set (the 2-tag set is 400 px at 1440). No filler pills. All moving rows are `aria-hidden`; the real list of eight is kept as a screen-reader-only list, read once and in order. Under reduced motion that list is the visible one.
+**Description source:** "I trained in full-stack and mobile engineering with an artificial intelligence focus: machine learning, deep learning, computer vision, ANN, CNN and RNN, plus iOS, Android and UI/UX design."
+- The terms were supplied by the owner and are not in the CV's coursework list. **The owner should confirm they are covered by ESPRIT courses before the page is published.**
+- The owner's default text ran to 3 lines at 1440 and 6 at 360. This shortened version keeps every term but drops the words "architectures" (after ANN, CNN and RNN) and "development" (after iOS and Android).
+- Lines: 2 at 1440; 3 at 1280, 1024, 768 and 844x390; 5 at 390 and 360.
 
-**Reduced motion:** static list of the eight tags, no rows, no Pause button, no light-up (no inline styles).
+**Tag pattern per row** (one set; each row repeats its set 3 times, all aria-hidden; [s], [m], [l], [xl] are blank pills):
+- Row 1 (moves left): Software Engineering, [m], [s], Software Architecture, [l], Full-Stack Development, [xl], [m]
+- Row 2 (moves right): [s], Mobile Application Development, [l], [m], AI for Mobile Systems, [xl], DevOps and Cloud Computing, [m]
+- Row 3 (moves left): Database Systems, [xl], [s], [l], UI/UX Design, [m], [l], [s]
+- Every real tag crosses its row's centre once per cycle (one set width). At idle speed a cycle lasts about 93 s, 80 s and 101 s at 1440 (sets 1774, 1914 and 1615 px), and 78 s, 67 s and 84 s at 390.
+- Two real tags are always further apart than the active zone, so at most two show text at once in a row. In practice one: measured maximum 1 at all 7 sizes.
 
-**Commits:** 19067cb audit, 9d06df7 light-up, 980e4d0 rows and pause, 07d81ad tests, plus this HANDOFF commit. There is no separate "reduced-motion, touch and responsive fallbacks" commit: those fallbacks are in the rows commit's CSS and testing found nothing to change, so I didn't make an empty commit.
+**Commits:** 5d0f7e5 remove pause control; e3302ac date and location in the right column; 4aa3b44 slower loop speed; 996c6f9 template-style rows; 63b8556 ESPRIT description; then tests and verification, and this HANDOFF commit. The tests commit also makes a tag active only when its whole pill is on screen; at 360 a wide tag could otherwise light up half off the screen edge.
+
+**Tools:** no new skill, MCP server or package.
 
 ### Results (Chromium, production build)
 
-- **Loop:** 22.0 / 28.0 / 18.0 px/s idle with scrolling stopped. The Pause button sets every row to 0.0 px/s; Play brings them back. Rows hold still off screen. Largest step per frame 0.5 px.
-- **Frame timing,** wheel scroll through the section and 4 s of idle loop:
-  - desktop 1440: average 16.67 ms, worst 16.8 ms (both);
-  - mobile emulation 390 at 4x CPU throttle: average 16.67 ms, worst 16.8 ms (both).
-  - Layout shift from Education: 0. The 0.0025 page total is at load (nav and a font swap), not this section.
-- **Contrast,** lowest of every text node at 11 points through the light-up and 6 points of the loop (opacity blended):
-  - light: 5.11 (a dim letter or edge tag at 0.68);
-  - dark: 4.70 (the coral date line). Dim letters and tags are 7.51 in dark.
-  - 0 failures.
-- **axe:** 0 violations, light and dark.
-- **Responsive** at 360, 390, 768, 1024, 1280, 1440 and 844x390, both themes, motion and reduced motion: no horizontal overflow, no clipped tag text, no overlap of the heading and the Pause button.
+- **Loop speeds,** with scrolling stopped: 19.0 / 23.9 / 16.0 px/s at 1440 and 19.1 / 24.1 / 16.1 px/s at 390 (target 19 / 24 / 16 ± 0.5). Rows hold still off screen.
+- **Contrast:**
+  - active tag text: 12.56:1 in light and 15.71:1 in dark;
+  - dim letters (0.68): 5.11 in light and 7.51 in dark;
+  - lowest of any visible text in the section: 5.11 in light and 4.70 in dark (the coral date line);
+  - 0 failures through the light-up and the loop.
+- **axe:** 0 violations at 1440 and 390, light and dark.
+- **Responsive** at 360, 390, 768, 1024, 1280, 1440 and 844x390, both themes, motion and reduced motion: no horizontal overflow, no overlapping pills, active text always inside its pill and on screen, at most 1 tag with text per row; reduced motion shows the static list with no rows, no shadows and no light-up.
 - **Touch (390, emulated swipes):** a vertical swipe over the rows scrolls the page (301 px); a horizontal swipe scrolls nothing sideways.
+- **Frame timing,** wheel scroll through the section and 4 s of idle loop:
+  - desktop 1440: average 16.67 ms, worst 16.8 ms;
+  - mobile emulation 390 at 4x CPU throttle: average 16.67 ms, worst 16.8 ms.
+  - No layout shift from Education.
 - **Lighthouse 12, 3 runs each:**
-  - mobile: performance 96 / 96 / 96, accessibility 100, LCP 2.06–2.08 s (hero lede);
-  - desktop: performance 100 ×3, accessibility 100, LCP 0.46–0.58 s (hero name).
-- **Tests:** vitest 168 passed, with new tests for the seam wrap, pause control, reduced motion, the aria-hidden duplicate rule and the lowest contrast in both themes. Typecheck clean. Lint shows only the 3 baseline errors. Build OK.
-- **Firefox:** check 32 in `qa/firefox-check.mjs` and item 32 in QA-FIREFOX.md were rewritten for round 2. Not run in Firefox.
-- **QA files (not committed):** `qa/edu-check.mjs` (shots, a11y, timing, record), `qa/edu-loop.mjs`, `qa/edu-resp.mjs`. Recordings in `qa/edu-shots/`: `r2-1440-{light,dark}-down-up.webm`, `r2-1440-loop-still-and-pause.webm`, `r2-390-touch.webm`. Screenshots `qa/edu-shots/r2-*` (start, mid, end, midloop).
+  - mobile: performance 96 / 96 / 96, accessibility 100, LCP 2.07–2.09 s (hero lede);
+  - desktop: performance 100 ×3, accessibility 100, LCP 0.46–0.57 s.
+- **Tests:** vitest 171 passed. Typecheck clean. Lint shows only the 3 baseline errors. Build OK.
+- **Firefox:** check 32 in `qa/firefox-check.mjs` and item 32 in QA-FIREFOX.md were rewritten for round 3. Not run in Firefox.
+- **QA files (not committed):**
+  - scripts `qa/edu-check.mjs`, `qa/edu-loop.mjs`, `qa/edu-resp.mjs`;
+  - recordings `qa/edu-shots/r3-1440-{light,dark}-down-up.webm`, `r3-1440-{light,dark}-rows-still.webm`, `r3-390-touch.webm`;
+  - screenshots `qa/edu-shots/r3-*` (description start/mid/end, rows at rest, rows with an active tag).
 
 ## Open questions for the owner
 
-- **Education, tags lit by scroll position?** Now a tag lights when the loop carries it into the centre of its row (time, sped up by scroll). The template's own pills are always lit. The alternative is lighting the tags in order with scroll progress, like the degree line. Which do you want?
-- **Education, duplicated tags:** a seamless loop needs repeats; each row repeats its real tags (8 copies, all hidden from screen readers, no filler). Do you accept the repeats, or prefer fewer rows with more tags each?
-- **Education date colour:** the date line is all coral. In Experience only the dates are coral. Should they match?
+- **Education, description terms:** do you confirm that ESPRIT covers machine learning, deep learning, computer vision, and ANN, CNN and RNN? The CV doesn't list them.
+- **Education, lighting:** should it stay centred (a tag lights as it crosses the middle of its row), or switch to scroll-driven?
+- **Education, shadow exception:** are you happy with the soft shadow on the blank pills?
 - **Education link in the nav:** should the ESPRIT link also appear in the nav? It is not there now.
 
 - **Certifications, title-based descriptions:** both Bal des Projets attestations and the video-game award are described only from their titles. Send any text you want used.
