@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
-import { COPIES, ROWS, easeSpeed, isActive, litOpacity, targetSpeed, wrap } from "@/lib/edu-motion";
+import { COPIES, ROWS, easeSpeed, isActive, litLevel, targetSpeed, wrap } from "@/lib/edu-motion";
 
 // Source: CV "Education", verbatim (AUDIT.md §9, row 6). No grades, GPA or graduation date: the CV gives none.
 const education = {
@@ -61,17 +61,19 @@ function LitText({ text, words }: { text: string; words: string[] }) {
 export function Education() {
   const root = useRef<HTMLElement>(null);
 
-  // Light-up: each letter's opacity follows scroll (scrubbed, reversible). Each lit line (degree,
-  // description) has the same range relative to its own top. Reduced motion: full ink.
+  // Light-up: each letter's lit level (--lit, 0 … 1) follows scroll (scrubbed, reversible); CSS maps
+  // it to opacity (from the AA floor to full ink) and a primary-tinted shadow. Each lit line (degree,
+  // description) has the same range relative to its own top. Reduced motion: full ink, no shadow.
   useGsap(({ motion }) => {
     const el = root.current;
     if (!el || !motion) return;
+    el.dataset.lighting = "on";
     const all: HTMLElement[] = [];
     gsap.utils.toArray<HTMLElement>("[data-litline]", el).forEach((line) => {
       const letters = gsap.utils.toArray<HTMLElement>("[data-lit]", line);
       all.push(...letters);
       const state = { p: 0 };
-      const render = () => letters.forEach((l, i) => (l.style.opacity = String(litOpacity(i, letters.length, state.p))));
+      const render = () => letters.forEach((l, i) => l.style.setProperty("--lit", String(litLevel(i, letters.length, state.p))));
       render();
       gsap.to(state, {
         p: 1,
@@ -85,7 +87,10 @@ export function Education() {
         },
       });
     });
-    return () => all.forEach((l) => l.style.removeProperty("opacity"));
+    return () => {
+      delete el.dataset.lighting;
+      all.forEach((l) => l.style.removeProperty("--lit"));
+    };
   }, root);
 
   // Coursework rows: a time-driven loop that scroll speeds up and turns around. Runs on the

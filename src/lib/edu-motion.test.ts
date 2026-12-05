@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { BLANK_REM, COPIES, DIM, MAX_SPEED, ROWS, ROW_DIR, ROW_SPEED, easeSpeed, isActive, litOpacity, targetSpeed, wrap } from "./edu-motion";
+import { BLANK_REM, COPIES, MAX_SPEED, ROWS, ROW_DIR, ROW_SPEED, easeSpeed, isActive, litLevel, targetSpeed, wrap } from "./edu-motion";
 
 const WORDS = 33; // characters in "Engineering Degree, Computer Science" without spaces
 const steps = Array.from({ length: 201 }, (_, k) => k / 200);
-const words = (p: number) => Array.from({ length: WORDS }, (_, i) => litOpacity(i, WORDS, p));
+const words = (p: number) => Array.from({ length: WORDS }, (_, i) => litLevel(i, WORDS, p));
 
 describe("Education light-up", () => {
   it("gives the same word states at equal progress, forward or in reverse", () => {
@@ -15,14 +15,14 @@ describe("Education light-up", () => {
   });
 
   it("starts dim, ends at full ink, and lights letters in reading order with a soft edge", () => {
-    expect(words(0)).toEqual(Array(WORDS).fill(DIM));
+    expect(words(0)).toEqual(Array(WORDS).fill(0));
     expect(words(1)).toEqual(Array(WORDS).fill(1));
     for (const p of steps) {
       const w = words(p);
       for (let i = 1; i < WORDS; i++) expect(w[i]).toBeLessThanOrEqual(w[i - 1]);
     }
     // Somewhere mid-way a word sits between dim and lit (the soft edge)
-    expect(steps.some((p) => words(p).some((o) => o > DIM && o < 1))).toBe(true);
+    expect(steps.some((p) => words(p).some((o) => o > 0 && o < 1))).toBe(true);
   });
 });
 
@@ -140,11 +140,20 @@ describe("Education contrast", () => {
   it.each([
     ["light", light],
     ["dark", dark],
-  ])("dim and lit text meet AA (4.5:1) on the section ground in %s mode", (_, block) => {
+  ])("before and after light-up states and the active tag meet AA (4.5:1) in %s mode", (_, block) => {
     const fg = rgb(hslOf(block, "foreground"));
     const bg = rgb(hslOf(block, "section-alt"));
-    const dim = fg.map((v, i) => DIM * v + (1 - DIM) * bg[i]);
+    // before state: the ink tint at the theme's floor (--lit-dim in index.css)
+    const scope = block === light ? css.slice(css.indexOf("#education {")) : css.slice(css.indexOf(".dark #education {"));
+    const num = (name: string) => +scope.match(new RegExp(`--${name}:\\s*([\\d.]+)`))![1];
+    const a = num("lit-dim");
+    const dim = fg.map((v, i) => a * v + (1 - a) * bg[i]);
     expect(ratio(dim, bg)).toBeGreaterThanOrEqual(4.5);
+    // after state: full ink; worst case, the ground fully tinted by the shadow at its peak alpha
+    const logo = rgb(hslOf(tokens, "brand-primary"));
+    const sa = num("lit-shadow-a");
+    expect(sa).toBeGreaterThan(0);
+    expect(ratio(fg, bg.map((v, i) => sa * logo[i] + (1 - sa) * v))).toBeGreaterThanOrEqual(4.5);
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
     // active coursework tag: blush text on the solid primary fill (same fill in both themes)
     const blush = rgb(hslOf(block, block === light ? "background" : "foreground"));

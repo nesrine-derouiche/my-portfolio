@@ -6,17 +6,18 @@
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const round = (v: number) => Math.round(v * 1000) / 1000 || 0;
 
-/** Dimmest letter opacity: 0.68 of ink keeps body text above AA in both themes (≥5:1). */
-export const DIM = 0.68;
-/** Width of the soft edge between lit and dim, in letters (the template steps one letter at a time). */
+/**
+ * Before-state floor per theme lives in index.css (--lit-dim: 0.65 light, 0.5 dark): the lowest ink
+ * tint that still meets AA (4.6:1) on the Education ground. JS only drives the lit level.
+ */
+/** Width of the soft edge between lit and unlit, in letters (the template steps one letter at a time). */
 export const EDGE = 3;
 
-/** Opacity of letter i of n at light-up progress p. The lit front moves forward with p. */
-export function litOpacity(i: number, n: number, p: number): number {
+/** Lit level (0 before, 1 after) of letter i of n at light-up progress p. The lit front moves forward with p. */
+export function litLevel(i: number, n: number, p: number): number {
   const head = clamp01(p) * (n + EDGE);
   const t = clamp01((head - i) / EDGE);
-  const e = t * t * (3 - 2 * t); // smoothstep: soft edge
-  return round(DIM + (1 - DIM) * e);
+  return round(t * t * (3 - 2 * t)); // smoothstep: soft edge
 }
 
 /**

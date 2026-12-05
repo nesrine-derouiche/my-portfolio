@@ -3,7 +3,6 @@ import { render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Education } from "./Education";
-import { DIM } from "@/lib/edu-motion";
 import { mockMedia } from "@/test/media";
 
 beforeAll(() => {
@@ -72,9 +71,11 @@ describe("Education motion", () => {
     mockMedia({ fine: true, reduce: false });
     const { container } = render(<Education />);
     expect(container.querySelector("#education")!.getAttribute("data-loop")).toBe("on");
+    expect(container.querySelector("#education")!.getAttribute("data-lighting")).toBe("on");
     for (const l of container.querySelectorAll<HTMLElement>("[data-lit]")) {
-      expect(+l.style.opacity).toBeGreaterThanOrEqual(DIM);
-      expect(+l.style.opacity).toBeLessThanOrEqual(1);
+      const lit = +l.style.getPropertyValue("--lit");
+      expect(lit).toBeGreaterThanOrEqual(0);
+      expect(lit).toBeLessThanOrEqual(1);
     }
     for (const t of container.querySelectorAll<HTMLElement>("[data-track]")) expect(t.style.transform).toMatch(/^translate3d\(-?[\d.]+px, 0, 0\)$/);
   });
@@ -114,6 +115,7 @@ describe("Education motion", () => {
     expect(container.querySelector("[data-active]")).toBeNull();
     for (const e of els) expect(e.getAttribute("style")).toBeNull();
     expect(container.querySelector("#education")!.hasAttribute("data-loop")).toBe(false);
+    expect(container.querySelector("#education")!.hasAttribute("data-lighting")).toBe(false); // no light-up, no letter shadow
   });
 
   it("applies hover only to fine pointers, so touch screens get none", () => {
