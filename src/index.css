@@ -1533,20 +1533,17 @@ section[tabindex="-1"]:focus {
 .dark .edu-meta {
   color: hsl(5 65% 60%);
 }
-/* Letter light-up (degree line and description), motion only. Before: the lowest ink tint that
-   meets AA here (4.6:1). After: full ink with a soft shadow tinted with the logo primary. The soft
-   edge blends both. The shadow alpha is kept low so lit letters stay far above AA. */
+/* Letter light-up (degree line and description), motion only. Before: a light ink tint (3:1 on the
+   section ground, the large-text AA level), clearly lighter than the lit text. After: full ink. No
+   shadow. The soft edge blends between the two. */
 #education {
-  --lit-dim: 0.65;
-  --lit-shadow-a: 0.3;
+  --lit-dim: 0.5;
 }
 .dark #education {
-  --lit-dim: 0.5;
-  --lit-shadow-a: 0.4;
+  --lit-dim: 0.36;
 }
 #education[data-lighting] [data-lit] {
   opacity: calc(var(--lit-dim) + (1 - var(--lit-dim)) * var(--lit, 0));
-  text-shadow: 0 2px 6px hsl(var(--brand-primary) / calc(var(--lit-shadow-a) * var(--lit, 0)));
 }
 /* Institution name is the link: ink colour, underline draws on hover and focus */
 .edu-inst {
@@ -1590,11 +1587,14 @@ section[tabindex="-1"]:focus {
 #education[data-loop] .edu-rows {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.125rem;
   margin-top: 1.5rem;
-  padding: 0.5rem 0; /* room for the ring and shadow inside the clip */
   overflow: hidden; /* rows never widen the page */
   contain: paint;
+  /* Soft start and end, as in the template: the rows fade into the ground at both edges */
+  --edge: clamp(1.5rem, 7vw, 6rem);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
 }
 .edu-track {
   display: flex;
@@ -1602,96 +1602,62 @@ section[tabindex="-1"]:focus {
   will-change: transform;
 }
 .edu-set {
-  --pill-gap: 1rem; /* clear gaps, about a third of the pill height, as in the template */
+  --pill-gap: 1.125rem; /* clear gaps, about a third of the pill height, as in the template */
   display: flex;
   flex-shrink: 0;
   gap: var(--pill-gap);
   padding-right: var(--pill-gap); /* one gap after the set, so a set's width is exactly one loop step */
 }
-/* Pills, like the template: blank shapes with a soft shadow, and the real tags among them.
-   One accent only: the logo's primary (--brand-primary, #d95448). The shadow, tinted with it, is an
-   owner-approved exception to the flat-surface rule, on the inactive pill surface only. The active
-   fill is the same hue, deepened to hsl(5 65% 44%) so blush text on it passes AA (the logo tone
-   itself gives 3.16:1). */
+/* Pills, coloured as in the template: one accent only, the logo's primary (--brand-primary, #d95448).
+   Every real tag is solid primary with blush text; the fill is the same hue deepened to
+   hsl(5 65% 44%) so the text passes AA (the logo tone itself gives 3.16:1). Blank pills are a
+   pale tint of the same primary. Flat: no shadows. */
 .edu-pill {
-  --pill-h: 2.75rem;
-  --pill-unit: 1rem;
-  --pill-surface: hsl(0 0% 100%);
-  --pill-shadow: 0 6px 16px -4px hsl(var(--brand-primary) / 0.22), 0 1px 3px hsl(var(--brand-primary) / 0.14);
+  --pill-h: 3.125rem;
+  --pill-unit: 1.125rem;
+  --pill-blank: hsl(var(--brand-primary) / 0.16);
   --pill-active: 5 65% 44%;
   --pill-active-text: var(--background); /* blush */
-  position: relative;
   flex-shrink: 0;
   height: var(--pill-h);
   border-radius: 999px;
 }
 .dark .edu-pill {
-  --pill-surface: hsl(0 6% 19%);
-  --pill-shadow: 0 6px 18px -4px hsl(var(--brand-primary) / 0.3), 0 1px 3px hsl(var(--brand-primary) / 0.2);
+  --pill-blank: hsl(var(--brand-primary) / 0.2);
   --pill-active-text: var(--foreground); /* blush in dark mode */
 }
 .edu-pill--s { width: calc(5 * var(--pill-unit)); }
 .edu-pill--m { width: calc(8 * var(--pill-unit)); }
 .edu-pill--l { width: calc(12 * var(--pill-unit)); }
 .edu-pill--xl { width: calc(16 * var(--pill-unit)); }
-.edu-pill__bg,
-.edu-pill__fill {
-  position: absolute;
-  border-radius: inherit;
-  pointer-events: none;
+.edu-pill--blank {
+  background: var(--pill-blank);
 }
-/* Light, clear surface with the primary-tinted shadow: every blank pill, and a real tag while inactive */
-.edu-pill__bg {
-  inset: 0;
-  background: var(--pill-surface);
-  box-shadow: var(--pill-shadow);
-}
-/* Active real tag: solid primary fill with blush text, no ring */
-.edu-pill__fill {
-  inset: 0;
-  background: hsl(var(--pill-active));
-  opacity: 0;
-}
-/* The label sets the tag's natural width. Its text is always on view (the rows stay readable);
-   only the colours change when the tag is active. */
-.edu-pill__label {
-  position: relative;
+/* A real tag: its label sets its natural width, and its text is always on view */
+.edu-pill--tag {
   display: block;
-  height: 100%;
-  padding: 0 1.25rem;
+  padding: 0 1.5rem;
   white-space: nowrap;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: var(--pill-h);
-  color: hsl(var(--foreground));
-  transition: color 0.3s linear;
-}
-.edu-pill__bg,
-.edu-pill__fill {
-  transition: opacity 0.3s linear;
-}
-.edu-pill[data-active] .edu-pill__label {
   color: hsl(var(--pill-active-text));
-}
-.edu-pill[data-active] .edu-pill__fill {
-  opacity: 1;
-}
-.edu-pill[data-active] .edu-pill__bg {
-  opacity: 0;
+  background: hsl(var(--pill-active));
 }
 @media (min-width: 768px) {
-  .edu-rows {
-    gap: 1.125rem;
+  #education[data-loop] .edu-rows {
+    gap: 1.25rem;
   }
   .edu-set {
-    --pill-gap: 1.125rem;
+    --pill-gap: 1.25rem;
   }
   .edu-pill {
-    --pill-h: 3.25rem;
-    --pill-unit: 1.25rem;
+    --pill-h: 3.75rem;
+    --pill-unit: 1.5rem;
   }
-  .edu-pill__label {
-    padding: 0 1.5rem;
-    font-size: 1.0625rem;
+  .edu-pill--tag {
+    padding: 0 1.875rem;
+    font-size: 1.1875rem;
   }
 }
+

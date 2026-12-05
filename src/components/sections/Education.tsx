@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
-import { COPIES, ROWS, easeSpeed, isActive, litLevel, targetSpeed, wrap } from "@/lib/edu-motion";
+import { COPIES, ROWS, easeSpeed, litLevel, targetSpeed, wrap } from "@/lib/edu-motion";
 
 // Source: CV "Education", verbatim (AUDIT.md §9, row 6). No grades, GPA or graduation date: the CV gives none.
 const education = {
@@ -62,8 +62,8 @@ export function Education() {
   const root = useRef<HTMLElement>(null);
 
   // Light-up: each letter's lit level (--lit, 0 … 1) follows scroll (scrubbed, reversible); CSS maps
-  // it to opacity (from the AA floor to full ink) and a primary-tinted shadow. Each lit line (degree,
-  // description) has the same range relative to its own top. Reduced motion: full ink, no shadow.
+  // it to opacity (from a light ink tint to full ink). Each lit line (degree, description) has the
+  // same range relative to its own top. Reduced motion: full ink.
   useGsap(({ motion }) => {
     const el = root.current;
     if (!el || !motion) return;
@@ -102,22 +102,12 @@ export function Education() {
     if (!el || !wrapEl || !motion) return; // reduced motion: the static list only
     el.dataset.loop = "on";
     const tracks = gsap.utils.toArray<HTMLElement>("[data-track]", el);
-    type Pill = { el: HTMLElement; mid: number; half: number; on: boolean };
-    let rows: { track: HTMLElement; set: number; pills: Pill[]; offset: number; v: number }[] = [];
-    let width = 0;
+    let rows: { track: HTMLElement; set: number; offset: number; v: number }[] = [];
     const measure = () => {
-      width = wrapEl.clientWidth;
       rows = tracks.map((track, r) => {
         const set = (track.firstElementChild as HTMLElement).offsetWidth;
         const prev = rows[r];
-        // only the real tags change; blank pills never do
-        const pills = [...track.querySelectorAll<HTMLElement>("[data-tag]")].map((p) => ({
-          el: p,
-          mid: p.offsetLeft + p.offsetWidth / 2,
-          half: p.offsetWidth / 2,
-          on: p.hasAttribute("data-active"),
-        }));
-        return { track, set, pills, offset: prev?.offset ?? set * 0.37 * r, v: prev?.v ?? 0 };
+        return { track, set, offset: prev?.offset ?? set * 0.37 * r, v: prev?.v ?? 0 };
       });
     };
     let onScreen = false;
@@ -130,13 +120,6 @@ export function Education() {
         row.offset += row.v * dt;
         const x = row.set > 0 ? -wrap(row.offset, row.set) : 0; // not laid out yet: hold still
         row.track.style.transform = `translate3d(${x}px, 0, 0)`;
-        // a real tag turns active (fill colour) while it crosses the centre; CSS does the transition
-        for (const p of row.pills) {
-          const on = isActive(p.mid + x, width, p.half);
-          if (on === p.on) continue;
-          p.on = on;
-          p.el.toggleAttribute("data-active", on);
-        }
       });
     };
     const tick = (_t: number, deltaMs: number) => {
@@ -166,7 +149,6 @@ export function Education() {
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       delete el.dataset.loop;
       tracks.forEach((t) => t.style.removeProperty("transform"));
-      el.querySelectorAll("[data-active]").forEach((n) => n.removeAttribute("data-active"));
     };
   }, root);
 
@@ -216,7 +198,7 @@ export function Education() {
         </div>
       </div>
 
-      {/* Moving rows (motion on): blank pills with the real tags among them, all aria-hidden.
+      {/* Moving rows (motion on): primary-coloured real tags among pale blank pills, all aria-hidden.
           The list above stays as the screen-reader copy. */}
       <div data-loop-rows className="edu-rows" aria-hidden="true">
         {ROWS.map((row, r) => (
@@ -226,17 +208,11 @@ export function Education() {
                 <div key={c} className="edu-set">
                   {row.map((item, k) =>
                     typeof item === "number" ? (
-                      <span key={k} data-pill data-tag={item} className="edu-pill">
-                        <span className="edu-pill__bg" />
-                        <span className="edu-pill__fill" />
-                        <span className="edu-pill__label">
-                          {education.coursework[item]}
-                        </span>
+                      <span key={k} data-pill data-tag={item} className="edu-pill edu-pill--tag">
+                        {education.coursework[item]}
                       </span>
                     ) : (
-                      <span key={k} data-pill data-blank className={`edu-pill edu-pill--${item}`}>
-                        <span className="edu-pill__bg" />
-                      </span>
+                      <span key={k} data-pill data-blank className={`edu-pill edu-pill--blank edu-pill--${item}`} />
                     ),
                   )}
                 </div>

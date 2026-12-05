@@ -93,15 +93,16 @@ describe("Education motion", () => {
     for (const b of blanks) expect(b.textContent).toBe("");
     const firstSets = [...rows.querySelectorAll("[data-track]")].map((t) => [...t.firstElementChild!.querySelectorAll("[data-tag]")].map((c) => c.textContent));
     expect(firstSets.flat()).toEqual(COURSEWORK);
-    // only real tags carry text, and none is active before the loop has measured a row
+    // only real tags carry text
     for (const p of pills) expect(p.textContent === "" ? p.hasAttribute("data-blank") : p.hasAttribute("data-tag")).toBe(true);
     expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(COURSEWORK);
     expect(rows.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
   });
 
-  it("the loop never hides a pill: no inline opacity, visibility or display on any pill, real tags always carry their name", () => {
+  it("the loop never hides or switches a pill: no inline style or state on any pill, every real tag carries its name", () => {
     mockMedia({ fine: true, reduce: false });
     const { container } = render(<Education />);
+    expect(container.querySelector("[data-active]")).toBeNull(); // every real tag is always in the primary colour
     for (const p of container.querySelectorAll<HTMLElement>("[data-pill], [data-pill] *")) {
       expect(p.style.opacity).toBe("");
       expect(p.style.visibility).toBe("");
@@ -122,7 +123,7 @@ describe("Education motion", () => {
     mockMedia({ fine: true, reduce: true });
     const { container } = render(<Education />);
     const els = container.querySelectorAll("[data-lit], [data-chip], [data-track], [data-pill]");
-    expect(els.length).toBe(33 + DESC_LETTERS + 8 + 3 + 3 * 24);
+    expect(els.length).toBe(33 + DESC_LETTERS + 8 + 3 + 3 * 24); // letters, list items, tracks, pills (3 copies of 8 per row)
     expect(container.querySelector("[data-active]")).toBeNull();
     for (const e of els) expect(e.getAttribute("style")).toBeNull();
     expect(container.querySelector("#education")!.hasAttribute("data-loop")).toBe(false);
@@ -141,19 +142,21 @@ describe("Education motion", () => {
     expect(css.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")).not.toContain(".edu-tag:hover");
   });
 
-  it("rows: real tags always show their text, shadows only on the blank surface, nothing without motion", () => {
+  it("rows: real tags always primary with their text, blank pills a pale tint, no shadows, soft edges, nothing without motion", () => {
     const css = readFileSync(resolve(__dirname, "../../index.css"), "utf8");
     const rule = (sel: string) => {
       const m = css.match(new RegExp(`(^|\\n)${sel.replace(/[.[\]()]/g, "\\$&")}\\s*\\{([^}]*)\\}`));
       return m ? m[2] : "";
     };
-    // a real tag's text is always on view: nothing moves, clips or fades it; only colours change when active
-    expect(css).not.toMatch(/\.edu-pill__text\s*\{/);
-    expect(rule(".edu-pill__label")).not.toMatch(/overflow|opacity|transform/);
-    expect(rule(".edu-pill[data-active] .edu-pill__label")).toMatch(/^\s*color:[^;]+;\s*$/);
-    // the shadow (owner-approved exception) is only on the pill surface layer
-    const shadowSelectors = [...css.matchAll(/([^{}]+)\{[^{}]*box-shadow:\s*var\(--pill-shadow\)/g)].map((m) => m[1].trim().split("\n").pop()!.trim());
-    expect(shadowSelectors).toEqual([".edu-pill__bg"]);
+    // a real tag is always the solid primary with blush text; nothing fades, clips or moves it
+    const tag = rule(".edu-pill--tag");
+    expect(tag).toMatch(/background:\s*hsl\(var\(--pill-active\)\)/);
+    expect(tag).toMatch(/color:\s*hsl\(var\(--pill-active-text\)\)/);
+    expect(tag).not.toMatch(/overflow|opacity|transform/);
+    expect(rule(".edu-pill--blank")).toMatch(/background:\s*var\(--pill-blank\)/);
+    expect(css).not.toMatch(/edu-pill[^{]*\[data-active\]|--pill-shadow|edu-pill__/);
+    // soft start and end of the rows, as in the template
+    expect(rule("#education[data-loop] .edu-rows")).toMatch(/mask-image:\s*linear-gradient\(to right, transparent/);
     // without motion the rows are not shown (the static list is)
     expect(rule(".edu-rows")).toMatch(/display:\s*none/);
   });
