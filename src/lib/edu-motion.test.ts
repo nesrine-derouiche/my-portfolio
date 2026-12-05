@@ -113,5 +113,8 @@ describe("Education contrast", () => {
     const dim = fg.map((v, i) => DIM * v + (1 - DIM) * bg[i]);
     expect(ratio(dim, bg)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    // the dimmest tag (row edges) uses the same floor
+    const tag = fg.map((v, i) => TAG_MIN * v + (1 - TAG_MIN) * bg[i]);
+    expect(ratio(tag, bg)).toBeGreaterThanOrEqual(4.5);
   });
 });

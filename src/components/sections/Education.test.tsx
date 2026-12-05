@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Education } from "./Education";
@@ -59,6 +59,32 @@ describe("Education motion", () => {
       expect(+l.style.opacity).toBeLessThanOrEqual(1);
     }
     for (const t of container.querySelectorAll<HTMLElement>("[data-track]")) expect(t.style.transform).toMatch(/^translate3d\(-?[\d.]+px, 0, 0\)$/);
+  });
+
+  it("every moving tag is a hidden copy: the real list of eight is the only one read", () => {
+    mockMedia({ fine: true, reduce: false });
+    const { container } = render(<Education />);
+    const rows = container.querySelector("[data-loop-rows]")!;
+    expect(rows.getAttribute("aria-hidden")).toBe("true");
+    const pills = [...container.querySelectorAll("[data-pill]")];
+    for (const p of pills) expect(p.closest("[aria-hidden='true']")).toBe(rows);
+    // one set per row holds the real tags in order; the rest are repeats of it
+    const firstSets = [...rows.querySelectorAll("[data-track]")].map((t) => [...t.firstElementChild!.children].map((c) => c.textContent));
+    expect(firstSets.flat()).toEqual(COURSEWORK);
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(COURSEWORK);
+    expect(rows.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
+  });
+
+  it("the pause control toggles with a clear name and state", () => {
+    mockMedia({ fine: true, reduce: false });
+    render(<Education />);
+    const btn = screen.getByRole("button", { name: "Pause coursework motion" });
+    expect(btn.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(btn);
+    const play = screen.getByRole("button", { name: "Play coursework motion" });
+    expect(play.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(play);
+    expect(screen.getByRole("button", { name: "Pause coursework motion" }).getAttribute("aria-pressed")).toBe("false");
   });
 
   it("reduced motion: no inline transforms or opacity, all text and tags at full ink", () => {
