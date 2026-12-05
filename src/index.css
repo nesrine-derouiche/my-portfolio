@@ -1696,3 +1696,19 @@ footer[data-name-fx] .footer-name__letters {
 footer[data-name-fx] .footer-name__letter {
   will-change: transform;
 }
+/* Safety net: if the device has no hovering pointer or asks for reduced motion, the plain name
+   shows even if the effect was switched on (for example a setting changed before cleanup ran). */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  footer[data-name-fx] .footer-name__plain {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+  footer[data-name-fx] .footer-name__letters {
+    display: none;
+  }
+}
