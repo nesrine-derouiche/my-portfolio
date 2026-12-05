@@ -546,6 +546,39 @@ Reference analysis: `AUDIT-FOOTER.md`. The template bolds letters on a variable 
   - recordings `qa/footer-shots/1440-{light,dark}-sweep.webm` (rest, slow sweep, fast return, settle after leaving);
   - screenshots `qa/footer-shots/{light,dark}-{size}-{rest,hover}.png` and `touch-390-rest.png`.
 
+## Contact link and copy buttons (2026-12-06, branch feat/motion-enhancement, not merged)
+
+**Contact: portfolio link removed** (b3dffb6). Contact now lists email (copy button), phone, location, LinkedIn and GitHub. The portfolio link is left in two other places, as asked: the hero phone's Contact tab (`PhoneObject.tsx`, the Globe row) and its source, `PORTFOLIO` in `src/data/profile.ts`. Tab order in Contact: copy button, phone "+216 54 033 861", LinkedIn, GitHub, then the footer.
+
+**Copy buttons: "Copied" on the button, no message below** (7db133c). Every copy button uses `CopyEmailButton` (`src/components/ui/copy-email-button.tsx`):
+
+| Where | Visible: before, after | Accessible name: before, after |
+|---|---|---|
+| Contact section, big dark button | "Copy email address", "Copied" (no icon) | "Copy email address", "Email address copied" |
+| Hero, social row next to LinkedIn and GitHub | Copy icon + "Copy", check icon + "Copied" | "Copy email address", "Email address copied" |
+| Hero phone, Contact tab, the icon button on the email row | Copy icon, check icon (icon only, no text) | "Copy email address", "Email address copied" |
+
+- Both labels share one grid cell, so the button is as wide as the wider label and never changes size (measured: Contact 244.9x56 in both states; hero 111.7x44 at 360/390, 113.2x47.9 at 1440 and 844x390; phone about 44x45).
+- The swap is a 200 ms opacity and small vertical move; under reduced motion it switches with no transition.
+- It returns after 2 s. Pressing again while "Copied" copies again and restarts the 2 s. Focus stays on the button. The timer is cleared on unmount.
+- A visually hidden polite status says "Copied" once per copy, then empties.
+- Clipboard missing or blocked: no "Copied"; it opens the mailto: link as before.
+- Removed: the "Email copied" message element under the buttons, its CSS (`.copy-status`, `.phone-copy-status`) and its tests.
+- **Wording choice (owner can change):** the brief asked for the name "Copy email address" before and after. Keeping that name while the button shows "Copied" fails axe's `label-content-name-mismatch` (the visible word must be part of the name, so voice-control users can say what they see). So while "Copied" shows the name is "Email address copied". Both are props (`name`, `doneName`) if you prefer other words.
+
+### Results (Chromium, production build)
+
+- States: 24/24 pass (3 buttons x 360x780, 390x844, 1440x900, 844x390 x light/dark): same width and height, no wrap or overflow, clipboard holds the address, focus stays, status "Copied" then empty.
+- axe: 0 violations at 1440 and 390, light and dark, measured in the "Copied" state.
+- Tests 184 passed; typecheck clean; lint at the baseline 12 problems (3 errors, 9 warnings), none in the changed files; build OK.
+- Firefox: check 12 in `qa/firefox-check.mjs` and item 12 in `QA-FIREFOX.md` updated (and item 13 for the portfolio link); not run here, so no Firefox pass is claimed.
+
+### Open questions
+
+- Keep the check icon on the hero "Copied", or text only?
+- Accept "Email address copied" as the name while copied?
+- The phone's copy button only swaps its icon (no "Copied" text, which would not fit the row); the status still announces "Copied". OK?
+
 ## Open questions for the owner
 
 - **Education, description terms:** do you confirm that ESPRIT covers machine learning, deep learning, computer vision, and ANN, CNN and RNN? The CV doesn't list them.
