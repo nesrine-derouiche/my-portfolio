@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
-import { tagState, wordOpacity } from "@/lib/edu-motion";
+import { litOpacity, tagState } from "@/lib/edu-motion";
 
 // Source: CV "Education", verbatim (AUDIT.md §9, row 6). No grades, GPA or graduation date: the CV gives none.
 const education = {
@@ -23,25 +23,31 @@ const education = {
   ],
 };
 
-// Words that light up with scroll: the degree line, then the coursework label (one sequence)
+// The degree line lights up letter by letter with scroll (AUDIT-EDUCATION.md)
 const DEGREE_WORDS = education.degree.split(" ");
-const LABEL = "Relevant coursework";
-const LABEL_WORDS = LABEL.split(" ");
-const LIT_COUNT = DEGREE_WORDS.length + LABEL_WORDS.length;
+const LIT_COUNT = education.degree.replace(/ /g, "").length;
 
 /**
- * One accessible string for screen readers; the per-word spans are a visual layer only
- * (aria-hidden), so the text is never read word by word.
+ * One accessible string for screen readers; the per-letter spans are a visual layer only
+ * (aria-hidden). Letters are grouped per word in unbreakable inline blocks, so lines still
+ * break only between words.
  */
-function LitText({ text, words, from }: { text: string; words: string[]; from: number }) {
+function LitText({ text, words }: { text: string; words: string[] }) {
+  let n = 0;
   return (
     <>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
-        {words.map((w, i) => (
-          <span key={i} data-lit={from + i} className="edu-lit">
-            {w}
-            {i < words.length - 1 ? " " : ""}
+        {words.map((w, wi) => (
+          <span key={wi}>
+            <span className="inline-block">
+              {[...w].map((ch, ci) => (
+                <span key={ci} data-lit={n++}>
+                  {ch}
+                </span>
+              ))}
+            </span>
+            {wi < words.length - 1 ? " " : ""}
           </span>
         ))}
       </span>
@@ -52,13 +58,13 @@ function LitText({ text, words, from }: { text: string; words: string[]; from: n
 export function Education() {
   const root = useRef<HTMLElement>(null);
 
-  // Light-up: each word's opacity follows scroll (scrubbed, reversible). Reduced motion: full ink.
+  // Light-up: each letter's opacity follows scroll (scrubbed, reversible). Reduced motion: full ink.
   useGsap(({ motion }) => {
     const el = root.current;
     if (!el || !motion) return;
-    const words = gsap.utils.toArray<HTMLElement>("[data-lit]", el);
+    const letters = gsap.utils.toArray<HTMLElement>("[data-lit]", el);
     const state = { p: 0 };
-    const render = () => words.forEach((w, i) => (w.style.opacity = String(wordOpacity(i, LIT_COUNT, state.p))));
+    const render = () => letters.forEach((l, i) => (l.style.opacity = String(litOpacity(i, LIT_COUNT, state.p))));
     render();
     gsap.to(state, {
       p: 1,
@@ -66,13 +72,12 @@ export function Education() {
       onUpdate: render,
       scrollTrigger: {
         trigger: el.querySelector("[data-degree]"),
-        start: "top 85%",
-        endTrigger: el.querySelector("#coursework-title"),
-        end: "bottom 55%",
+        start: "top 60%", // same range as the template: text top from 60% to 30% of the viewport
+        end: "top 30%",
         scrub: 0.6,
       },
     });
-    return () => words.forEach((w) => w.style.removeProperty("opacity"));
+    return () => letters.forEach((l) => l.style.removeProperty("opacity"));
   }, root);
 
   // Tag wave: scrubbed straight to scroll (no smoothing), so a tag is never behind its
@@ -120,12 +125,12 @@ export function Education() {
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </h3>
-            <p data-degree className="mt-2 text-lg font-medium text-foreground">
-              <LitText text={education.degree} words={DEGREE_WORDS} from={0} />
+            <p data-degree className="mt-3 text-xl font-medium text-foreground md:text-2xl">
+              <LitText text={education.degree} words={DEGREE_WORDS} />
             </p>
 
             <h4 id="coursework-title" className="mt-8 text-lg font-semibold text-foreground">
-              <LitText text={LABEL} words={LABEL_WORDS} from={DEGREE_WORDS.length} />
+              Relevant coursework
             </h4>
             <ul data-coursework aria-labelledby="coursework-title" className="edu-tags mt-4 flex flex-wrap gap-2">
               {education.coursework.map((c) => (

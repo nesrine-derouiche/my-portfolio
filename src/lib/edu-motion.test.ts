@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { DIM, TAG_MIN, TAG_RISE, tagState, wordOpacity } from "./edu-motion";
+import { DIM, TAG_MIN, TAG_RISE, litOpacity, tagState } from "./edu-motion";
 
-const WORDS = 6;
+const WORDS = 33; // characters in "Engineering Degree, Computer Science" without spaces
 const TAGS = 8;
 const steps = Array.from({ length: 201 }, (_, k) => k / 200);
-const words = (p: number) => Array.from({ length: WORDS }, (_, i) => wordOpacity(i, WORDS, p));
+const words = (p: number) => Array.from({ length: WORDS }, (_, i) => litOpacity(i, WORDS, p));
 const tags = (p: number) => Array.from({ length: TAGS }, (_, i) => tagState(i, TAGS, p));
 
 describe("Education light-up", () => {
@@ -16,7 +16,7 @@ describe("Education light-up", () => {
     expect(reverse).toEqual(forward);
   });
 
-  it("starts dim, ends at full ink, and lights words in reading order with a soft edge", () => {
+  it("starts dim, ends at full ink, and lights letters in reading order with a soft edge", () => {
     expect(words(0)).toEqual(Array(WORDS).fill(DIM));
     expect(words(1)).toEqual(Array(WORDS).fill(1));
     for (const p of steps) {

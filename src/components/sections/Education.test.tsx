@@ -38,14 +38,13 @@ describe("Education content", () => {
     expect(list.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
   });
 
-  it("splits words only for the visual layer; screen readers get one unbroken string", () => {
+  it("splits letters only for the visual layer; screen readers get one unbroken string", () => {
     mockMedia({ fine: true, reduce: true });
     const { container } = render(<Education />);
     const degree = container.querySelector("[data-degree]")!;
     expect(degree.querySelector(".sr-only")!.textContent).toBe("Engineering Degree, Computer Science");
-    expect(screen.getByRole("heading", { level: 4 }).querySelector(".sr-only")!.textContent).toBe("Relevant coursework");
     const lit = [...container.querySelectorAll("[data-lit]")];
-    expect(lit.map((w) => w.textContent!.trim())).toEqual(["Engineering", "Degree,", "Computer", "Science", "Relevant", "coursework"]);
+    expect(lit.map((l) => l.textContent).join("")).toBe("EngineeringDegree,ComputerScience");
     for (const w of lit) expect(w.closest("[aria-hidden='true']")).not.toBeNull();
   });
 });
@@ -67,7 +66,7 @@ describe("Education motion", () => {
     mockMedia({ fine: true, reduce: true });
     const { container } = render(<Education />);
     const els = container.querySelectorAll("[data-lit], [data-chip]");
-    expect(els.length).toBe(14);
+    expect(els.length).toBe(33 + 8);
     for (const e of els) expect(e.getAttribute("style")).toBeNull();
   });
 
