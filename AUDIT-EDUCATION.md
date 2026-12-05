@@ -1,4 +1,4 @@
-# Education: template motion audit (2026-12-05, round 2)
+# Education: template motion audit (2026-12-05, rounds 2 and 3)
 
 **Sources:**
 - the owner's recordings `Screen Recording 2026-12-05 at 7.56.14 PM.mov` and `… 8.22.02 PM.mov`;
@@ -28,20 +28,19 @@ Only the motion system is taken. The template's text, colours, type, layout and 
 
 **What scroll controls:** only the text light-up (and, outside this block, the section's stacking and blur). The rows run on time.
 
-## What I'm rebuilding, and why
+## What is built (round 3, after the owner's review of round 2)
 
-1. **Letter light-up** on the degree line, as in the template. The institution name is a link and, like the template's heading, is not dimmed.
+1. **Letter light-up** on the degree line and on the new description under it, as in the template.
    - Each letter goes from 0.68 to full ink, so the dim state stays above AA (the template's 0.3 would fail).
    - A 3-letter overlap gives the soft edge on purpose instead of leaving it to the scroll easing.
-   - The scroll range matches the template (text top from 60% to 30% of the viewport), with 0.6 s smoothing; it reverses exactly.
-2. **Three rows**, full-bleed and clipped. The rows hold only the eight real tags, split 3 / 3 / 2 in their original order. Each row's set repeats until it is wider than the screen plus one set, and the extra copies are visual only.
-   - The seam is invisible because the position wraps by exactly one set width.
-   - There is no filler pill, as the owner requires.
-3. **Model: time-driven, scroll-modulated.** This is the one model I picked, because the owner asked for both.
-   - Each row has a base speed (22, 28 and 18 px/s) and the rows alternate direction.
-   - Scrolling raises the speed with scroll velocity, capped at 60 px/s, and the direction follows the last scroll direction.
-   - Speed eases toward its target instead of switching, so there is no jerk.
-   - The loop runs on the GSAP ticker, so it shares the frame with ScrollTrigger. It stops when the rows are off screen or the tab is hidden, and when the pause button is pressed.
-4. **Emphasis:** a tag is full ink with a coral ring in the central band of the row, and eases to 0.68 toward the edges. That replaces the template's edge mask, so no gradient is needed.
-5. **Accessibility:** the real list of eight is the accessible content, read once and in order. The moving rows are `aria-hidden`. A visible pause button is the only new focus stop.
-6. **Reduced motion:** the static list of eight, with no rows, no movement and no light-up.
+   - Each line lights while its own top moves from 60% to 30% of the viewport (the template's range), with 0.6 s smoothing; it reverses exactly.
+   - The institution name is a link and, like the template's heading, is not dimmed.
+2. **Layout:** name, subtitle and description on the left; date and location on two lines in the right column on desktop, top-aligned with the name. The DOM order is the reading order (name, subtitle, description, date, location, coursework).
+3. **Rows like the template:** three full-bleed, clipped rows of pills.
+   - Most pills are blank shapes in four fixed widths (5, 8, 12 and 16 rem; ×1.25 from 768 px) on the card surface with a soft shadow. The shadow is an owner-approved exception to the flat-surface rule.
+   - The eight real tags sit among them, 3 / 3 / 2 in their order, with no filler text.
+   - A real tag looks blank until its centre enters the active zone at the middle of its row (half-width 18% of the row, between 130 and 260 px). It then turns solid (ink in light mode, blush in dark mode) with a coral ring, and its name slides in at full colour once the fill is solid.
+   - Every real tag crosses the zone once per cycle. Real tags are spaced further apart than the zone, so at most two show text at once (one, in practice).
+4. **Model: time-driven, scroll-modulated** (unchanged). Idle 19, 24 and 16 px/s (round 2 less about 13%), alternating; scroll raises the speed up to 60 px/s and sets the direction; speed eases, so it never jumps. The seam wraps by exactly one set width. It runs on the GSAP ticker only while the rows are on screen and the tab is visible. There is no pause control (removed at the owner's request).
+5. **Accessibility:** the moving rows are `aria-hidden`, and the real list of eight is read once, in order, from a visually hidden list. No focus stops are added.
+6. **Reduced motion:** the eight tags in one static list with their text, no rows, no blank pills, no shadows, no light-up.
