@@ -494,13 +494,24 @@ Unchanged from round 3: the institution link (https://www.esprit.tn, "(opens in 
 - **Firefox:** check 32 in `qa/firefox-check.mjs` and item 32 in QA-FIREFOX.md were rewritten for round 4. Not run in Firefox.
 - **QA files (not committed):** recordings `qa/edu-shots/r4-1440-{light,dark}-down-up.webm`, `r4-1440-{light,dark}-rows-still.webm`, `r4-390-touch.webm`; screenshots `qa/edu-shots/r4-*` (degree and description start/mid/end, rows at rest and with an active tag, at 360, 390, 1024, 1440 and 844x390 in both themes).
 
+## Education, round 5: tag colours, row edges, lighter unlit text (2026-12-05, branch feat/motion-enhancement, not merged)
+
+Owner adjustments after round 4; everything else is unchanged.
+- **Light-up:** the primary-tinted text shadow is removed. Unlit letters are a lighter ink tint, opacity 0.5 in light mode and 0.36 in dark (3.04:1 and 3.09:1 on the ground, the large-text AA level; round 4 was 4.66 / 4.70), so the change to full ink is clearer. The subtitle and description light up the same way. Lit text is full ink (13.64:1 light, 14.87:1 dark). Screen readers still get one unbroken string; the dimmed letters are the aria-hidden visual layer only. Reduced motion: full ink.
+- **Tag colours, as in the template:** every real tag is always solid primary, hsl(5 65% 44%), with blush text (4.76:1 light, 5.24:1 dark). There is no active zone any more. Blank pills are a pale tint of the same primary (logo #D95448 at 16% opacity in light mode, 20% in dark). No pill shadows.
+- **Row edges:** the rows fade into the ground at both edges (a mask, `clamp(1.5rem, 7vw, 6rem)` wide), like the template's start and end.
+- **Bigger pills:** 50 px tall (60 px from 768 px), blank widths x1.125 (x1.5 from 768 px), tag text 16 px (19 px from 768 px), gaps 18 px (20 px).
+
+**Commit:** a2524bc, then this HANDOFF commit.
+
+**Results (Chromium, production build):** all 7 sizes x 2 themes pass (no hidden pill, no overflow, overlap or clipped tag, one accent hue only); reduced motion shows the static list. Speeds 19.0 / 24.0 / 16.0 px/s at 1440 and 19.1 / 24.2 / 16.1 at 390, seamless wrap. axe 0 at 1440 and 390, both themes. Touch: vertical swipe scrolls the page, horizontal scrolls nothing. Frame timing: desktop average 16.67 ms, worst 16.8 ms; mobile 390 at 4x CPU, idle loop worst 16.8 ms, scroll average 16.86 ms with one 33.3 ms frame (p95 16.8 ms). Lighthouse x3: mobile 96 / 96 / 97, desktop 100 x3, accessibility 100, LCP 2.1 s mobile and 0.5–0.6 s desktop. Vitest 170 passed (the active-zone tests were removed with that logic), typecheck clean, lint at the baseline, build OK. Firefox check 32 updated, not run in Firefox. Screenshots and recordings: `qa/edu-shots/r5-*` (not committed).
+
 ## Open questions for the owner
 
 - **Education, description terms:** do you confirm that ESPRIT covers machine learning, deep learning, computer vision, and ANN, CNN and RNN? The CV doesn't list them.
 - **Education, lighting:** should it stay centred (a tag lights as it crosses the middle of its row), or switch to scroll-driven?
 - **Education, shadow exception:** are you happy with the soft shadow on the blank pills?
-- **Education, round 4 light-up:** should the subtitle and the description keep the same light-up, or should one of them (for example the description) stay at full ink?
-- **Education, round 4 active pill in dark mode:** keep the solid primary fill (hsl(5 65% 44%), blush text 5.24:1), or use a lighter tint of the primary?
+- **Education, unlit text at 3:1:** the dimmed letters are below the 4.5:1 body-text level until they light up (the readable copy for screen readers is full text). Say if you want the floor back at 4.5:1 (a subtler effect).
 - **Education link in the nav:** should the ESPRIT link also appear in the nav? It is not there now.
 
 - **Certifications, title-based descriptions:** both Bal des Projets attestations and the video-game award are described only from their titles. Send any text you want used.
