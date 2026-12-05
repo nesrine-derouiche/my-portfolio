@@ -1661,3 +1661,38 @@ section[tabindex="-1"]:focus {
   }
 }
 
+
+/* Footer name: plain text by default (touch, reduced motion, no JS). With the pointer effect on
+   (footer[data-name-fx]), the plain text becomes screen-reader only and the aria-hidden letter
+   layer shows instead. Letters only ever change transform, so the name never reflows. */
+.footer-name {
+  position: relative; /* letters measure their centres against the name */
+}
+.footer-name__letters {
+  display: none;
+}
+.footer-name__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.footer-name__letter {
+  display: inline-block;
+  transform-origin: 50% 70%; /* grows around the x-height, so it rises a little and dips a little */
+}
+footer[data-name-fx] .footer-name__plain {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+footer[data-name-fx] .footer-name__letters {
+  display: inline;
+}
+footer[data-name-fx] .footer-name__letter {
+  will-change: transform;
+}
