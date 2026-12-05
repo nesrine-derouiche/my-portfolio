@@ -18,3 +18,23 @@ export function wordOpacity(i: number, n: number, p: number): number {
   const e = t * t * (3 - 2 * t); // smoothstep: soft edge
   return round(DIM + (1 - DIM) * e);
 }
+
+/** Tag wave: how far each tag's slice starts after the previous one (fraction of a slice). */
+export const STAGGER = 0.3;
+/** Largest offset (px) and lowest opacity a tag ever has; 0.68 keeps tag text above AA. */
+export const TAG_RISE = 16;
+export const TAG_MIN = 0.68;
+
+export type TagState = { y: number; scale: number; opacity: number };
+
+/** Tag i of n at wave progress p: rises from 16 px below, scales 0.96 → 1, never fully faded. */
+export function tagState(i: number, n: number, p: number): TagState {
+  const total = 1 + STAGGER * (n - 1);
+  const t = clamp01(clamp01(p) * total - i * STAGGER);
+  const e = 1 - (1 - t) ** 3; // ease-out: settles into place
+  return {
+    y: round(TAG_RISE * (1 - e)),
+    scale: round(0.96 + 0.04 * e),
+    opacity: round(TAG_MIN + (1 - TAG_MIN) * e),
+  };
+}
