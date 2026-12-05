@@ -127,4 +127,21 @@ describe("Education motion", () => {
     for (const b of hoverRules) expect(b[1]).toMatch(/\(hover: hover\) and \(pointer: fine\)/);
     expect(css.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")).not.toContain(".edu-tag:hover");
   });
+
+  it("rows: text only on active real tags, shadows only on the blank surface, nothing without motion", () => {
+    const css = readFileSync(resolve(__dirname, "../../index.css"), "utf8");
+    const rule = (sel: string) => {
+      const m = css.match(new RegExp(`(^|\\n)${sel.replace(/[.[\]()]/g, "\\$&")}\\s*\\{([^}]*)\\}`));
+      return m ? m[2] : "";
+    };
+    // a real tag's text is out of view until the tag is active
+    expect(rule(".edu-pill__text")).toMatch(/transform:\s*translateY\(110%\)/);
+    expect(rule(".edu-pill[data-active] .edu-pill__text")).toMatch(/transform:\s*none/);
+    expect(rule(".edu-pill__label")).toMatch(/overflow:\s*hidden/);
+    // the shadow (owner-approved exception) is only on the pill surface layer
+    const shadowSelectors = [...css.matchAll(/([^{}]+)\{[^{}]*box-shadow:\s*var\(--pill-shadow\)/g)].map((m) => m[1].trim().split("\n").pop()!.trim());
+    expect(shadowSelectors).toEqual([".edu-pill__bg"]);
+    // without motion the rows are not shown (the static list is)
+    expect(rule(".edu-rows")).toMatch(/display:\s*none/);
+  });
 });
