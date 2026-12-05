@@ -52,6 +52,7 @@ describe("Education coursework loop", () => {
 
   it("alternates direction by row, follows the scroll direction, and never exceeds the speed cap", () => {
     expect(ROW_DIR).toEqual([1, -1, 1]);
+    expect(ROW_SPEED).toEqual([19, 24, 16]); // idle speeds, px/s
     for (let r = 0; r < ROWS.length; r++) {
       expect(targetSpeed(r, 0, 1)).toBe(ROW_DIR[r] * ROW_SPEED[r]);
       expect(targetSpeed(r, 0, -1)).toBe(-ROW_DIR[r] * ROW_SPEED[r]);

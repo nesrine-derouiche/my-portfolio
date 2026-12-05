@@ -27,8 +27,8 @@ export function litOpacity(i: number, n: number, p: number): number {
 export const ROWS = [[0, 1, 2], [3, 4, 5], [6, 7]] as const;
 /** Copies of each row's set; the narrowest set (2 tags) still covers 1920 px plus one set. */
 export const COPIES = 8;
-/** Idle drift per row, px/s (the template's rows drift at 19–32 px/s). */
-export const ROW_SPEED = [22, 28, 18] as const;
+/** Idle drift per row, px/s (about 13% under round 2: the template drifts at 19–32 px/s). */
+export const ROW_SPEED = [19, 24, 16] as const;
 /** Base direction per row: 1 moves left, −1 moves right. */
 export const ROW_DIR = [1, -1, 1] as const;
 /** Fastest a row ever moves, even during a fast scroll, px/s. */
