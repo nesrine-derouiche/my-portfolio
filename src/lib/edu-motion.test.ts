@@ -1,13 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { DIM, TAG_MIN, TAG_RISE, litOpacity, tagState } from "./edu-motion";
+import { COPIES, DIM, MAX_SPEED, ROWS, ROW_DIR, ROW_SPEED, TAG_MIN, easeSpeed, emphasis, litOpacity, targetSpeed, wrap } from "./edu-motion";
 
 const WORDS = 33; // characters in "Engineering Degree, Computer Science" without spaces
-const TAGS = 8;
 const steps = Array.from({ length: 201 }, (_, k) => k / 200);
 const words = (p: number) => Array.from({ length: WORDS }, (_, i) => litOpacity(i, WORDS, p));
-const tags = (p: number) => Array.from({ length: TAGS }, (_, i) => tagState(i, TAGS, p));
 
 describe("Education light-up", () => {
   it("gives the same word states at equal progress, forward or in reverse", () => {
@@ -28,30 +26,57 @@ describe("Education light-up", () => {
   });
 });
 
-describe("Education tag wave", () => {
-  it("runs the same forward and in reverse", () => {
-    const forward = steps.map(tags);
-    const reverse = [...steps].reverse().map(tags).reverse();
-    expect(reverse).toEqual(forward);
+describe("Education coursework loop", () => {
+  it("uses each of the eight real tags once per set, in order, and nothing else", () => {
+    expect(ROWS.flat()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
   });
 
-  it("keeps every tag within 16 px, 0.96–1 scale and readable opacity, and ends in place", () => {
-    for (const p of steps)
-      for (const s of tags(p)) {
-        expect(s.y).toBeGreaterThanOrEqual(0);
-        expect(s.y).toBeLessThanOrEqual(TAG_RISE);
-        expect(s.scale).toBeGreaterThanOrEqual(0.96);
-        expect(s.scale).toBeLessThanOrEqual(1);
-        expect(s.opacity).toBeGreaterThanOrEqual(TAG_MIN);
-      }
-    expect(tags(1)).toEqual(Array(TAGS).fill({ y: 0, scale: 1, opacity: 1 }));
-    expect(tags(0)).toEqual(Array(TAGS).fill({ y: TAG_RISE, scale: 0.96, opacity: TAG_MIN }));
+  it("wraps without a jump: the tags on screen are in the same places just before and after the seam", () => {
+    const set = 412.5; // one set's width, px
+    const pills = [10, 150, 290]; // pill left edges inside a set (each 110 px wide, 12 px gap after the set)
+    const w = 110;
+    // Left edges of every pill that is at least partly on screen (0 … 1200 px), row translated by −wrap(offset)
+    const shown = (offset: number) =>
+      Array.from({ length: COPIES }, (_, c) => pills.map((l) => l + c * set - wrap(offset, set)))
+        .flat()
+        .filter((x) => x + w > 0 && x < 1200)
+        .sort((a, b) => a - b);
+    for (const k of [1, 2, 7]) {
+      const before = shown(k * set - 0.01);
+      const after = shown(k * set + 0.01);
+      expect(after.length).toBe(before.length);
+      after.forEach((x, i) => expect(Math.abs(x - before[i])).toBeLessThan(0.05));
+    }
+    expect(wrap(-10, set)).toBeCloseTo(set - 10);
   });
 
-  it("staggers: a later tag is never ahead of an earlier one", () => {
-    for (const p of steps) {
-      const t = tags(p);
-      for (let i = 1; i < TAGS; i++) expect(t[i].y).toBeGreaterThanOrEqual(t[i - 1].y);
+  it("alternates direction by row, follows the scroll direction, and never exceeds the speed cap", () => {
+    expect(ROW_DIR).toEqual([1, -1, 1]);
+    for (let r = 0; r < ROWS.length; r++) {
+      expect(targetSpeed(r, 0, 1)).toBe(ROW_DIR[r] * ROW_SPEED[r]);
+      expect(targetSpeed(r, 0, -1)).toBe(-ROW_DIR[r] * ROW_SPEED[r]);
+      for (const v of [300, 1200, 5000, -5000]) expect(Math.abs(targetSpeed(r, v, 1))).toBeLessThanOrEqual(MAX_SPEED);
+      expect(Math.abs(targetSpeed(r, 1200, 1))).toBeGreaterThan(ROW_SPEED[r]);
+    }
+  });
+
+  it("eases speed changes, so a direction change never jumps in one frame", () => {
+    const dt = 1 / 60;
+    let v = 28;
+    const next = easeSpeed(v, -28, dt);
+    expect(Math.abs(next - v)).toBeLessThan(56 * 0.06);
+    for (let i = 0; i < 120; i++) v = easeSpeed(v, -28, dt);
+    expect(v).toBeCloseTo(-28, 0);
+  });
+
+  it("lights tags in the centre of the row and dims them toward the edges, never below the floor", () => {
+    expect(emphasis(500, 1000)).toBe(1);
+    expect(emphasis(0, 1000)).toBe(0);
+    expect(emphasis(1000, 1000)).toBe(0);
+    for (let x = 0; x <= 1000; x += 25) {
+      const e = emphasis(x, 1000);
+      expect(e).toBeGreaterThanOrEqual(0);
+      expect(TAG_MIN + (1 - TAG_MIN) * e).toBeGreaterThanOrEqual(TAG_MIN);
     }
   });
 });

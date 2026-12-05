@@ -19,22 +19,42 @@ export function litOpacity(i: number, n: number, p: number): number {
   return round(DIM + (1 - DIM) * e);
 }
 
-/** Tag wave: how far each tag's slice starts after the previous one (fraction of a slice). */
-export const STAGGER = 0.3;
-/** Largest offset (px) and lowest opacity a tag ever has; 0.68 keeps tag text above AA. */
-export const TAG_RISE = 16;
+/**
+ * Coursework rows (AUDIT-EDUCATION.md): the eight real tags split 3 / 3 / 2 in their order,
+ * each row's set repeated so it always covers the row. Rows drift on time, alternate direction,
+ * and scroll speeds them up and sets their direction.
+ */
+export const ROWS = [[0, 1, 2], [3, 4, 5], [6, 7]] as const;
+/** Copies of each row's set; the narrowest set (2 tags) still covers 1920 px plus one set. */
+export const COPIES = 8;
+/** Idle drift per row, px/s (the template's rows drift at 19–32 px/s). */
+export const ROW_SPEED = [22, 28, 18] as const;
+/** Base direction per row: 1 moves left, −1 moves right. */
+export const ROW_DIR = [1, -1, 1] as const;
+/** Fastest a row ever moves, even during a fast scroll, px/s. */
+export const MAX_SPEED = 60;
+/** Lowest tag opacity (row edges); 0.68 of ink keeps tag text above AA. */
 export const TAG_MIN = 0.68;
 
-export type TagState = { y: number; scale: number; opacity: number };
+/** Offset within one set: the row translates by −wrap(offset), so a wrap lands on an identical copy. */
+export function wrap(offset: number, setWidth: number): number {
+  return ((offset % setWidth) + setWidth) % setWidth;
+}
 
-/** Tag i of n at wave progress p: rises from 16 px below, scales 0.96 → 1, never fully faded. */
-export function tagState(i: number, n: number, p: number): TagState {
-  const total = 1 + STAGGER * (n - 1);
-  const t = clamp01(clamp01(p) * total - i * STAGGER);
-  const e = 1 - (1 - t) ** 3; // ease-out: settles into place
-  return {
-    y: round(TAG_RISE * (1 - e)),
-    scale: round(0.96 + 0.04 * e),
-    opacity: round(TAG_MIN + (1 - TAG_MIN) * e),
-  };
+/** Signed target speed of a row (px/s) for a scroll velocity (px/s) and last scroll direction (1 down, −1 up). */
+export function targetSpeed(row: number, scrollVelocity: number, scrollDir: number): number {
+  const boost = Math.min(Math.abs(scrollVelocity) / 600, 1.5);
+  return ROW_DIR[row] * (scrollDir < 0 ? -1 : 1) * Math.min(ROW_SPEED[row] * (1 + boost), MAX_SPEED);
+}
+
+/** Eases the current speed toward the target over about 0.35 s, so speed and direction never jump. */
+export function easeSpeed(current: number, target: number, dt: number): number {
+  return current + (target - current) * (1 - Math.exp(-dt / 0.35));
+}
+
+/** Emphasis of a tag whose centre is at x in a row of the given width: 1 in the centre band, 0 at the edges. */
+export function emphasis(x: number, width: number): number {
+  const d = Math.abs(x - width / 2) / (width / 2);
+  const t = clamp01((d - 0.3) / 0.45);
+  return round(1 - t * t * (3 - 2 * t));
 }

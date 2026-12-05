@@ -1,8 +1,9 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { useGsap } from "@/hooks/useGsap";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
-import { litOpacity, tagState } from "@/lib/edu-motion";
+import { COPIES, ROWS, TAG_MIN, easeSpeed, emphasis, litOpacity, targetSpeed, wrap } from "@/lib/edu-motion";
 
 // Source: CV "Education", verbatim (AUDIT.md §9, row 6). No grades, GPA or graduation date: the CV gives none.
 const education = {
@@ -80,28 +81,87 @@ export function Education() {
     return () => letters.forEach((l) => l.style.removeProperty("opacity"));
   }, root);
 
-  // Tag wave: scrubbed straight to scroll (no smoothing), so a tag is never behind its
-  // scroll position. Transform and opacity only; the list keeps its size from the first render.
+  // Coursework rows: a time-driven loop that scroll speeds up and turns around. Runs on the
+  // GSAP ticker only while the rows are on screen, the tab is visible and the loop is not paused.
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
+
   useGsap(({ motion }) => {
     const el = root.current;
-    if (!el || !motion) return; // reduced motion: tags as they are
-    const list = el.querySelector<HTMLElement>("[data-coursework]");
-    const tags = gsap.utils.toArray<HTMLElement>("[data-chip]", el);
-    const state = { p: 0 };
-    const render = () =>
-      tags.forEach((t, i) => {
-        const s = tagState(i, tags.length, state.p);
-        t.style.transform = `translate3d(0, ${s.y}px, 0) scale(${s.scale})`;
-        t.style.opacity = String(s.opacity);
+    const wrapEl = el?.querySelector<HTMLElement>("[data-loop-rows]");
+    if (!el || !wrapEl || !motion) return; // reduced motion: the static list only
+    el.dataset.loop = "on";
+    const tracks = gsap.utils.toArray<HTMLElement>("[data-track]", el);
+    type Pill = { el: HTMLElement; ring: HTMLElement; mid: number; half: number; e: number };
+    let rows: { track: HTMLElement; set: number; pills: Pill[]; offset: number; v: number }[] = [];
+    let width = 0;
+    const measure = () => {
+      width = wrapEl.clientWidth;
+      rows = tracks.map((track, r) => {
+        const set = (track.firstElementChild as HTMLElement).offsetWidth;
+        const prev = rows[r];
+        const pills = [...track.querySelectorAll<HTMLElement>("[data-pill]")].map((p) => ({
+          el: p,
+          ring: p.firstElementChild as HTMLElement,
+          mid: p.offsetLeft + p.offsetWidth / 2,
+          half: p.offsetWidth / 2,
+          e: -1,
+        }));
+        return { track, set, pills, offset: prev?.offset ?? set * 0.37 * r, v: prev?.v ?? 0 };
       });
-    render();
-    gsap.to(state, {
-      p: 1,
-      ease: "none",
-      onUpdate: render,
-      scrollTrigger: { trigger: list, start: "top 95%", end: "top 60%", scrub: true },
+    };
+    let onScreen = false;
+    let vel = 0;
+    let dir = 1;
+    const render = (dt: number) => {
+      vel *= Math.exp(-dt / 0.25); // scroll boost fades once scrolling stops
+      rows.forEach((row, r) => {
+        row.v = pausedRef.current ? 0 : easeSpeed(row.v, targetSpeed(r, vel, dir), dt);
+        row.offset += row.v * dt;
+        const x = row.set > 0 ? -wrap(row.offset, row.set) : 0; // not laid out yet: hold still
+        row.track.style.transform = `translate3d(${x}px, 0, 0)`;
+        for (const p of row.pills) {
+          const cx = p.mid + x;
+          if (cx < -p.half || cx > width + p.half) continue; // off the row: not drawn
+          const e = emphasis(cx, width);
+          if (Math.abs(e - p.e) < 0.005) continue;
+          p.e = e;
+          p.el.style.opacity = String(TAG_MIN + (1 - TAG_MIN) * e);
+          p.ring.style.opacity = String(e);
+        }
+      });
+    };
+    const tick = (_t: number, deltaMs: number) => {
+      if (!onScreen || document.hidden) return;
+      render(Math.min(deltaMs, 50) / 1000); // a long frame (tab back, hitch) never makes a jump
+    };
+    measure();
+    render(0);
+    ScrollTrigger.create({
+      trigger: wrapEl,
+      start: "top bottom",
+      end: "bottom top",
+      onToggle: (self) => (onScreen = self.isActive),
+      onUpdate: (self) => {
+        vel = self.getVelocity();
+        dir = self.direction;
+      },
     });
-    return () => tags.forEach((t) => (t.style.removeProperty("transform"), t.style.removeProperty("opacity")));
+    const onRefresh = () => {
+      measure();
+      rows.forEach((row) => row.pills.forEach((p) => (p.e = -1)));
+      render(0);
+    };
+    ScrollTrigger.addEventListener("refresh", onRefresh);
+    gsap.ticker.add(tick);
+    return () => {
+      gsap.ticker.remove(tick);
+      ScrollTrigger.removeEventListener("refresh", onRefresh);
+      delete el.dataset.loop;
+      tracks.forEach((t) => t.style.removeProperty("transform"));
+      el.querySelectorAll<HTMLElement>("[data-pill], [data-pill] > span").forEach((n) => n.style.removeProperty("opacity"));
+    };
   }, root);
 
   return (
@@ -129,9 +189,21 @@ export function Education() {
               <LitText text={education.degree} words={DEGREE_WORDS} />
             </p>
 
-            <h4 id="coursework-title" className="mt-8 text-lg font-semibold text-foreground">
-              Relevant coursework
-            </h4>
+            <div className="mt-8 flex items-center justify-between gap-4">
+              <h4 id="coursework-title" className="text-lg font-semibold text-foreground">
+                Relevant coursework
+              </h4>
+              <button
+                type="button"
+                className="edu-pause"
+                aria-pressed={paused}
+                onClick={() => setPaused((v) => !v)}
+              >
+                {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
+                {paused ? "Play" : "Pause"}
+                <span className="sr-only"> coursework motion</span>
+              </button>
+            </div>
             <ul data-coursework aria-labelledby="coursework-title" className="edu-tags mt-4 flex flex-wrap gap-2">
               {education.coursework.map((c) => (
                 <li
@@ -145,6 +217,26 @@ export function Education() {
             </ul>
           </div>
         </div>
+      </div>
+
+      {/* Moving rows: a visual copy of the list above (aria-hidden), shown only when motion is on */}
+      <div data-loop-rows className="edu-rows" aria-hidden="true">
+        {ROWS.map((row, r) => (
+          <div key={r} className="edu-row">
+            <div data-track={r} className="edu-track">
+              {Array.from({ length: COPIES }, (_, c) => (
+                <div key={c} className="edu-set">
+                  {row.map((i) => (
+                    <span key={i} data-pill className="edu-pill">
+                      <span className="edu-pill__ring" />
+                      {education.coursework[i]}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
