@@ -451,11 +451,56 @@ Round 2 (template letter light-up and looping rows) was accepted in principle. R
   - recordings `qa/edu-shots/r3-1440-{light,dark}-down-up.webm`, `r3-1440-{light,dark}-rows-still.webm`, `r3-390-touch.webm`;
   - screenshots `qa/edu-shots/r3-*` (description start/mid/end, rows at rest, rows with an active tag).
 
+## Education, round 4: final adjustments (2026-12-05, branch feat/motion-enhancement, not merged)
+
+Unchanged from round 3: the institution link (https://www.esprit.tn, "(opens in a new tab)"), the subtitle and description text and their light-up range, date and location in the right column, speeds 19 / 24 / 16 px/s, the eight tags and their order, the reduced-motion static list, no pause control.
+
+**Changes:**
+- **Always-visible rows:** every pill (blank or real) is on screen at full opacity the whole time; nothing hides or fades at the row edges. Real tags always show their name; blank pills have no text. The only thing that changes is the active state (fill and text colour, CSS transition). Blank widths are fixed (5, 8, 12, 16 rem, x1.25 from 768 px); real tags take their natural width. The wrap stays seamless, the direction alternates per row, and scrolling can boost speed up to the 60 px/s cap.
+- **One accent colour:** the logo primary is the only accent. No coral ring, no second accent.
+  - **Value:** #D95448 = rgb(217, 84, 72) = hsl(5 65% 57%). Read from the pixels of `public/assets/nesrine-logo.png`; it matches `--brand-primary` in `src/styles/tokens.css`.
+  - **Active pill:** solid fill hsl(5 65% 44%) (the same hue, deepened so blush text passes AA; the logo tone itself gives only 3.16:1 against blush) with blush text in both themes (light `--background`, dark `--foreground`). No ring, no shadow.
+  - **Inactive pills:** light surface (white in light mode, hsl(0 6% 19%) in dark) with a soft shadow tinted in the primary. Light: `0 6px 16px -4px hsl(var(--brand-primary) / 0.22), 0 1px 3px hsl(var(--brand-primary) / 0.14)`. Dark: `0 6px 18px -4px hsl(var(--brand-primary) / 0.3), 0 1px 3px hsl(var(--brand-primary) / 0.2)`. This replaces round 3's grey/black shadow; it is still only on `.edu-pill__bg`.
+- **Degree-line light-up** (subtitle and description, the same way): each letter's level (0 to 1) follows scroll.
+  - Before: ink at opacity 0.65 in light mode and 0.5 in dark, the lowest tint that still meets AA.
+  - After: full ink plus a soft primary-tinted shadow `0 2px 6px hsl(var(--brand-primary) / a)`, with a = 0.3 in light mode and 0.4 in dark.
+  - The soft edge blends both the opacity and the shadow, and scrolling up reverses it.
+  - Reduced motion: full ink, no shadow. Screen readers get one unbroken string; the letter layer is aria-hidden.
+- No focus stops: the rows are aria-hidden and the hidden list stays as the screen-reader copy.
+
+**Contrast** (browser-measured; unit-test values from the tokens in brackets):
+
+| | Light | Dark |
+|---|---|---|
+| Active tag text (blush on hsl(5 65% 44%)) | 4.76:1 (4.74) | 5.24:1 (5.22) |
+| Before-state letters | 4.66:1 (4.65) | 4.70:1 (4.69) |
+| After-state, worst case: shadow at its peak alpha fully under the ink | 9.57:1 | 8.72:1 |
+| Full ink on the section ground | 13.64:1 | 14.87:1 |
+
+**Commits:** 6431cd2 always-visible rows; f1440c9 logo primary only, clearer inactive shadows; 0fa07d3 lighter before-state and shadowed after-state; then tests and verification (d08a34f), and this HANDOFF commit.
+
+**Tools:** no new skill, MCP server or package.
+
+### Results (Chromium, production build)
+
+- **Loop:** at 7 sizes (360, 390, 768, 1024, 1280, 1440, 844x390) x 2 themes, 4 s of frames each: 0 frames with a hidden, transparent or undisplayed pill; at most 1 active tag per row; no off-accent colour on any pill; no overflow, overlap or clipped label; no active pill off screen.
+- **Speeds,** with scrolling stopped: 19.0 / 24.0 / 16.0 px/s at 1440 and 19.2 / 24.3 / 16.2 px/s at 390 (target ± 0.5). No jump at the seam (largest step 0.46 px per frame).
+- **Reduced motion,** all sizes and both themes: the static list, no rows, no shadow, no light-up.
+- **axe:** 0 violations at 1440 and 390, light and dark. Lowest contrast of any visible text through the light-up: 4.66 in light mode and 4.70 in dark (a before-state letter).
+- **Touch (390, emulated swipes):** a vertical swipe over the rows scrolls the page (301 px); a horizontal swipe scrolls nothing sideways.
+- **Frame timing,** wheel scroll through the section and 4 s of idle loop: desktop 1440 average 16.67 ms, worst 16.8 ms; mobile 390 at 4x CPU throttle average 16.67 ms, worst 16.8 ms. No layout shift from Education.
+- **Lighthouse 12, 3 runs each:** mobile performance 97 / 96 / 96, accessibility 100, LCP 2.1 s; desktop performance 100 x3, accessibility 100, LCP 0.5 s.
+- **Tests:** vitest 173 passed. Typecheck clean. Lint shows only the baseline (12 problems: 3 errors, 9 warnings). Build OK.
+- **Firefox:** check 32 in `qa/firefox-check.mjs` and item 32 in QA-FIREFOX.md were rewritten for round 4. Not run in Firefox.
+- **QA files (not committed):** recordings `qa/edu-shots/r4-1440-{light,dark}-down-up.webm`, `r4-1440-{light,dark}-rows-still.webm`, `r4-390-touch.webm`; screenshots `qa/edu-shots/r4-*` (degree and description start/mid/end, rows at rest and with an active tag, at 360, 390, 1024, 1440 and 844x390 in both themes).
+
 ## Open questions for the owner
 
 - **Education, description terms:** do you confirm that ESPRIT covers machine learning, deep learning, computer vision, and ANN, CNN and RNN? The CV doesn't list them.
 - **Education, lighting:** should it stay centred (a tag lights as it crosses the middle of its row), or switch to scroll-driven?
 - **Education, shadow exception:** are you happy with the soft shadow on the blank pills?
+- **Education, round 4 light-up:** should the subtitle and the description keep the same light-up, or should one of them (for example the description) stay at full ink?
+- **Education, round 4 active pill in dark mode:** keep the solid primary fill (hsl(5 65% 44%), blush text 5.24:1), or use a lighter tint of the primary?
 - **Education link in the nav:** should the ESPRIT link also appear in the nav? It is not there now.
 
 - **Certifications, title-based descriptions:** both Bal des Projets attestations and the video-game award are described only from their titles. Send any text you want used.

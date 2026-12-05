@@ -1,4 +1,4 @@
-# Education: template motion audit (2026-12-05, rounds 2 and 3)
+# Education: template motion audit (2026-12-05, rounds 2 to 4)
 
 **Sources:**
 - the owner's recordings `Screen Recording 2026-12-05 at 7.56.14 PM.mov` and `… 8.22.02 PM.mov`;
@@ -28,19 +28,21 @@ Only the motion system is taken. The template's text, colours, type, layout and 
 
 **What scroll controls:** only the text light-up (and, outside this block, the section's stacking and blur). The rows run on time.
 
-## What is built (round 3, after the owner's review of round 2)
+## What is built (round 4, after the owner's reviews of rounds 2 and 3)
 
 1. **Letter light-up** on the degree line and on the new description under it, as in the template.
-   - Each letter goes from 0.68 to full ink, so the dim state stays above AA (the template's 0.3 would fail).
+   - Before: the lowest ink tint that still meets AA on this ground (opacity 0.65 in light mode, 0.5 in dark; 4.65:1 and 4.69:1). The template's 0.3 would fail.
+   - After: full ink with a soft shadow tinted with the logo primary (`0 2px 6px`, alpha 0.3 light / 0.4 dark). The soft edge blends both.
    - A 3-letter overlap gives the soft edge on purpose instead of leaving it to the scroll easing.
    - Each line lights while its own top moves from 60% to 30% of the viewport (the template's range), with 0.6 s smoothing; it reverses exactly.
    - The institution name is a link and, like the template's heading, is not dimmed.
 2. **Layout:** name, subtitle and description on the left; date and location on two lines in the right column on desktop, top-aligned with the name. The DOM order is the reading order (name, subtitle, description, date, location, coursework).
-3. **Rows like the template:** three full-bleed, clipped rows of pills.
-   - Most pills are blank shapes in four fixed widths (5, 8, 12 and 16 rem; ×1.25 from 768 px) on the card surface with a soft shadow. The shadow is an owner-approved exception to the flat-surface rule.
-   - The eight real tags sit among them, 3 / 3 / 2 in their order, with no filler text.
-   - A real tag looks blank until its centre enters the active zone at the middle of its row (half-width 18% of the row, between 130 and 260 px). It then turns solid (ink in light mode, blush in dark mode) with a coral ring, and its name slides in at full colour once the fill is solid.
-   - Every real tag crosses the zone once per cycle. Real tags are spaced further apart than the zone, so at most two show text at once (one, in practice).
+3. **Rows like the template:** three full-bleed, clipped rows of pills that loop continuously. Nothing is ever hidden, faded or moved out of view, at the edges or anywhere else.
+   - Most pills are blank shapes in four fixed widths (5, 8, 12 and 16 rem; ×1.25 from 768 px) with clear gaps (1 rem; 1.125 rem from 768 px, about a third of the pill height as in the template).
+   - The eight real tags sit among them, 3 / 3 / 2 in their order, at their natural width, and always show their names.
+   - One accent only, the logo's primary (#d95448, `--brand-primary`). Inactive pills: a light, clear surface (white in light mode, `hsl(0 6% 19%)` in dark) with a soft shadow tinted with the primary. The shadow is an owner-approved exception to the flat-surface rule.
+   - A real tag is active while its centre is inside the zone at the middle of its row (half-width 18% of the row, between 130 and 260 px) and the whole pill is on screen. Active: solid fill in the primary hue, deepened to `hsl(5 65% 44%)` so blush text passes AA (4.74:1 light, 5.22:1 dark; the logo tone itself gives 3.16:1). No ring. Only the fill and text colour change.
+   - Every real tag crosses the zone once per cycle. Real tags are spaced further apart than the zone, so at most two are active at once (one, in practice).
 4. **Model: time-driven, scroll-modulated** (unchanged). Idle 19, 24 and 16 px/s (round 2 less about 13%), alternating; scroll raises the speed up to 60 px/s and sets the direction; speed eases, so it never jumps. The seam wraps by exactly one set width. It runs on the GSAP ticker only while the rows are on screen and the tab is visible. There is no pause control (removed at the owner's request).
 5. **Accessibility:** the moving rows are `aria-hidden`, and the real list of eight is read once, in order, from a visually hidden list. No focus stops are added.
 6. **Reduced motion:** the eight tags in one static list with their text, no rows, no blank pills, no shadows, no light-up.
