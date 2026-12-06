@@ -579,6 +579,39 @@ Reference analysis: `AUDIT-FOOTER.md`. The template bolds letters on a variable 
 - Accept "Email address copied" as the name while copied?
 - The phone's copy button only swaps its icon (no "Copied" text, which would not fit the row); the status still announces "Copied". OK?
 
+## Hero phone rebuild: interactive, scrollable profile device (2026-12-06, branch feat/motion-enhancement, not merged)
+
+Commits: a73e518 portrait hero and compact header · c550d17 scrollable screens and swipe · 8fc8e60 tilt, sheen and press feedback · b596aec Work image cards · 8ab37dc Stack sticky headings · 2edf6a3 Contact rows with copy · 39aedd2 responsive fit.
+
+**What changed**
+- Portrait: `public/assets/nesrine-pro.jpeg` (original untouched) → `public/assets/opt/`: a 4:5 head-and-shoulders crop at 160 and 320 px wide (1x/2x, 3.7 KB / 10.6 KB) and a square face crop for the avatar at 40 and 80 px (0.6 KB / 1.5 KB). Made by `scripts/optimize-project-images.sh` (cwebp). The old `nesrine-profile.png` is no longer used by the phone (still in the repo; not deleted).
+- Overview: the portrait in a soft coral panel (44% of the screen width at every size: 143 CSS px at 1440, 105 at 390), then name, headline, availability badge, summary and the six highlight chips. Other tabs: a compact row (40px avatar, name, availability dot; the availability text stays as screen-reader text).
+- Each tab scrolls inside the screen (`overscroll-behavior: contain` when it overflows), with a soft mask fade at the top and bottom edges; the tab bar stays fixed. Each tab's scroll offset is saved on leave and restored on return. Swipe (48px threshold, mostly sideways) and the ARIA tablist / arrow keys were already in place and are kept. Tab change: 0.35 s cross-fade plus 14px slide (transform/opacity), instant under reduced motion.
+- Tilt and sheen: the existing TiltCard (fine pointer, motion allowed). Hover raise (2px, `translate`) on chips, rows and cards only with hover + fine pointer + motion allowed; `press-scale` (0.97) on tabs, rows, cards and the Copy button. `press-scale` now also transitions `translate` so the raise and the press don't fight.
+- Work: three image cards (AnOps, Fight Zone, Farmy), each the project's first featured image from `public/projects/<name>/opt/` in a fixed 16:10 box, title, role line, dates, arrow. Each card jumps to `#<id>-title` (the project's heading in Projects) through `scrollToTarget`. All three projects have their own image, so the coral/blush placeholder panel (CSS background of the image box) is not shown for any of them.
+- Stack: pinned strip React, Angular, Swift, Kotlin, Python, Flutter, Gemini API (owner's list, `STACK_PINNED`), then the CV's five groups with sticky headings and chips in a two-column grid (one column on narrow devices; long chips span the row). Group and chip text is `skillGroups`, the same data as the Skills section (tested).
+- Contact: Email (mailto) with a labelled "Copy" button (shared `CopyEmailButton`: "Copied" on the button for 2 s, mailto fallback), LinkedIn, GitHub, Phone (`tel:`), Location; each row has a visible label and is at least 44px tall. Portfolio row removed; `PORTFOLIO` was only used here and is removed from `src/data/profile.ts`. `PHONE` and `LOCATION` moved to `profile.ts` so the phone and the Contact section share them.
+- Responsive: every text style inside the device is at least 14px. Under 280px of device width (phones, 1280x720, 1280x650, 844x390) a 14px "Overview" no longer fits its tab, so the tab bar shows icons only (labels stay as the tabs' accessible names), the skills grid is one column and the Copy button takes its own line. On portrait phones the two edge tags sit on the device's top corners instead of overhanging. On the 186px landscape device the email address still breaks inside "derouiche15" at 14px.
+
+**Results (Chromium, production build)**
+- Fit (`qa/phone-fit.mjs`, now also checking a 14px floor and tab-label overflow): all 11 sizes pass; on phones the hero name, badge and social row stay on the first screen.
+- Touch 390 (`qa/phone-record.mjs`): swipes went Overview → Stack → Work → Contact → Overview → Contact → Work → Stack; a vertical swipe inside Stack scrolled its content 571px (light) / 580px (dark) and the page 0px, the tab unchanged.
+- Hero assembly: at 1440 the phone lands at identity transform; after scrolling down 900px and back, it is at the same position and the selected tab (Work) is kept. At 390 the tab is kept as well.
+- Frame timing (unrecorded runs): desktop tilt + tabs avg 16.69 ms, p95 16.7–16.8, worst 33.3 ms (1–2 frames over 20 ms in ~620); touch swipe + scroll avg 16.67 ms, worst 16.8 ms, 0 long tasks.
+- Portrait density: 2x screens load `nesrine-pro-320.webp` (also at 3x on 390, where 105 CSS px needs 315 px), 1x loads the 160 file; sharp in the 1440 @2x capture.
+- axe-core: 0 violations with each view open at 1440x900 and 390x844, light and dark. Contrast: lowest 5.08:1 light, 4.52:1 dark (coral chips, dates, selected tab); none below AA.
+- Lighthouse (3 runs each): mobile performance 96 / 99 / 96, LCP 2.0 / 0.9 / 2.0 s (FCP = LCP each run, so the hero paints first and the lazy-decoded portrait does not delay it), TBT 130–140 ms, CLS 0.001; desktop 100 / 100 / 100, LCP 0.2–0.4 s. Accessibility, best practices and SEO 100 in every run.
+- Vitest 190/190, typecheck clean, lint: the 3 baseline errors only (command.tsx, textarea.tsx, tailwind.config.ts), production build OK.
+- Firefox: `qa/firefox-check.mjs` and QA-FIREFOX.md updated (items 12, 13, 22, 23, new 23b); not run (no Firefox in the sandbox).
+
+**Skills and MCP servers:** none added. QA used the npx-cache tools already listed above (Playwright, axe-core, Lighthouse) and cwebp (libwebp, BSD) for the WebP files.
+
+**Open questions**
+- Work card images: each card uses the project's first featured image (AnOps landing, Fight Zone home, Farmy presentation). Keep these, or supply a dedicated card image per project?
+- Should the phone tilt stay on by default on desktop?
+- "Gemini API" in the Stack strip comes from the owner's list and the CV's STEG / Fight Zone entries; the Skills section itself has no "Gemini API" chip. Keep it in the strip?
+- Icon-only tab bar on narrow devices (needed for the 14px floor). OK, or would you rather shorter visible labels?
+
 ## Open questions for the owner
 
 - **Education, description terms:** do you confirm that ESPRIT covers machine learning, deep learning, computer vision, and ANN, CNN and RNN? The CV doesn't list them.
