@@ -628,7 +628,50 @@ Commits: a73e518 portrait hero and compact header · c550d17 scrollable screens 
 - Should the phone tilt stay on by default on desktop?
 - Icon-only tab bar on narrow devices (needed for the 14px floor). OK, or would you rather shorter visible labels?
 
+## Skills: five colour layers in a sideways scrubbed stack (2026-12-06, branch feat/motion-enhancement, not merged)
+
+Audit first (`AUDIT-SKILLS.md`); nothing copied from the reference template. Owner chose the sideways
+direction (panels enter from the right; earlier ones collapse to vertical-title spines on the left).
+
+**What it does.** Desktop (fine pointer, ≥1024px, motion allowed): the section pins; each layer slides in
+with `translateX`, scrubbed and reversible (`scrub: 0.7`). Inside an arriving layer the h3 rises 24px with
+a fade and the chips follow 50ms apart (12px). Counter "0X / 05" beside the heading, aria-hidden.
+Touch or <1024px: no pin, five stacked cards, one short reveal each. Reduced motion and no JS: the
+same stack, all visible. Chip hover (fine pointer only): lift 2px, border takes the layer's edge colour.
+Semantics: "Skills" h2; each layer a `section` labelled by its h3, with a plain `ul`; spines aria-hidden.
+No new dependency.
+
+**New tokens** (`src/styles/tokens.css`, beside the existing palette; HSL channels):
+
+| Layer | Light surface / text / hover edge | Dark surface / text / hover edge |
+|---|---|---|
+| 1 Programming Languages | 0 20% 85% / 0 10% 15% / 5 65% 42% | 0 5% 15% / 0 10% 95% / 5 65% 57% |
+| 2 Frontend & Backend | 5 65% 42% / white / 0 33% 92% | same as light |
+| 3 Mobile Development | white / 0 10% 15% / 5 65% 42% | 0 10% 20% / 0 10% 95% / 5 65% 57% |
+| 4 Databases & Security | 0 10% 15% / 0 33% 92% / 5 65% 57% | 0 33% 92% / 0 10% 15% / 5 65% 42% |
+| 5 AI & Software Engineering | 5 50% 65% / 0 10% 10% / 0 10% 10% | 5 50% 50% / white / white |
+
+Every value is an existing token (secondary, primary-text, card, foreground, background, accent, primary).
+
+**Contrast (lowest text ratio per layer; title and chips share the text colour):**
+light 10.50, 6.30, 15.49, 12.50, 6.03 · dark 13.60, 6.30, 11.69, 12.50, 4.90 — all AA for body text.
+Hover edge vs surface ≥ 3.36 everywhere. Chip outlines (text at 35%) are 1.8–2.9:1: decorative, chips are
+not interactive, so 1.4.11 does not apply; the chip text carries the content.
+
+**Results (Chromium, preview build).** axe on the section at start/middle/end of the stack: 0 violations at
+1440 and 390, light and dark. Frame timing while wheel-scrubbing through the stack at 1440 (charging, 60Hz):
+median 16.7ms, p99 16.8ms, 0 frames >50ms. Lighthouse mobile ×3: performance 99/97/99, accessibility 100,
+LCP 0.9/2.0/0.9s, CLS 0.001; LCP element is still the hero lede. Vitest 199/199 (7 new in
+`Skills.test.tsx`), typecheck clean, lint at the 3-error baseline, build OK. Screenshots at 360, 390, 768,
+1024, 1280, 1440 and 844x390, both themes, start/middle/end, in `qa/skills/` (untracked). Firefox: check 34
+added to `qa/firefox-check.mjs` and `QA-FIREFOX.md`; not run (Firefox cannot start in this sandbox).
+
+**Open questions.** (1) All five layers in colour (as built), or only the two coral layers with the rest on
+blush? (2) Pin on desktop (as built), or move the layers without pinning?
+
 ## Open questions for the owner
+
+- Skills: all five layers in colour, or only the two coral layers with the rest on blush? Pin on desktop, or move without pinning? (see the Skills section above)
 
 - **Education, description terms:** do you confirm that ESPRIT covers machine learning, deep learning, computer vision, and ANN, CNN and RNN? The CV doesn't list them.
 - **Education, lighting:** should it stay centred (a tag lights as it crosses the middle of its row), or switch to scroll-driven?
