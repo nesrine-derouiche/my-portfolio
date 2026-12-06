@@ -240,3 +240,13 @@ describe("PhoneObject scrolling screens", () => {
     expect(css).toMatch(/\.phone-views {[^}]*mask-image/);
   });
 });
+
+describe("PhoneObject device interaction", () => {
+  it("hover raise is desktop-only and motion-safe; tappable items use press-scale", async () => {
+    mockMedia({ fine: true, reduce: true });
+    const css = (await import("node:fs")).readFileSync("src/index.css", "utf8");
+    expect(css).toMatch(/\(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) {\s*\.phone-chip:hover,\s*\.phone-row:hover,\s*\.phone-card:hover/);
+    render(<PhoneObject />);
+    for (const t of tabs()) expect(t.className).toContain("press-scale");
+  });
+});
