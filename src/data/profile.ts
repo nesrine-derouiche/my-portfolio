@@ -46,4 +46,4 @@ export const skillGroups = [
 ];
 
 /** The featured projects (Fight Zone, Farmy, AnOps), worded exactly as the Projects section shows them. */
-export const WORK = featured.map(({ id, name, kind, dates }) => ({ id, name, kind: kind ?? "", dates: dates ?? "" }));
+export const WORK = featured.map(({ id, name, kind, dates, media }) => ({ id, name, kind: kind ?? "", dates: dates ?? "", image: media[0] }));
