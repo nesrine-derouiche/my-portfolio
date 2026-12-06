@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { ArrowRight, Check, Copy, Github, Globe, Linkedin, Mail } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { scrollToTarget } from "@/lib/scroll";
@@ -27,7 +27,8 @@ import {
   HEADLINE,
   HIGHLIGHTS,
   LINKEDIN,
-  PORTFOLIO,
+  LOCATION,
+  PHONE,
   STACK_PINNED,
   SUMMARY,
   WORK,
@@ -437,42 +438,46 @@ function PanelContent({ view }: { view: ViewId }) {
       return (
         <ul className="phone-rows">
           <li data-phone-item className="phone-email flex items-stretch gap-[0.4em]">
-            <a
-              href={`mailto:${EMAIL}`}
-              className="phone-row press-scale min-w-0 flex-1"
-            >
+            <a href={`mailto:${EMAIL}`} className="phone-row press-scale min-w-0 flex-1">
               <Mail aria-hidden="true" className="phone-row-icon" />
-              {/* Breaks before the "@" when the row is narrow, and mid-word only if a half still doesn't fit. */}
-              <span className="min-w-0 [overflow-wrap:anywhere]">
-                {EMAIL.slice(0, EMAIL.indexOf("@"))}
-                <wbr />
-                {EMAIL.slice(EMAIL.indexOf("@"))}
+              <span className="min-w-0">
+                <span className="phone-row-label">Email</span>
+                {/* Breaks before the "@" when the row is narrow, and mid-word only if a half still doesn't fit. */}
+                <span className="block [overflow-wrap:anywhere]">
+                  {EMAIL.slice(0, EMAIL.indexOf("@"))}
+                  <wbr />
+                  {EMAIL.slice(EMAIL.indexOf("@"))}
+                </span>
               </span>
             </a>
-            <CopyEmailButton
-              email={EMAIL}
-              idle={<Copy aria-hidden="true" className="phone-row-icon" />}
-              done={<Check aria-hidden="true" className="phone-row-icon" />}
-              className="phone-icon-button"
-            />
+            <CopyEmailButton email={EMAIL} idle="Copy" done="Copied" className="phone-copy-button" />
           </li>
           {[
-            { href: LINKEDIN, label: "LinkedIn", Icon: Linkedin },
-            { href: GITHUB, label: "GitHub", Icon: Github },
-            { href: PORTFOLIO.href, label: PORTFOLIO.text, Icon: Globe },
-          ].map(({ href, label, Icon }) => (
+            { href: LINKEDIN, label: "LinkedIn", value: "nesrine-derouiche", Icon: Linkedin, external: true },
+            { href: GITHUB, label: "GitHub", value: "nesrine-derouiche", Icon: Github, external: true },
+            { href: PHONE.href, label: "Phone", value: PHONE.display, Icon: Phone, external: false },
+          ].map(({ href, label, value, Icon, external }) => (
             <li key={href} data-phone-item>
               <a
                 href={href}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className="phone-row press-scale"
               >
                 <Icon aria-hidden="true" className="phone-row-icon" />
-                <span className="min-w-0 break-all">{label}</span>
+                <span className="min-w-0">
+                  <span className="phone-row-label">{label}</span>
+                  <span className="block [overflow-wrap:anywhere]">{value}</span>
+                </span>
               </a>
             </li>
           ))}
+          <li data-phone-item className="phone-row">
+            <MapPin aria-hidden="true" className="phone-row-icon" />
+            <span className="min-w-0">
+              <span className="phone-row-label">Location</span>
+              <span className="block">{LOCATION}</span>
+            </span>
+          </li>
         </ul>
       );
   }

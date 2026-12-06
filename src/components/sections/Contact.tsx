@@ -4,11 +4,10 @@ import { useReveal } from "@/hooks/useReveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Magnetic } from "@/components/ui/magnetic";
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
+import { LOCATION, PHONE } from "@/data/profile";
 
 // Source: CV header only (AUDIT.md §9, row 10). No other contact methods.
 const EMAIL = "nesrine.derouiche15@gmail.com";
-const PHONE = { display: "+216 54 033 861", href: "tel:+21654033861" };
-const LOCATION = "Tunis, Tunisia";
 const AVAILABILITY = [
   "Open to International Relocation",
   "Seeking a six-month Final-Year Project internship starting January 2027.",
