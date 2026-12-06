@@ -1592,23 +1592,63 @@ section[tabindex="-1"]:focus {
   background-size: 100% 1.5px;
 }
 
-/* ---- Skills: chip hover (fine pointers, motion allowed). Never needed to read content. ---- */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .skill-chip {
+/* ---- Skills: five colour layers ------------------------------------------------------------
+   Default (no JS, reduced motion, touch, < 1024px): a plain stack of flat cards.
+   [data-stack] (set by script on fine-pointer desktop with motion) turns it into the pinned
+   sideways stack; see Skills.tsx. Flat surfaces only: no gradients, no shadows. */
+.skills-stage {
+  display: grid;
+  gap: 1rem;
+}
+.skill-layer {
+  --layer: var(--layer-1);
+  --ink: var(--layer-1-ink);
+  --edge: var(--layer-1-edge);
+  background: hsl(var(--layer));
+  color: hsl(var(--ink));
+  border-radius: var(--radius);
+  padding: 1.75rem 1.5rem 2rem;
+}
+.skill-layer[data-layer="2"] { --layer: var(--layer-2); --ink: var(--layer-2-ink); --edge: var(--layer-2-edge); }
+.skill-layer[data-layer="3"] { --layer: var(--layer-3); --ink: var(--layer-3-ink); --edge: var(--layer-3-edge); }
+.skill-layer[data-layer="4"] { --layer: var(--layer-4); --ink: var(--layer-4-ink); --edge: var(--layer-4-edge); }
+.skill-layer[data-layer="5"] { --layer: var(--layer-5); --ink: var(--layer-5-ink); --edge: var(--layer-5-edge); }
+.skill-spine,
+.skills-progress {
+  display: none;
+}
+.skill-layer-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1.05;
+  margin-bottom: 1.25rem;
+}
+.skill-layer .skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.skill-layer .skill-chip {
+  border: 1px solid hsl(var(--ink) / 0.35);
+  border-radius: var(--radius-pill);
+  padding: 0.375rem 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+@media (min-width: 768px) {
+  .skill-layer { padding: 2.5rem 2.5rem 2.75rem; }
+}
+
+/* Chip hover: fine pointers only. Lift 2px; the border takes the layer's contrasting colour. */
+@media (hover: hover) and (pointer: fine) {
+  .skill-layer .skill-chip {
     transition:
-      color var(--dur-micro) linear,
-      border-color var(--dur-micro) linear,
-      background-color var(--dur-micro) linear;
+      transform var(--dur-micro) var(--ease-out-expo),
+      border-color var(--dur-micro) linear;
   }
-  /* Others in the same group dim slightly; 70% ink stays above AA (~5.3:1) */
-  .skill-chips:has(.skill-chip:hover) .skill-chip:not(:hover) {
-    color: hsl(var(--foreground) / 0.7);
-    border-color: hsl(var(--foreground) / 0.08);
-  }
-  .skill-chip:hover {
-    color: hsl(var(--primary-text));
-    border-color: hsl(var(--primary));
-    background-color: hsl(var(--primary) / 0.08);
+  .skill-layer .skill-chip:hover {
+    transform: translateY(-2px);
+    border-color: hsl(var(--edge));
   }
 }
 
