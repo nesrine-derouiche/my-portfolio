@@ -38,6 +38,13 @@
      darker than the coral hero panel; the echo pass is drawn at this fraction of it. */
   --trail: var(--primary-text);
   --trail-echo-alpha: 0.35;
+  /* Skills layers (one per CV group): surface / text / hover edge. Built from the palette above;
+     contrast per layer is recorded in HANDOFF.md. */
+  --layer-1: 0 20% 85%;   --layer-1-ink: 0 10% 15%;  --layer-1-edge: 5 65% 42%;
+  --layer-2: 5 65% 42%;   --layer-2-ink: 0 0% 100%;  --layer-2-edge: 0 33% 92%;
+  --layer-3: 0 0% 100%;   --layer-3-ink: 0 10% 15%;  --layer-3-edge: 5 65% 42%;
+  --layer-4: 0 10% 15%;   --layer-4-ink: 0 33% 92%;  --layer-4-edge: 5 65% 57%;
+  --layer-5: 5 50% 65%;   --layer-5-ink: 0 10% 10%;  --layer-5-edge: 0 10% 10%;
   /* Hero demo cursors use --trail too; a held piece gets this soft lift shadow (CSS drop-shadow). */
   --grab-shadow: 0 10px 14px hsl(var(--trail) / 0.28);
 
@@ -103,6 +110,11 @@
   --trail: var(--brand-background);
   --trail-echo-alpha: 0.4;
   --grab-shadow: 0 10px 16px hsl(var(--trail) / 0.18);
+  --layer-1: 0 5% 15%;    --layer-1-ink: 0 10% 95%;  --layer-1-edge: 5 65% 57%;
+  --layer-2: 5 65% 42%;   --layer-2-ink: 0 0% 100%;  --layer-2-edge: 0 33% 92%;
+  --layer-3: 0 10% 20%;   --layer-3-ink: 0 10% 95%;  --layer-3-edge: 5 65% 57%;
+  --layer-4: 0 33% 92%;   --layer-4-ink: 0 10% 15%;  --layer-4-edge: 5 65% 42%;
+  --layer-5: 5 50% 50%;   --layer-5-ink: 0 0% 100%;  --layer-5-edge: 0 0% 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

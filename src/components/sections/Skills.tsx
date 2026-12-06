@@ -1,61 +1,46 @@
 import { useRef } from "react";
-import { useReveal } from "@/hooks/useReveal";
-import { useGsap } from "@/hooks/useGsap";
-import { gsap } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
 import { skillGroups } from "@/data/profile";
 
-// Source: CV "Skills", verbatim (shared with the hero phone's Stack view).
-const CHIP_WAVE = 0.07; // within the brief's 60–90ms stagger
-
+// Source: CV "Skills", verbatim and in CV order (shared with the hero phone's Stack view).
+// One colour layer per group. Default markup is a plain stack of cards (no JS, reduced motion,
+// touch, < 1024px); the pinned sideways stack is layered on by script on desktop.
 export function Skills() {
   const root = useRef<HTMLElement>(null);
-  useReveal(root); // groups rise in order ([data-reveal-group] below)
-
-  useGsap(({ motion }) => {
-    const el = root.current;
-    if (!el || !motion) return; // reduced motion: every chip visible at once
-    // Within each group, chips follow in a short wave once the group enters.
-    gsap.utils.toArray<HTMLElement>("[data-skill-group]", el).forEach((group) => {
-      gsap.from(group.querySelectorAll("[data-chip]"), {
-        y: 10,
-        opacity: 0,
-        duration: 0.5,
-        stagger: CHIP_WAVE,
-        delay: 0.15,
-        scrollTrigger: { trigger: group, start: "top 80%", once: true },
-      });
-    });
-  }, root);
 
   return (
-    <section ref={root} id="skills" className="section-padding">
-      <div className="container mx-auto">
+    <section ref={root} id="skills" className="section-padding skills">
+      <div className="container mx-auto" data-skills-pin>
         <SectionHeading>Skills</SectionHeading>
 
-        <div data-reveal-group className="space-y-12 md:space-y-16">
-          {skillGroups.map((group) => (
-            <div
+        <div className="skills-stage" data-skills-stage>
+          {skillGroups.map((group, i) => (
+            <section
               key={group.id}
-              data-skill-group
-              className="grid grid-cols-1 gap-4 border-t border-foreground/10 pt-8 lg:grid-cols-12 lg:gap-x-8"
+              aria-labelledby={`skills-${group.id}`}
+              className="skill-layer"
+              data-layer={i + 1}
             >
-              <h3 id={`skills-${group.id}`} className="font-display text-3xl lg:col-span-4 lg:text-4xl">
+              <span className="skill-spine" aria-hidden="true">
                 {group.title}
-              </h3>
-              <ul aria-labelledby={`skills-${group.id}`} className="skill-chips flex flex-wrap gap-2 lg:col-span-8 lg:self-center">
-                {group.skills.map((skill) => (
-                  <li
-                    key={skill}
-                    data-chip
-                    className="skill-chip rounded-full border border-foreground/15 px-4 py-1.5 text-base font-medium text-foreground"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-            </div>
+              </span>
+              <div className="skill-layer-body">
+                <h3 id={`skills-${group.id}`} className="skill-layer-title" data-layer-title>
+                  {group.title}
+                </h3>
+                <ul className="skill-chips">
+                  {group.skills.map((skill) => (
+                    <li key={skill} data-chip className="skill-chip">
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
           ))}
+          <p className="skills-progress" aria-hidden="true">
+            <span data-skills-count>01</span> / {String(skillGroups.length).padStart(2, "0")}
+          </p>
         </div>
       </div>
     </section>
