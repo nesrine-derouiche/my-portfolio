@@ -41,3 +41,10 @@ for f in *.png *.jpeg; do
   mkdir -p opt
   for w in 640 1280; do cwebp -quiet -q $q -resize "$w" 0 "$f" -o "opt/${f%.*}-$w.webp"; done
 done
+# Hero phone portrait (public/assets/nesrine-pro.jpeg): a 4:5 head-and-shoulders crop for Overview
+# (160/320 wide, 1x/2x) and a square face crop for the compact header avatar (40/80).
+cd ../assets && mkdir -p opt
+cwebp -quiet -q 82 -crop 193 150 700 875 -resize 160 0 nesrine-pro.jpeg -o opt/nesrine-pro-160.webp
+cwebp -quiet -q 82 -crop 193 150 700 875 -resize 320 0 nesrine-pro.jpeg -o opt/nesrine-pro-320.webp
+cwebp -quiet -q 82 -crop 280 240 520 520 -resize 40 0 nesrine-pro.jpeg -o opt/nesrine-avatar-40.webp
+cwebp -quiet -q 82 -crop 280 240 520 520 -resize 80 0 nesrine-pro.jpeg -o opt/nesrine-avatar-80.webp

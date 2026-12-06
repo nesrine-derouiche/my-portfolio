@@ -194,3 +194,27 @@ describe("PhoneObject motion", () => {
     expect(c.container.querySelector("[data-tilt]")).toBeNull();
   });
 });
+
+describe("PhoneObject profile hero", () => {
+  beforeEach(() => mockMedia({ fine: true, reduce: true }));
+
+  it("Overview shows the nesrine-pro portrait with width and height, and no compact header", () => {
+    const { container } = render(<PhoneObject />);
+    const img = container.querySelector<HTMLImageElement>("[data-phone-portrait]")!;
+    expect(img.getAttribute("src")).toContain("nesrine-pro");
+    expect(img.getAttribute("srcset")).toContain("2x");
+    expect(img.getAttribute("width")).toBeTruthy();
+    expect(img.getAttribute("height")).toBeTruthy();
+    expect(container.querySelector(".phone-top")).toBeNull();
+    expect(container.innerHTML).not.toContain("nesrine-profile");
+  });
+
+  it("other tabs show a compact header with a 40px avatar and no portrait", () => {
+    const { container } = render(<PhoneObject />);
+    fireEvent.click(screen.getByRole("tab", { name: "Stack" }));
+    const avatar = container.querySelector<HTMLImageElement>(".phone-top img")!;
+    expect(avatar.getAttribute("width")).toBe("40");
+    expect(avatar.getAttribute("src")).toContain("nesrine-avatar");
+    expect(readable(container)[0].querySelector("[data-phone-portrait]")).toBeNull();
+  });
+});
