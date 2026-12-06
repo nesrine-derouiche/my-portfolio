@@ -161,7 +161,11 @@ export function useWorkPreview(items: WorkItem[], list: RefObject<HTMLElement>, 
       if (!hasMouse) return;
       const row = document.elementFromPoint(s.px, s.py)?.closest<HTMLElement>("[data-row]");
       if (row && list.current?.contains(row)) activate(Number(row.dataset.row));
-      else if (s.visible || s.active >= 0) scheduleHide();
+      else if (s.visible || s.active >= 0) {
+        // Scrolled off the list: hide now. (The pointer-leave delay would restart every frame.)
+        hide();
+        s.active = -1;
+      }
     };
     const onScroll = () => {
       lastScroll = performance.now();
@@ -179,7 +183,7 @@ export function useWorkPreview(items: WorkItem[], list: RefObject<HTMLElement>, 
       s.active = -1;
       s.visible = false;
     };
-  }, [enabled, activate, scheduleHide, list]);
+  }, [enabled, activate, hide, list]);
 
   const warm = useCallback(() => {
     card.current?.querySelectorAll("img").forEach((img) => img.decode?.().catch(() => undefined));
