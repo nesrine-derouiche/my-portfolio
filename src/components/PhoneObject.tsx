@@ -8,7 +8,6 @@ import {
   type PointerEvent,
 } from "react";
 import { ArrowRight, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react";
-import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { scrollToTarget } from "@/lib/scroll";
 import { srcSet } from "@/data/projects";
@@ -384,6 +383,12 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
   },
 );
 
+/** Phone-only short forms: the full name is the chip's tooltip and screen-reader text. */
+const SHORT: Record<string, string> = { "Role-Based Access Control (RBAC)": "RBAC" };
+/** Short chips go first, so "RBAC" sits beside "SQLite" instead of alone after "JWT Authentication". */
+const phoneOrder = (skills: string[]) =>
+  [...skills].sort((a, b) => Number(!SHORT[a] && a.length > 16) - Number(!SHORT[b] && b.length > 16));
+
 /** Availability dot (static: no live data). */
 function StatusDot() {
   return (
@@ -447,14 +452,10 @@ function PanelContent({ view }: { view: ViewId }) {
               <h3 id={`phone-skills-${g.id}`} className="phone-group-title">
                 {g.title}
               </h3>
-              <ul aria-labelledby={`phone-skills-${g.id}`} className="phone-grid">
-                {g.skills.map((s) => (
-                  <li
-                    key={s}
-                    data-phone-chip
-                    className={`phone-chip phone-chip-sm${s.length > 16 ? " phone-chip-wide" : ""}`}
-                  >
-                    {s}
+              <ul aria-labelledby={`phone-skills-${g.id}`} className="phone-chips">
+                {phoneOrder(g.skills).map((s) => (
+                  <li key={s} data-phone-chip className="phone-chip phone-chip-sm">
+                    {SHORT[s] ? <abbr title={s} className="no-underline">{SHORT[s]}<span className="sr-only"> ({s})</span></abbr> : s}
                   </li>
                 ))}
               </ul>
@@ -506,22 +507,19 @@ function PanelContent({ view }: { view: ViewId }) {
     case "contact":
       return (
         <ul className="phone-rows">
-          {/* Email: the row is the mailto link; a small "Copy" pill sits on the label line, so the
-              address keeps the row's full width below it. */}
-          <li data-phone-item className="phone-email">
+          {/* Email: one line at every size (the address shrinks to fit on narrow devices). */}
+          <li data-phone-item>
             <a href={`mailto:${EMAIL}`} className="phone-row press-scale">
               <Mail aria-hidden="true" className="phone-row-icon" />
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="phone-row-label">Email</span>
-                {/* Breaks before the "@" when the row is narrow. */}
-                <span className="block [overflow-wrap:anywhere]">
+                <span className="phone-email-address">
                   {EMAIL.slice(0, EMAIL.indexOf("@"))}
                   <wbr />
                   {EMAIL.slice(EMAIL.indexOf("@"))}
                 </span>
               </span>
             </a>
-            <CopyEmailButton email={EMAIL} idle="Copy" done="Copied" className="phone-copy-pill" />
           </li>
           {[
             { href: LINKEDIN, label: "LinkedIn", value: "nesrine-derouiche", Icon: Linkedin, external: true },

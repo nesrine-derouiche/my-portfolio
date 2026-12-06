@@ -615,6 +615,14 @@ Commits: a73e518 portrait hero and compact header · c550d17 scrollable screens 
 - **Gemini API** removed from the Stack strip. It remains where the CV names it as project/experience tech (Experience STEG stack, Fight Zone and STEG project stacks, About detail), not as a skill.
 - Results: Vitest 193/193, typecheck clean, lint 3 baseline errors, build OK; fit all 11 sizes; axe 0 violations (1440, 390, both themes), contrast lowest 5.08:1 light / 4.52:1 dark; touch vertical swipe on Stack scrolled 573px, page 0. Frame timing this round read a flat 33.3 ms on every frame, desktop and touch: the Mac was on battery at 18% (30 Hz cap), so it says nothing about smoothness; re-run `node qa/phone-record.mjs` on mains power.
 
+### Round 3 (2026-12-06): one-line email, cleaner Stack chips
+
+- Gemini API stays where the CV lists it (owner).
+- Contact: the phone's Copy button is removed (the Contact section keeps its own). The address is on one line: 14px from about a 290px device, 12-13px on phones (the row icons are hidden and the side padding is slimmer under 280px, so it never drops below ~12px; the visible labels still name each row). Exception: the 186px landscape device (844x390) is too narrow for a readable line, so the address breaks at the "@" there, at 14px. This trades the 14px floor for one line on phones, as asked.
+- Stack: chips keep their natural width on one line and wrap as whole chips (no grid columns stretching "Swift", "Jetpack Compose" on one line). "Role-Based Access Control (RBAC)" shows as "RBAC" (full name as tooltip and screen-reader text) and short chips go first, so RBAC sits beside SQLite. Same skills as the Skills section (tested as a set).
+- The view content now starts 14px down, below the 12px top fade, and stuck group headings keep their text below it too, so the first chips are no longer dimmed.
+- Checks: Vitest 192/192, lint 3 baseline errors, build OK, fit all 11 sizes (email size logged per size), axe 0 violations and contrast 0 failing at 1440 and 390 in both themes, touch scroll inside Stack with the page still.
+
 **Open questions**
 - Work card images: each card uses the project's first featured image (AnOps landing, Fight Zone home, Farmy presentation). Keep these, or supply a dedicated card image per project?
 - Should the phone tilt stay on by default on desktop?
