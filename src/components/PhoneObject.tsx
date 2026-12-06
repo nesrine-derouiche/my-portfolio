@@ -8,7 +8,6 @@ import {
   type PointerEvent,
 } from "react";
 import { ArrowRight, Check, Copy, Github, Globe, Linkedin, Mail } from "lucide-react";
-import nesrineProfile from "/assets/nesrine-profile.png";
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { scrollToTarget } from "@/lib/scroll";
@@ -188,31 +187,23 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
                 <div className="phone-screen">
                   <span aria-hidden="true" className="phone-island" />
 
-                  {/* Top bar */}
-                  <div data-phone-in className="phone-top">
-                    <img
-                      src={nesrineProfile}
-                      alt=""
-                      width={600}
-                      height={600}
-                      className="phone-avatar"
-                    />
-                    <div className="min-w-0">
-                      <p className="phone-name font-display">
-                        Nesrine Derouiche
-                      </p>
-                      <p className="phone-headline">{HEADLINE}</p>
+                  {/* Compact header on Stack, Work and Contact; Overview carries the large portrait itself. */}
+                  {active !== "overview" && (
+                    <div data-phone-in className="phone-top">
+                      <img
+                        src="/assets/opt/nesrine-avatar-40.webp"
+                        srcSet="/assets/opt/nesrine-avatar-40.webp 1x, /assets/opt/nesrine-avatar-80.webp 2x"
+                        alt=""
+                        width={40}
+                        height={40}
+                        decoding="async"
+                        className="phone-avatar"
+                      />
+                      <p className="phone-name font-display">Nesrine Derouiche</p>
+                      <StatusDot />
+                      <span className="sr-only">{AVAILABILITY}</span>
                     </div>
-                  </div>
-
-                  {/* Availability (static: no live data) */}
-                  <p data-phone-in className="phone-status">
-                    <span className="phone-status-dot" aria-hidden="true">
-                      <span className="absolute inset-0 rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
-                      <span className="relative block h-full w-full rounded-full bg-primary" />
-                    </span>
-                    {AVAILABILITY}
-                  </p>
+                  )}
 
                   {/* Views */}
                   <div
@@ -312,12 +303,42 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
   },
 );
 
+/** Availability dot (static: no live data). */
+function StatusDot() {
+  return (
+    <span className="phone-status-dot" aria-hidden="true">
+      <span className="absolute inset-0 rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
+      <span className="relative block h-full w-full rounded-full bg-primary" />
+    </span>
+  );
+}
+
 function PanelContent({ view }: { view: ViewId }) {
   switch (view) {
     case "overview":
       return (
         <>
-          <p data-phone-item>{SUMMARY}</p>
+          <div data-phone-item className="phone-hero">
+            <img
+              data-phone-portrait
+              src="/assets/opt/nesrine-pro-160.webp"
+              srcSet="/assets/opt/nesrine-pro-160.webp 1x, /assets/opt/nesrine-pro-320.webp 2x"
+              alt="Portrait of Nesrine Derouiche"
+              width={160}
+              height={200}
+              decoding="async"
+              className="phone-portrait"
+            />
+          </div>
+          <p data-phone-item className="phone-name phone-name-lg font-display">
+            Nesrine Derouiche
+          </p>
+          <p data-phone-item className="phone-headline">{HEADLINE}</p>
+          <p data-phone-item className="phone-status">
+            <StatusDot />
+            {AVAILABILITY}
+          </p>
+          <p data-phone-item className="mt-[0.9em]">{SUMMARY}</p>
           <ul
             aria-label="Highlighted skills"
             className="phone-chips mt-[0.9em]"
