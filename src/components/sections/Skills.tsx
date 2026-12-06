@@ -15,7 +15,20 @@ export function Skills() {
 
   useGsap(({ motion, desktop }) => {
     const el = root.current;
-    if (!el || !motion || !desktop) return; // stacked cards; see the touch reveal below
+    if (!el || !motion) return; // reduced motion: the plain stack, everything visible
+    if (!desktop) {
+      // Touch or < 1024px: no pin. Each card gets one short reveal as it enters.
+      gsap.utils.toArray<HTMLElement>(".skill-layer", el).forEach((card) =>
+        gsap.from(card, {
+          y: 16,
+          opacity: 0,
+          duration: 0.5,
+          ease: "power3.out",
+          scrollTrigger: { trigger: card, start: "top 95%", once: true },
+        }),
+      );
+      return;
+    }
     const pin = el.querySelector<HTMLElement>("[data-skills-pin]")!;
     const stage = el.querySelector<HTMLElement>("[data-skills-stage]")!;
     const count = el.querySelector<HTMLElement>("[data-skills-count]")!;
