@@ -129,9 +129,25 @@ export function useWorkPreview(items: WorkItem[], list: RefObject<HTMLElement>, 
     if (!enabled || !card.current) return;
     follower.current = new Follower(card.current);
     const s = state.current;
-    // Scrolling moves rows under a still pointer: re-pick the row (or hide) from the same point.
-    const onScroll = () => {
-      if (!s.visible && s.active < 0) return;
+    // Scrolling moves rows under a still pointer: re-pick the row (or hide) from the same point,
+    // once per frame. The mouse position is tracked page-wide, so a row that scrolls under a
+    // cursor that never moved over the list still opens its card, like native :hover does.
+    // Smooth scrolling keeps moving the rows after the last scroll event, so keep checking every
+    // frame until it has settled (SETTLE ms after the last event), not just once.
+    const SETTLE = 700;
+    let hasMouse = false;
+    let frame = 0;
+    let lastScroll = 0;
+    const onMove = (e: globalThis.PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      hasMouse = true;
+      if (!s.keyboard) {
+        s.px = e.clientX;
+        s.py = e.clientY;
+      }
+    };
+    const check = () => {
+      frame = performance.now() - lastScroll < SETTLE ? requestAnimationFrame(check) : 0;
       if (s.keyboard) {
         const row = document.activeElement?.closest<HTMLElement>("[data-row]");
         if (row) {
@@ -142,13 +158,21 @@ export function useWorkPreview(items: WorkItem[], list: RefObject<HTMLElement>, 
         }
         return;
       }
+      if (!hasMouse) return;
       const row = document.elementFromPoint(s.px, s.py)?.closest<HTMLElement>("[data-row]");
       if (row && list.current?.contains(row)) activate(Number(row.dataset.row));
-      else scheduleHide();
+      else if (s.visible || s.active >= 0) scheduleHide();
     };
+    const onScroll = () => {
+      lastScroll = performance.now();
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(frame);
       window.clearTimeout(s.hideTimer);
       follower.current?.stop();
       follower.current = null;
