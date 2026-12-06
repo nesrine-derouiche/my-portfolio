@@ -29,11 +29,8 @@ export const SUMMARY = "Final-year Computer Engineering student building full-st
  */
 export const HIGHLIGHTS = ["React", "Angular", "Swift", "Kotlin", "Python", "AI Integration"] as const;
 
-/**
- * The Stack view's pinned strip, as listed by the owner (2026-12-06): the headline's five skills, Flutter,
- * and the Gemini API (named in the CV's STEG and Fight Zone entries, not as a Skills chip).
- */
-export const STACK_PINNED = ["React", "Angular", "Swift", "Kotlin", "Python", "Flutter", "Gemini API"] as const;
+/** The Stack view's pinned strip (owner, 2026-12-06): the headline's five skills and Flutter. */
+export const STACK_PINNED = ["React", "Angular", "Swift", "Kotlin", "Python", "Flutter"] as const;
 
 /** CV "Skills", verbatim: group names, skill names and order. No proficiency levels: the CV gives none. */
 export const skillGroups = [

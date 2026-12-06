@@ -46,5 +46,5 @@ done
 cd ../assets && mkdir -p opt
 cwebp -quiet -q 82 -crop 193 150 700 875 -resize 160 0 nesrine-pro.jpeg -o opt/nesrine-pro-160.webp
 cwebp -quiet -q 82 -crop 193 150 700 875 -resize 320 0 nesrine-pro.jpeg -o opt/nesrine-pro-320.webp
-cwebp -quiet -q 82 -crop 280 240 520 520 -resize 40 0 nesrine-pro.jpeg -o opt/nesrine-avatar-40.webp
-cwebp -quiet -q 82 -crop 280 240 520 520 -resize 80 0 nesrine-pro.jpeg -o opt/nesrine-avatar-80.webp
+cwebp -quiet -q 82 -crop 180 130 720 720 -resize 40 0 nesrine-pro.jpeg -o opt/nesrine-avatar-40.webp
+cwebp -quiet -q 82 -crop 180 130 720 720 -resize 80 0 nesrine-pro.jpeg -o opt/nesrine-avatar-80.webp

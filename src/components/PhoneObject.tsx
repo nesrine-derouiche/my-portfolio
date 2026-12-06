@@ -15,6 +15,7 @@ import { srcSet } from "@/data/projects";
 import { gsap, EASE } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/pointer";
 import {
+  DRAG,
   SWIPE,
   VIEWS,
   VIEW_CHANGE,
@@ -55,7 +56,6 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
     const dir = useRef(0);
     const tabs = useRef<Partial<Record<ViewId, HTMLButtonElement | null>>>({});
     const panels = useRef<Partial<Record<ViewId, HTMLDivElement | null>>>({});
-    const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
     // Each view's scroll offset, kept while it is hidden and restored when it comes back.
     const scrollPos = useRef<Partial<Record<ViewId, number>>>({});
     const uid = useId();
@@ -92,18 +92,75 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
       select(next, true);
     };
 
-    // Touch swipe on the views. touch-action: pan-y leaves vertical scrolling to the browser (which
-    // cancels the pointer if it scrolls), so only a clearly sideways swipe gets here.
+    // Pointer on the views. Touch: the browser scrolls the view natively (touch-action: pan-y), and a
+    // clearly sideways swipe changes view. Mouse: dragging works like a finger on a real phone, a
+    // vertical drag scrolls the view (with momentum on release), a sideways drag changes view. A drag
+    // never also counts as a click on the card or row under it.
+    const drag = useRef<{
+      id: number; x: number; y: number; mouse: boolean; top: number;
+      mode: "scroll" | "swipe" | null; lastY: number; lastT: number; v: number;
+    } | null>(null);
+    const dragged = useRef(false);
+    const glide = useRef(0);
+    const stopGlide = () => cancelAnimationFrame(glide.current);
+    useLayoutEffect(() => stopGlide, []);
+
     const onPointerDown = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") return;
-      swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      stopGlide();
+      const mouse = e.pointerType === "mouse";
+      if (mouse && e.button !== 0) return;
+      dragged.current = false;
+      drag.current = {
+        id: e.pointerId, x: e.clientX, y: e.clientY, mouse,
+        top: panels.current[active]?.scrollTop ?? 0,
+        mode: null, lastY: e.clientY, lastT: e.timeStamp, v: 0,
+      };
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      const d = drag.current;
+      if (!d || d.id !== e.pointerId || !d.mouse) return;
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      if (!d.mode) {
+        if (Math.abs(dy) > DRAG.start && Math.abs(dy) >= Math.abs(dx)) d.mode = "scroll";
+        else if (Math.abs(dx) > DRAG.start) d.mode = "swipe";
+        else return;
+        dragged.current = true;
+        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+        (e.currentTarget as HTMLElement).setAttribute("data-dragging", "");
+      }
+      if (d.mode !== "scroll") return;
+      const el = panels.current[active];
+      if (el) el.scrollTop = d.top - dy;
+      const dt = Math.max(1, e.timeStamp - d.lastT);
+      d.v = 0.8 * ((e.clientY - d.lastY) / dt) + 0.2 * d.v;
+      d.lastY = e.clientY;
+      d.lastT = e.timeStamp;
     };
     const onPointerUp = (e: PointerEvent) => {
-      const s = swipe.current;
-      swipe.current = null;
-      if (!s || s.id !== e.pointerId) return;
-      const dx = e.clientX - s.x;
-      const dy = e.clientY - s.y;
+      const d = drag.current;
+      drag.current = null;
+      (e.currentTarget as HTMLElement).removeAttribute("data-dragging");
+      if (!d || d.id !== e.pointerId) return;
+      if (d.mode === "scroll") {
+        // Momentum: keep the release speed and let it decay, like a flick on a phone.
+        const el = panels.current[active];
+        let v = e.timeStamp - d.lastT > 80 ? 0 : d.v; // px per ms; a pause before release stops it
+        if (!el || prefersReducedMotion() || Math.abs(v) < 0.05) return;
+        let last = performance.now();
+        const tick = (now: number) => {
+          const dt = Math.min(32, now - last);
+          last = now;
+          el.scrollTop -= v * dt;
+          v *= Math.pow(DRAG.friction, dt / 16);
+          if (Math.abs(v) > 0.02) glide.current = requestAnimationFrame(tick);
+        };
+        glide.current = requestAnimationFrame(tick);
+        return;
+      }
+      if (d.mouse && d.mode !== "swipe") return;
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
       if (Math.abs(dx) < SWIPE.min || Math.abs(dx) < Math.abs(dy) * SWIPE.ratio)
         return;
       select(step(dx < 0 ? 1 : -1));
@@ -222,8 +279,20 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
                     data-phone-views
                     className="phone-views"
                     onPointerDown={onPointerDown}
+                    onPointerMove={onPointerMove}
                     onPointerUp={onPointerUp}
-                    onPointerCancel={() => (swipe.current = null)}
+                    onPointerCancel={(e) => {
+                      drag.current = null;
+                      e.currentTarget.removeAttribute("data-dragging");
+                    }}
+                    onWheel={stopGlide}
+                    onClickCapture={(e) => {
+                      if (!dragged.current) return;
+                      dragged.current = false;
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onDragStart={(e) => e.preventDefault()}
                   >
                     {VIEWS.map((v) => (
                       <div
@@ -437,12 +506,14 @@ function PanelContent({ view }: { view: ViewId }) {
     case "contact":
       return (
         <ul className="phone-rows">
-          <li data-phone-item className="phone-email flex items-stretch gap-[0.4em]">
-            <a href={`mailto:${EMAIL}`} className="phone-row press-scale min-w-0 flex-1">
+          {/* Email: the row is the mailto link; a small "Copy" pill sits on the label line, so the
+              address keeps the row's full width below it. */}
+          <li data-phone-item className="phone-email">
+            <a href={`mailto:${EMAIL}`} className="phone-row press-scale">
               <Mail aria-hidden="true" className="phone-row-icon" />
               <span className="min-w-0">
                 <span className="phone-row-label">Email</span>
-                {/* Breaks before the "@" when the row is narrow, and mid-word only if a half still doesn't fit. */}
+                {/* Breaks before the "@" when the row is narrow. */}
                 <span className="block [overflow-wrap:anywhere]">
                   {EMAIL.slice(0, EMAIL.indexOf("@"))}
                   <wbr />
@@ -450,7 +521,7 @@ function PanelContent({ view }: { view: ViewId }) {
                 </span>
               </span>
             </a>
-            <CopyEmailButton email={EMAIL} idle="Copy" done="Copied" className="phone-copy-button" />
+            <CopyEmailButton email={EMAIL} idle="Copy" done="Copied" className="phone-copy-pill" />
           </li>
           {[
             { href: LINKEDIN, label: "LinkedIn", value: "nesrine-derouiche", Icon: Linkedin, external: true },
