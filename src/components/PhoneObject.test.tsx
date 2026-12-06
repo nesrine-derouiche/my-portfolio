@@ -218,3 +218,25 @@ describe("PhoneObject profile hero", () => {
     expect(readable(container)[0].querySelector("[data-phone-portrait]")).toBeNull();
   });
 });
+
+describe("PhoneObject scrolling screens", () => {
+  beforeEach(() => mockMedia({ fine: true, reduce: true }));
+
+  it("keeps each tab's scroll position when switching away and back", () => {
+    const { container } = render(<PhoneObject />);
+    fireEvent.click(screen.getByRole("tab", { name: "Stack" }));
+    readable(container)[0].scrollTop = 120;
+    fireEvent.click(screen.getByRole("tab", { name: "Work" }));
+    readable(container)[0].scrollTop = 0;
+    fireEvent.click(screen.getByRole("tab", { name: "Stack" }));
+    expect(readable(container)[0].scrollTop).toBe(120);
+  });
+
+  it("scrolls inside the screen: panels scroll on their own and contain overscroll", async () => {
+    const css = (await import("node:fs")).readFileSync("src/index.css", "utf8");
+    const panel = css.slice(css.indexOf(".phone-panel {"), css.indexOf("}", css.indexOf(".phone-panel {")));
+    expect(panel).toContain("overflow-y: auto");
+    expect(css).toMatch(/\.phone-panel\[data-scrolls\]\s*{\s*overscroll-behavior-y: contain/);
+    expect(css).toMatch(/\.phone-views {[^}]*mask-image/);
+  });
+});

@@ -53,6 +53,8 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
     const tabs = useRef<Partial<Record<ViewId, HTMLButtonElement | null>>>({});
     const panels = useRef<Partial<Record<ViewId, HTMLDivElement | null>>>({});
     const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
+    // Each view's scroll offset, kept while it is hidden and restored when it comes back.
+    const scrollPos = useRef<Partial<Record<ViewId, number>>>({});
     const uid = useId();
     const tabId = (v: ViewId) => `${uid}-tab-${v}`;
     const panelId = (v: ViewId) => `${uid}-panel-${v}`;
@@ -61,6 +63,7 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
     const select = (next: ViewId, focus = false) => {
       if (focus) tabs.current[next]?.focus();
       if (next === active) return;
+      scrollPos.current[active] = panels.current[active]?.scrollTop ?? 0;
       dir.current = Math.sign(index(next) - index(active));
       // Reduced motion: the view changes at once, nothing slides or fades.
       setLeaving(prefersReducedMotion() ? null : active);
@@ -102,6 +105,12 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
         return;
       select(step(dx < 0 ? 1 : -1));
     };
+
+    // Restore the shown view's scroll offset (a hidden element loses it).
+    useLayoutEffect(() => {
+      const el = panels.current[active];
+      if (el) el.scrollTop = scrollPos.current[active] ?? 0;
+    }, [active]);
 
     // Mark the active view when its content overflows, so only then does it keep vertical scroll to itself.
     useLayoutEffect(() => {
