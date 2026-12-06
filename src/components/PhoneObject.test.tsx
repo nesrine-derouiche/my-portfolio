@@ -59,6 +59,11 @@ describe("PhoneObject tabs", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Work" }));
     const view = readable(container)[0];
     expect([...view.querySelectorAll(".phone-row-title")].map((t) => t.textContent)).toEqual(["AnOps", "Fight Zone", "Farmy"]);
+    expect(view.querySelectorAll(".phone-card")).toHaveLength(3);
+    view.querySelectorAll(".phone-card-media img").forEach((img, i) => {
+      expect(img.getAttribute("srcset")).toContain(`/projects/${featured[i].id}/`);
+      expect(img.getAttribute("width")).toBeTruthy();
+    });
     for (const f of featured) {
       expect(view.textContent).toContain(f.kind!);
       expect(view.textContent).toContain(f.dates!);
@@ -143,7 +148,7 @@ describe("PhoneObject content", () => {
     const { container } = render(<PhoneObject />);
     fireEvent.click(screen.getByRole("tab", { name: "Work" }));
     const work = within(readable(container)[0]).getAllByRole("link");
-    expect(work.map((a) => a.getAttribute("href"))).toEqual(["#projects", "#projects", "#projects"]);
+    expect(work.map((a) => a.getAttribute("href"))).toEqual(featured.map((f) => `#${f.id}-title`));
     fireEvent.click(screen.getByRole("tab", { name: "Contact" }));
     const contact = within(readable(container)[0]).getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(contact).toEqual([`mailto:${EMAIL}`, LINKEDIN, GITHUB, PORTFOLIO.href]);

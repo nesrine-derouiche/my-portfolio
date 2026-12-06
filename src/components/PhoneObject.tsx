@@ -11,6 +11,7 @@ import { ArrowRight, Check, Copy, Github, Globe, Linkedin, Mail } from "lucide-r
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { scrollToTarget } from "@/lib/scroll";
+import { srcSet } from "@/data/projects";
 import { gsap, EASE } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/pointer";
 import {
@@ -388,23 +389,39 @@ function PanelContent({ view }: { view: ViewId }) {
       );
     case "work":
       return (
-        <ul className="phone-rows">
+        <ul className="phone-cards">
           {WORK.map((w) => (
             <li key={w.id} data-phone-item>
               <a
-                href="#projects"
+                href={`#${w.id}-title`}
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToTarget("#projects");
+                  scrollToTarget(`#${w.id}-title`);
                 }}
-                className="phone-row press-scale"
+                className="phone-card press-scale"
               >
-                <span className="min-w-0 flex-1">
-                  <span className="phone-row-title font-display">{w.name}</span>
-                  <span className="block">{w.kind}</span>
-                  <span className="phone-row-meta">{w.dates}</span>
+                <span className="phone-card-media">
+                  {w.image ? (
+                    <img
+                      src={w.image.webp[0].src}
+                      srcSet={srcSet(w.image)}
+                      sizes="(min-width: 1024px) 300px, 260px"
+                      alt=""
+                      width={w.image.width}
+                      height={w.image.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : null}
                 </span>
-                <ArrowRight aria-hidden="true" className="phone-row-icon" />
+                <span className="phone-card-body">
+                  <span className="min-w-0 flex-1">
+                    <span className="phone-row-title font-display">{w.name}</span>
+                    <span className="block">{w.kind}</span>
+                    <span className="phone-row-meta">{w.dates}</span>
+                  </span>
+                  <ArrowRight aria-hidden="true" className="phone-row-icon" />
+                </span>
                 <span className="sr-only">, in Projects</span>
               </a>
             </li>
