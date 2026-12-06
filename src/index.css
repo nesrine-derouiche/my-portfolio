@@ -523,12 +523,34 @@
     translate: 0 -2px;
   }
 }
-.phone-group + .phone-group {
-  margin-top: 0.9em;
+.phone-pinned {
+  padding-bottom: 0.8em;
+  border-bottom: 1px solid hsl(var(--foreground) / 0.12);
 }
+.phone-group {
+  margin-top: 0.4em;
+}
+/* Group headings stick to the top of the screen while their chips scroll under them. */
 .phone-group-title {
-  margin-bottom: 0.35em;
+  position: sticky;
+  top: -0.25em;
+  z-index: 1;
+  margin: 0 -5.5cqw 0.4em;
+  padding: 0.5em 5.5cqw 0.35em;
+  background: hsl(var(--background));
+  font-size: 1em;
   font-weight: 600;
+}
+.phone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4em;
+}
+.phone-grid .phone-chip {
+  text-align: center;
+}
+.phone-chip-wide {
+  grid-column: 1 / -1;
 }
 .phone-rows {
   display: flex;

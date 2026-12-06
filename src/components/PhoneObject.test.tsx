@@ -141,7 +141,11 @@ describe("PhoneObject content", () => {
     for (const g of skillGroups) {
       const list = within(panel).getByRole("list", { name: g.title });
       expect(within(list).getAllByRole("listitem").map((l) => l.textContent)).toEqual(g.skills);
+      expect(within(panel).getByRole("heading", { name: g.title })).toBeInTheDocument();
     }
+    expect(within(panel).getByRole("list", { name: "Highlights" }).textContent).toBe(
+      "ReactAngularSwiftKotlinPythonFlutterGemini API",
+    );
   });
 
   it("links Work to the Projects section and Contact to the existing destinations only", () => {
