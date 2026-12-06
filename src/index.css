@@ -557,8 +557,7 @@
   flex-direction: column;
   gap: 0.5em;
 }
-.phone-row,
-.phone-icon-button {
+.phone-row {
   display: flex;
   align-items: center;
   gap: 0.6em;
@@ -569,15 +568,24 @@
   color: hsl(var(--foreground));
   text-align: left;
 }
-.phone-row:hover,
-.phone-icon-button:hover {
+a.phone-row:hover {
   border-color: hsl(var(--primary));
 }
-.phone-icon-button {
-  justify-content: center;
+.phone-copy-button {
   min-width: 44px;
-  padding: 0;
+  min-height: 44px;
   height: 100%;
+  padding: 0 0.9em;
+  border-radius: 0.9em;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-weight: 600;
+}
+.phone-row-label {
+  display: block;
+  color: hsl(var(--foreground) / 0.8);
+  font-size: 0.85em;
+  font-weight: 600;
 }
 /* Work: image cards. The image box has a fixed 16:10 ratio, so a card's height never jumps. */
 .phone-cards {

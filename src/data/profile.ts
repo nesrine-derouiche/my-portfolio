@@ -9,7 +9,8 @@ import { featured } from "./projects";
 export const LINKEDIN = "https://www.linkedin.com/in/nesrine-derouiche/";
 export const GITHUB = "https://github.com/nesrine-derouiche";
 export const EMAIL = "nesrine.derouiche15@gmail.com";
-export const PORTFOLIO = { href: "https://nesrine-derouiche.is-a.dev/", text: "nesrine-derouiche.is-a.dev" };
+export const PHONE = { display: "+216 54 033 861", href: "tel:+21654033861" };
+export const LOCATION = "Tunis, Tunisia";
 export const AVAILABILITY = "Open to international relocation · Available January 2027";
 
 /**

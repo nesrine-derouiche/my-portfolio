@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent, within, act } from "@testing-library/react";
 import { featured } from "@/data/projects";
 import { PhoneObject } from "./PhoneObject";
 import { VIEWS, SWIPE } from "./phone-views";
-import { AVAILABILITY, EMAIL, GITHUB, HEADLINE, HIGHLIGHTS, LINKEDIN, PORTFOLIO, skillGroups } from "@/data/profile";
+import { AVAILABILITY, EMAIL, GITHUB, HEADLINE, HIGHLIGHTS, LINKEDIN, PHONE, LOCATION, skillGroups } from "@/data/profile";
 import { mockMedia } from "@/test/media";
 
 const tabs = () => screen.getAllByRole("tab");
@@ -155,7 +155,11 @@ describe("PhoneObject content", () => {
     expect(work.map((a) => a.getAttribute("href"))).toEqual(featured.map((f) => `#${f.id}-title`));
     fireEvent.click(screen.getByRole("tab", { name: "Contact" }));
     const contact = within(readable(container)[0]).getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(contact).toEqual([`mailto:${EMAIL}`, LINKEDIN, GITHUB, PORTFOLIO.href]);
+    expect(contact).toEqual([`mailto:${EMAIL}`, LINKEDIN, GITHUB, PHONE.href]);
+    const panel = readable(container)[0];
+    expect(panel.textContent).toContain(LOCATION);
+    expect(panel.textContent).not.toMatch(/is-a\.dev|portfolio/i);
+    for (const l of ["Email", "LinkedIn", "GitHub", "Phone", "Location"]) expect(within(panel).getByText(l)).toBeInTheDocument();
     expect(within(readable(container)[0]).getByRole("button", { name: /copy email address/i })).toBeInTheDocument();
   });
 
@@ -257,5 +261,27 @@ describe("PhoneObject device interaction", () => {
     expect(css).toMatch(/\(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) {\s*\.phone-chip:hover,\s*\.phone-row:hover,\s*\.phone-card:hover/);
     render(<PhoneObject />);
     for (const t of tabs()) expect(t.className).toContain("press-scale");
+  });
+});
+
+describe("PhoneObject contact copy", () => {
+  it("the Copy button shows Copied on the button and reverts after about 2 s", async () => {
+    mockMedia({ fine: true, reduce: true });
+    vi.useFakeTimers();
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    const { container } = render(<PhoneObject />);
+    fireEvent.click(screen.getByRole("tab", { name: "Contact" }));
+    const btn = within(readable(container)[0]).getByRole("button", { name: /copy email address/i });
+    expect(btn.textContent).toContain("Copy");
+    await act(async () => {
+      fireEvent.click(btn);
+    });
+    expect(btn.getAttribute("data-copied")).toBe("true");
+    expect(btn.getAttribute("aria-label")).toMatch(/copied/i);
+    await act(async () => {
+      vi.advanceTimersByTime(2100);
+    });
+    expect(btn.hasAttribute("data-copied")).toBe(false);
+    vi.useRealTimers();
   });
 });
