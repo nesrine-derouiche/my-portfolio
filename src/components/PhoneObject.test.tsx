@@ -140,9 +140,12 @@ describe("PhoneObject content", () => {
     const panel = readable(container)[0];
     for (const g of skillGroups) {
       const list = within(panel).getByRole("list", { name: g.title });
-      expect(within(list).getAllByRole("listitem").map((l) => l.textContent)).toEqual(g.skills);
+      // Same skills as the Skills section; "RBAC" is shown short, with the full name as title and sr text.
+      expect(within(list).getAllByRole("listitem").map((l) => l.querySelector("abbr")?.title ?? l.textContent).sort()).toEqual([...g.skills].sort());
       expect(within(panel).getByRole("heading", { name: g.title })).toBeInTheDocument();
     }
+    const db = within(within(panel).getByRole("list", { name: "Databases & Security" })).getAllByRole("listitem");
+    expect(db.map((l) => l.querySelector("abbr")?.textContent.replace(/ \(.*$/, "") ?? l.textContent)).toEqual(["PostgreSQL", "MySQL", "SQLite", "RBAC", "JWT Authentication"]);
     expect(within(panel).getByRole("list", { name: "Highlights" }).textContent).toBe(
       "ReactAngularSwiftKotlinPythonFlutter",
     );
@@ -160,7 +163,7 @@ describe("PhoneObject content", () => {
     expect(panel.textContent).toContain(LOCATION);
     expect(panel.textContent).not.toMatch(/is-a\.dev|portfolio/i);
     for (const l of ["Email", "LinkedIn", "GitHub", "Phone", "Location"]) expect(within(panel).getByText(l)).toBeInTheDocument();
-    expect(within(readable(container)[0]).getByRole("button", { name: /copy email address/i })).toBeInTheDocument();
+    expect(within(readable(container)[0]).queryByRole("button")).toBeNull(); // no Copy button on the phone
   });
 
   it("keeps decorative parts out of the accessibility tree", () => {
@@ -261,28 +264,6 @@ describe("PhoneObject device interaction", () => {
     expect(css).toMatch(/\(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) {\s*\.phone-chip:hover,\s*\.phone-row:hover,\s*\.phone-card:hover/);
     render(<PhoneObject />);
     for (const t of tabs()) expect(t.className).toContain("press-scale");
-  });
-});
-
-describe("PhoneObject contact copy", () => {
-  it("the Copy button shows Copied on the button and reverts after about 2 s", async () => {
-    mockMedia({ fine: true, reduce: true });
-    vi.useFakeTimers();
-    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
-    const { container } = render(<PhoneObject />);
-    fireEvent.click(screen.getByRole("tab", { name: "Contact" }));
-    const btn = within(readable(container)[0]).getByRole("button", { name: /copy email address/i });
-    expect(btn.textContent).toContain("Copy");
-    await act(async () => {
-      fireEvent.click(btn);
-    });
-    expect(btn.getAttribute("data-copied")).toBe("true");
-    expect(btn.getAttribute("aria-label")).toMatch(/copied/i);
-    await act(async () => {
-      vi.advanceTimersByTime(2100);
-    });
-    expect(btn.hasAttribute("data-copied")).toBe(false);
-    vi.useRealTimers();
   });
 });
 
