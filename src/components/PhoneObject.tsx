@@ -28,6 +28,7 @@ import {
   HIGHLIGHTS,
   LINKEDIN,
   PORTFOLIO,
+  STACK_PINNED,
   SUMMARY,
   WORK,
   skillGroups,
@@ -364,20 +365,24 @@ function PanelContent({ view }: { view: ViewId }) {
     case "stack":
       return (
         <>
+          <ul data-phone-item aria-label="Highlights" className="phone-chips phone-pinned">
+            {STACK_PINNED.map((s) => (
+              <li key={s} data-phone-chip className="phone-chip">
+                {s}
+              </li>
+            ))}
+          </ul>
           {skillGroups.map((g) => (
             <div key={g.id} data-phone-item className="phone-group">
-              <p id={`phone-skills-${g.id}`} className="phone-group-title">
+              <h3 id={`phone-skills-${g.id}`} className="phone-group-title">
                 {g.title}
-              </p>
-              <ul
-                aria-labelledby={`phone-skills-${g.id}`}
-                className="phone-chips"
-              >
+              </h3>
+              <ul aria-labelledby={`phone-skills-${g.id}`} className="phone-grid">
                 {g.skills.map((s) => (
                   <li
                     key={s}
                     data-phone-chip
-                    className="phone-chip phone-chip-sm"
+                    className={`phone-chip phone-chip-sm${s.length > 16 ? " phone-chip-wide" : ""}`}
                   >
                     {s}
                   </li>
