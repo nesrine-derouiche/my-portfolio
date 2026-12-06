@@ -100,7 +100,7 @@ describe("PhoneObject swipe", () => {
     expect(selected().textContent).toBe("Overview");
   });
 
-  it("ignores short swipes, mostly vertical swipes (page scroll) and the mouse", () => {
+  it("ignores short swipes, mostly vertical swipes (page scroll) and a mouse press without a drag", () => {
     const { container } = render(<PhoneObject />);
     swipe(container, -(SWIPE.min - 8), 0);
     swipe(container, -(SWIPE.min + 20), 80); // more vertical than SWIPE.ratio allows
@@ -144,7 +144,7 @@ describe("PhoneObject content", () => {
       expect(within(panel).getByRole("heading", { name: g.title })).toBeInTheDocument();
     }
     expect(within(panel).getByRole("list", { name: "Highlights" }).textContent).toBe(
-      "ReactAngularSwiftKotlinPythonFlutterGemini API",
+      "ReactAngularSwiftKotlinPythonFlutter",
     );
   });
 
@@ -283,5 +283,46 @@ describe("PhoneObject contact copy", () => {
     });
     expect(btn.hasAttribute("data-copied")).toBe(false);
     vi.useRealTimers();
+  });
+});
+
+describe("PhoneObject mouse drag", () => {
+  beforeEach(() => mockMedia({ fine: true, reduce: true }));
+
+  it("a vertical mouse drag scrolls the view and does not count as a click", () => {
+    const { container } = render(<PhoneObject />);
+    fireEvent.click(screen.getByRole("tab", { name: "Work" }));
+    const panel = readable(container)[0];
+    panel.scrollTop = 100;
+    pointer(views(container), "pointerdown", "mouse", 200, 300);
+    pointer(views(container), "pointermove", "mouse", 200, 260);
+    expect(panel.scrollTop).toBe(140);
+    pointer(views(container), "pointerup", "mouse", 200, 260);
+    const card = panel.querySelector("a")!;
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    card.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(selected().textContent).toBe("Work");
+  });
+
+  it("a sideways mouse drag changes view; a plain click still works", () => {
+    const { container } = render(<PhoneObject />);
+    pointer(views(container), "pointerdown", "mouse", 300, 300);
+    pointer(views(container), "pointermove", "mouse", 240, 302);
+    pointer(views(container), "pointerup", "mouse", 200, 302);
+    expect(selected().textContent).toBe("Stack");
+    pointer(views(container), "pointerdown", "mouse", 200, 300);
+    pointer(views(container), "pointerup", "mouse", 200, 300);
+    fireEvent.click(screen.getByRole("tab", { name: "Contact" }));
+    const link = readable(container)[0].querySelector("a")!;
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
+  });
+
+  it("only the screen takes the pointer, so a tilted device never hides its links behind its wrappers", async () => {
+    const css = (await import("node:fs")).readFileSync("src/index.css", "utf8");
+    expect(css).toMatch(/\.hero-phone,[^{]*\.phone-slab {\s*pointer-events: none/);
+    expect(css).toMatch(/\.phone-frame {\s*pointer-events: auto/);
   });
 });
