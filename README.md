@@ -1,310 +1,341 @@
 <div align="center">
 
-# 🌟 Nesrine Derouiche - Portfolio
+<img src="public/assets/nesrine-logo.png" alt="Nesrine Derouiche monogram" width="72" />
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge&logo=vercel&logoColor=white)](https://nesrine-derouiche.is-a.dev)
-[![GitHub](https://img.shields.io/badge/GitHub-nesrine_derouiche-181717?style=for-the-badge&logo=github)](https://github.com/nesrine-derouiche)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/nesrine-derouiche)
-[![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](#license)
+# Nesrine Derouiche
 
-**A modern, responsive portfolio showcasing software & mobile engineering projects**
+### AI &amp; Software Engineer
 
-[View Live Demo](https://nesrine-derouiche.is-a.dev) · [Report Bug](https://github.com/nesrine77/portfolio/issues) · [Request Feature](https://github.com/nesrine77/portfolio/issues)
+**Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered features.**
+
+[![Live Portfolio](https://img.shields.io/badge/Live_Portfolio-nesrine--derouiche.pages.dev-D9534F?style=for-the-badge&logo=cloudflare&logoColor=white)](https://nesrine-derouiche.pages.dev/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nesrine-derouiche/)
+[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/nesrine-derouiche)
+[![Email](https://img.shields.io/badge/Email-Get_in_touch-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:nesrine.derouiche15@gmail.com)
+
+<br />
+
+`React` · `Angular` · `Next.js` · `Flutter` · `Swift` · `Kotlin` · `Python` · `Node.js` · `FastAPI` · `AI Integration`
+
+**📍 Tunis, Tunisia** &nbsp;·&nbsp; **🌍 Open to international relocation** &nbsp;·&nbsp; **🗓️ Available January 2027**
 
 </div>
 
 ---
-
-## 📸 Preview
 
 <div align="center">
 
-### 🌞 Light Theme
-<img src="public/assets/demo/portfolio-light.png" alt="Portfolio Light Theme" width="800"/>
+### [**→ Visit the live portfolio**](https://nesrine-derouiche.pages.dev/)
 
-### 🌙 Dark Theme
-<img src="public/assets/demo/portfolio-dark.png" alt="Portfolio Dark Theme" width="800"/>
+<table>
+<tr>
+<td width="50%"><img src="public/assets/demo/portfolio-light.jpg" alt="Portfolio hero section in light theme" /></td>
+<td width="50%"><img src="public/assets/demo/portfolio-dark.jpg" alt="Portfolio hero section in dark theme" /></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Light theme</b></sub></td>
+<td align="center"><sub><b>Dark theme</b></sub></td>
+</tr>
+</table>
 
 </div>
 
 ---
 
-## ✨ Features
+## Table of Contents
 
-🎨 **Modern & Responsive Design**
-- Fully responsive across all devices
-- Smooth animations and transitions
-- Light/Dark theme toggle
-- Professional UI/UX with shadcn/ui components
-
-🚀 **Performance Optimized**
-- Lightning-fast load times with Vite
-- Optimized images and assets
-- Code splitting and lazy loading
-- SEO-friendly structure
-
-📱 **Complete Portfolio Sections**
-- Hero section with social links
-- About me with specializations
-- Skills categorized by technology
-- Professional experience timeline
-- Featured projects showcase
-- Certifications & achievements
-- Contact form integration
-- Footer with quick navigation
-
-🎯 **Interactive Elements**
-- Smooth scroll navigation
-- Project filtering by category
-- Expandable certification cards
-- Hover effects and animations
-- Interactive skill badges
+| | |
+|---|---|
+| [About Me](#about-me) | [Tech Stack](#tech-stack) |
+| [What This Portfolio Demonstrates](#what-this-portfolio-demonstrates) | [Project Structure](#project-structure) |
+| [Featured Work](#featured-work) | [Getting Started](#getting-started) |
+| [Experience](#experience) | [Scripts](#scripts) |
+| [Education &amp; Certifications](#education--certifications) | [Deployment](#deployment) |
+| [Contact](#contact) | [License](#license) |
 
 ---
 
-## 🛠️ Tech Stack
+## About Me
 
-### Core Technologies
+I am an **AI &amp; Software Engineer** in the final year of an Engineering Degree in Computer Science at
+**ESPRIT School of Engineering** (Ariana, Tunisia). My work sits at the intersection of **full-stack
+product engineering** and **applied artificial intelligence**: I design and ship web and mobile
+applications end to end, then make them genuinely useful by integrating AI where it removes real work.
 
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+Across internships at **STEG**, **STAR Assurances** and **Tunisie Telecom**, a freelance client
+platform, and academic and team projects, I have built:
 
-### UI Components & Libraries
+- **Full-stack platforms** with Angular, Next.js, React and Node.js / Express / Spring Boot / FastAPI backends
+- **Native and cross-platform mobile apps** with Flutter, Kotlin + Jetpack Compose and Swift + SwiftUI
+- **AI-powered features** — Google Gemini integrations, document verification, product classification and ranking engines, generative content
+- **Real-time systems** — WebSocket leaderboards, Socket.IO messaging, live notifications
+- **Secure, role-aware applications** — JWT authentication and role-based access control (RBAC) over PostgreSQL and MySQL
 
-- **shadcn/ui** - High-quality UI components
-- **Radix UI** - Unstyled, accessible component primitives
-- **Lucide React** - Beautiful icon library
-- **Embla Carousel** - Lightweight carousel library
-- **React Query** - Powerful data synchronization
+I am currently seeking a **six-month Final-Year Project internship starting January 2027**, and I am
+open to international relocation.
 
-### Development Tools
-
-- **ESLint** - Code linting
-- **Vitest** - Unit testing framework
-- **PostCSS** - CSS transformations
-- **date-fns** - Date utility library
+**Languages:** Arabic (Native) · English (Professional Working Proficiency, B2) · French (Professional Working Proficiency, B2)
 
 ---
 
-## 🚀 Getting Started
+## What This Portfolio Demonstrates
+
+This site is not a template. It is a hand-built, production-deployed single-page application, and the
+engineering behind it is part of the work on show.
+
+| Area | Implementation |
+|---|---|
+| **Editorial design system** | Custom design tokens, a Fraunces / Inter type pairing, and a warm terracotta palette defined once in `src/styles/tokens.css` and consumed everywhere |
+| **Motion engineering** | GSAP with ScrollTrigger, ScrollSmoother, SplitText and ScrollToPlugin, driving a scripted hero assembly, pinned project sequences, scroll-lit typography and a pen-trail cursor |
+| **Accessibility** | Semantic landmarks and ARIA labelling, visible focus rings, screen-reader-only connective text, and full `prefers-reduced-motion` support that disables smooth scrolling and decorative motion |
+| **Performance** | Vite production build, a separate long-cacheable GSAP chunk, responsive `srcset` WebP derivatives for every project and certificate image, intrinsic dimensions to prevent layout shift, and non-render-blocking font loading |
+| **Theming** | Light and dark themes with a persisted user preference and a system-preference fallback |
+| **Content integrity** | All biography, experience, project and certification copy lives in typed data modules under `src/data/`, with every factual claim traced to a source in the project audit documents |
+| **Testing** | **199 unit and component tests across 27 files** (Vitest + Testing Library) covering motion logic, section content, accessibility affordances and UI primitives |
+| **Type safety** | TypeScript end to end, with ESLint 9 and the React Hooks / React Refresh rule sets |
+
+---
+
+## Featured Work
+
+### 🏢 AnOps — Multi-Tenant Business Platform
+*Oct 2026 – Nov 2026*
+
+A multi-tenant, AI-native business platform for small and mid-sized companies, uniting HR, Finance,
+Inventory, Purchasing, Manufacturing and Marketing in one workspace. Within the team I owned
+**Marketing &amp; Branding, Subscriptions and Project Documentation**: AI email templates tailored to each
+company, AI logo generation, Telegram integration, and Facebook publishing where AI writes and posts
+content. My modules connect to the AI Command Center that handles contacts, email and everyday tasks.
+
+`Next.js 16` `React 19` `TypeScript` `MongoDB` `Tailwind CSS 4` `Stripe` `Meta Graph API` `Telegram Bot API`
+
+### 🥊 Fight Zone — Sports Management &amp; Coaching Platform
+*Jul 2026 – Aug 2026 · Freelance client project*
+
+A full-stack platform bringing coach–member communication, events and news into one place, with
+real-time notifications and daily motivational content generated by **Google Gemini**.
+
+`Next.js` `React.js` `TypeScript` `Tailwind CSS` `Supabase` `PostgreSQL` `Google Gemini API`
+
+### 🌱 Farmy — Full-Stack AgriTech Platform
+*Feb 2026 – Jun 2026*
+
+An AI-powered classification engine that evaluates and ranks organic products by quality, reliability
+and customer reviews, so the offerings of the most highly rated farmers surface first.
+
+`Flutter` `Node.js` `MySQL` `Socket.IO` `Firebase` `Stripe` `Hedera`
+
+### Selected Additional Work
+
+| Project | Focus | Stack |
+|---|---|---|
+| **STEG Internship Platform** | Internship management with AI document verification and an administrative assistant | Angular, Flutter, Node.js, Express 5, PostgreSQL, Python, FastAPI, Google Gemini API |
+| **Tâche-Lik** | Cross-platform task collaboration, native Android and iOS | Kotlin, Jetpack Compose, Hilt, Socket.IO, SwiftUI, MVVM |
+| **STAR Challenge** | Sales challenge management with a real-time WebSocket leaderboard | Flutter, Material 3, Node.js, Express 5, SQLite, Socket.IO, React 19, Material UI |
+| **eco.net** | Environmental platform with computer-vision and generative AI features | Symfony 6.4, Twig, MySQL, Bootstrap, JavaFX, Python, Google Gemini, OpenCV |
+| **HireUp** | Recruitment platform with a machine-learning matching model | PHP 8, Python, TensorFlow, MySQL |
+| **Tunisie Telecom E-Shop** | E-commerce front and back office with JWT authentication | React 19, Vite 8, React Router, Tailwind CSS 4, Node.js, Express 5, SQLite, JWT |
+
+> Full case studies, screenshots and interactive walkthroughs are on the
+> **[live portfolio](https://nesrine-derouiche.pages.dev/#projects)**.
+
+---
+
+## Experience
+
+| Role | Organisation | Period |
+|---|---|---|
+| **Full-Stack &amp; AI Engineering Intern** | Tunisian Company of Electricity and Gas (STEG) | Jul 2026 – Aug 2026 |
+| **Full-Stack Development Intern** | STAR Assurances | Jul 2025 – Aug 2025 |
+| **Software Development Intern** | Tunisie Telecom | Jul 2023 |
+
+---
+
+## Education &amp; Certifications
+
+**Engineering Degree, Computer Science** — [ESPRIT School of Engineering](https://www.esprit.tn), Ariana, Tunisia · *Sep 2022 – Present*
+
+Trained in full-stack and mobile engineering with an artificial intelligence focus: machine learning,
+deep learning, computer vision, ANN, CNN and RNN, alongside iOS, Android and UI/UX design.
+
+**14 certifications and awards**, including:
+
+| Credential | Issuer |
+|---|---|
+| Fundamentals of Deep Learning | NVIDIA |
+| Generative AI with Diffusion Models | NVIDIA |
+| Applications of AI for Predictive Maintenance | NVIDIA |
+| Career Essentials in Generative AI | Microsoft &amp; LinkedIn Learning |
+| AWS Academy Graduate — Cloud Foundations | AWS Academy |
+| Hedera Certified Developer Associate (HCDA) | The Hashgraph Association |
+| Python Essentials 1 &amp; 2 · JavaScript Essentials 2 | Cisco Networking Academy / OpenEDG |
+| 2nd Place — Best Video Game Design | Competition 2023 |
+
+> All credentials are viewable on the **[live portfolio](https://nesrine-derouiche.pages.dev/#certifications)**.
+
+---
+
+## Tech Stack
+
+### This Portfolio
+
+| Layer | Technologies |
+|---|---|
+| **Framework** | React 18, TypeScript 5.8, Vite 5 (SWC) |
+| **Styling** | Tailwind CSS 3, custom CSS design tokens, `@tailwindcss/typography` |
+| **UI Primitives** | shadcn/ui, Radix UI, Lucide icons |
+| **Motion** | GSAP 3 (ScrollTrigger, ScrollSmoother, SplitText, ScrollToPlugin) |
+| **Routing** | React Router 6 |
+| **Testing** | Vitest 3, Testing Library, jsdom |
+| **Tooling** | ESLint 9, TypeScript ESLint, PostCSS, Autoprefixer |
+| **Hosting** | Cloudflare Pages |
+
+### My Engineering Stack
+
+| Category | Technologies |
+|---|---|
+| **Programming Languages** | JavaScript, TypeScript, Python, Dart, Java, PHP, C/C++ |
+| **Frontend &amp; Backend** | Angular, React.js, Next.js, Node.js, Express.js, Spring Boot, FastAPI, REST APIs |
+| **Mobile Development** | Flutter, Kotlin, Swift, Jetpack Compose, SwiftUI |
+| **Databases &amp; Security** | PostgreSQL, MySQL, SQLite, JWT Authentication, Role-Based Access Control (RBAC) |
+| **AI &amp; Software Engineering** | AI Integration, MVC/MVVM, WebSocket, Git |
+
+---
+
+## Project Structure
+
+```
+my-portfolio/
+├── public/
+│   ├── assets/            # Logos, portrait, certificate images (+ optimised WebP)
+│   ├── projects/          # Project screenshots (+ optimised WebP derivatives)
+│   └── _redirects         # Cloudflare Pages SPA fallback
+├── src/
+│   ├── components/
+│   │   ├── sections/      # Hero, About, Experience, Projects, Skills,
+│   │   │                  #   Education, Certifications, Languages, Contact, Footer
+│   │   ├── ui/            # shadcn/ui primitives and custom motion components
+│   │   ├── Intro.tsx      # First-load intro sequence
+│   │   ├── Navigation.tsx # Primary navigation
+│   │   ├── PenTrailCursor.tsx
+│   │   ├── PhoneObject.tsx    # Interactive hero profile card
+│   │   ├── SmoothScroll.tsx   # GSAP ScrollSmoother wrapper
+│   │   └── ThemeProvider.tsx  # Light / dark / system theming
+│   ├── data/              # Typed content: profile, projects, certifications
+│   ├── hooks/             # useGsap, useReveal, use-mobile, use-toast
+│   ├── lib/               # Motion logic, GSAP setup, scroll and utility helpers
+│   ├── pages/             # Index, NotFound
+│   ├── styles/tokens.css  # Design tokens (colour, type, spacing)
+│   ├── test/              # Vitest setup and fixtures
+│   └── index.css          # Global styles
+├── scripts/               # Image optimisation tooling
+├── tailwind.config.ts
+├── vite.config.ts
+└── vitest.config.ts
+```
+
+---
+
+## Getting Started
 
 ### Prerequisites
 
-- **Node.js** (v16 or higher)
-- **npm** or **bun** package manager
+- **Node.js 20 or later** (developed on Node 22)
+- **npm 10 or later**
 
 ### Installation
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/nesrine77/portfolio.git
-   cd portfolio
-   ```
+```bash
+git clone https://github.com/nesrine-derouiche/my-portfolio.git
+cd my-portfolio
+npm install
+```
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   bun install
-   ```
-
-3. **Start the development server**
-   ```bash
-   npm run dev
-   # or
-   bun dev
-   ```
-
-4. **Open your browser**
-   ```
-   Navigate to http://localhost:5173
-   ```
-
-### Build for Production
+### Development
 
 ```bash
-# Build the project
-npm run build
-
-# Preview production build
-npm run preview
+npm run dev
 ```
 
----
+The development server runs at **http://localhost:8080** with hot module replacement.
 
-## 📁 Project Structure
-
-```
-portfolio/
-├── public/                 # Static assets
-├── src/
-│   ├── assets/            # (Moved to public/assets)
-│   ├── components/        # React components
-│   │   ├── sections/      # Page sections (Hero, About, Skills, etc.)
-│   │   ├── ui/           # Reusable UI components (shadcn/ui)
-│   │   ├── Navigation.tsx
-│   │   ├── NavLink.tsx
-│   │   └── ThemeProvider.tsx
-│   ├── hooks/            # Custom React hooks
-│   ├── lib/              # Utility functions
-│   ├── pages/            # Page components
-│   ├── test/             # Test files
-│   ├── App.tsx           # Main app component
-│   ├── main.tsx          # Entry point
-│   └── index.css         # Global styles
-├── components.json       # shadcn/ui configuration
-├── tailwind.config.ts    # Tailwind CSS configuration
-├── tsconfig.json         # TypeScript configuration
-├── vite.config.ts        # Vite configuration
-└── package.json          # Project dependencies
-```
-
----
-
-## 🎨 Customization
-
-### Theme Colors
-
-Edit the theme colors in `tailwind.config.ts`:
-
-```typescript
-theme: {
-  extend: {
-    colors: {
-      primary: {...},
-      secondary: {...},
-      accent: {...}
-    }
-  }
-}
-```
-
-### Content Updates
-
-- **Personal Info**: Update `src/components/sections/Hero.tsx`
-- **Skills**: Modify `src/components/sections/Skills.tsx`
-- **Projects**: Edit `src/components/sections/Projects.tsx`
-- **Experience**: Update `src/components/sections/Experience.tsx`
-- **Certifications**: Modify `src/components/sections/Certifications.tsx`
-
-### Adding Components
-
-Use shadcn/ui CLI to add new components:
+### Production Build
 
 ```bash
-npx shadcn-ui@latest add [component-name]
+npm run build     # Outputs to dist/
+npm run preview   # Serves the production build locally
 ```
 
 ---
 
-## 📊 Sections Overview
+## Scripts
 
-| Section | Description |
-|---------|-------------|
-| **Hero** | Introduction with profile image, social links, and CTAs |
-| **About** | Professional background and specializations |
-| **Skills** | Categorized technical skills with tags |
-| **Experience** | Professional work experience timeline |
-| **Projects** | Featured projects with filtering capabilities |
-| **Certifications** | Achievements and certifications showcase |
-| **Contact** | Contact information and social links |
-| **Footer** | Quick navigation and copyright |
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Vite development server on port 8080 |
+| `npm run build` | Build the production bundle into `dist/` |
+| `npm run build:dev` | Build with development mode settings |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint across the project |
+| `npm run test` | Run the full Vitest suite once |
+| `npm run test:watch` | Run Vitest in watch mode |
 
 ---
 
-## 🧪 Testing
+## Deployment
 
-Run the test suite:
+The portfolio is continuously deployed to **[Cloudflare Pages](https://pages.cloudflare.com/)** from the
+`main` branch of this repository. Every push triggers a build and publishes automatically.
 
-```bash
-# Run tests once
-npm run test
+| Setting | Value |
+|---|---|
+| **Framework preset** | React (Vite) |
+| **Build command** | `npm run build` |
+| **Build output directory** | `dist` |
+| **Production branch** | `main` |
+| **Node version** | 20+ |
 
-# Run tests in watch mode
-npm run test:watch
+Client-side routing is handled by `public/_redirects`, which serves `index.html` for every path so
+React Router can resolve deep links:
+
+```
+/*  /index.html  200
 ```
 
----
-
-## 📦 Deployment
-
-### Deploy to Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/nesrine77/portfolio)
-
-1. Push your code to GitHub
-2. Import your repository on Vercel
-3. Configure build settings:
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-4. Deploy!
-
-### Deploy to Netlify
-
-1. Build the project: `npm run build`
-2. Drag and drop the `dist` folder to [Netlify](https://app.netlify.com/drop)
-
-### Deploy to GitHub Pages
-
-```bash
-npm run build
-# Deploy the dist folder to gh-pages branch
-```
+A `vercel.json` rewrite provides the same behaviour if the project is deployed to Vercel instead.
 
 ---
 
-## 🤝 Contributing
+## Contact
 
-Contributions, issues, and feature requests are welcome!
+I am open to **six-month Final-Year Project internships from January 2027**, graduate engineering roles,
+and freelance collaborations — in Tunisia or internationally.
 
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+| | |
+|---|---|
+| 🌐 **Portfolio** | [nesrine-derouiche.pages.dev](https://nesrine-derouiche.pages.dev/) |
+| 💼 **LinkedIn** | [linkedin.com/in/nesrine-derouiche](https://www.linkedin.com/in/nesrine-derouiche/) |
+| 🐙 **GitHub** | [github.com/nesrine-derouiche](https://github.com/nesrine-derouiche) |
+| 📧 **Email** | [nesrine.derouiche15@gmail.com](mailto:nesrine.derouiche15@gmail.com) |
+| 📱 **Phone** | [+216 54 033 861](tel:+21654033861) |
+| 📍 **Location** | Tunis, Tunisia — open to international relocation |
 
 ---
 
-## 👤 Author
+## License
 
-**Nesrine Derouiche**
+Released under the [MIT License](LICENSE).
 
-- 🌐 Website: [nesrine-derouiche.is-a.dev](https://nesrine-derouiche.is-a.dev)
-- 💼 LinkedIn: [@nesrine-derouiche](https://linkedin.com/in/nesrine-derouiche)
-- 🐙 GitHub: [@nesrine-derouiche](https://github.com/nesrine-derouiche)
-- 📧 Email: [nesrine.derouiche15@gmail.com](mailto:nesrine.derouiche15@gmail.com)
-
----
-
-## 🙏 Acknowledgments
-
-- [shadcn/ui](https://ui.shadcn.com/) - For the beautiful component library
-- [Radix UI](https://www.radix-ui.com/) - For accessible primitives
-- [Lucide Icons](https://lucide.dev/) - For the icon library
-- [Vercel](https://vercel.com/) - For hosting and deployment
-
----
-
-## 📈 Project Stats
-
-![GitHub stars](https://img.shields.io/github/stars/nesrine-derouiche/portfolio?style=social)
-![GitHub forks](https://img.shields.io/github/forks/nesrine-derouiche/portfolio?style=social)
-![GitHub watchers](https://img.shields.io/github/watchers/nesrine-derouiche/portfolio?style=social)
+The source code is free to learn from and reuse. Please note that the **personal content** — biography,
+project write-ups, photography, certificates and the `nd` monogram — belongs to Nesrine Derouiche and
+is not covered by that permission.
 
 ---
 
 <div align="center">
 
-**Made with ❤️ by Nesrine Derouiche**
+**Designed, engineered and deployed by [Nesrine Derouiche](https://nesrine-derouiche.pages.dev/)**
 
-⭐ Star this repository if you find it helpful!
+If this project is useful to you, a ⭐ is always appreciated.
 
 </div>
