@@ -206,6 +206,7 @@ deep learning, computer vision, ANN, CNN and RNN, alongside iOS, Android and UI/
 
 ```
 my-portfolio/
+├── docs/                  # Engineering and content audit notes
 ├── public/
 │   ├── assets/            # Logos, portrait, certificate images (+ optimised WebP)
 │   ├── projects/          # Project screenshots (+ optimised WebP derivatives)

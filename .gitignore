@@ -27,3 +27,9 @@ dist-ssr
 # Local QA (Firefox check script, results, screenshots) - never committed
 qa/
 QA-FIREFOX.md
+
+# Local AI tooling and agent skill bundles (kept on disk, not part of the portfolio)
+.agents/
+.claude/
+.playwright-mcp/
+skills-lock.json
