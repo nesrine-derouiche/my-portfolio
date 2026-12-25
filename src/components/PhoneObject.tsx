@@ -8,6 +8,7 @@ import {
   type PointerEvent,
 } from "react";
 import { ArrowRight, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react";
+import { TunisClock } from "@/components/TunisClock";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { scrollToTarget } from "@/lib/scroll";
 import { srcSet } from "@/data/projects";
@@ -45,7 +46,7 @@ import {
  *         [data-phone-float] tags straddling the device edges (assembly pieces)
  * Everything inside is sized in container units (cqw: 1% of the phone's width) with px floors, so
  * the device scales as one object and its text never drops below 10px.
- * Content: CV facts and the owner-supplied headline only (src/data/profile.ts). Nothing is live.
+ * Content: CV facts and the owner-supplied headline only (src/data/profile.ts). Only the clock is live.
  */
 export const PhoneObject = forwardRef<HTMLDivElement>(
   function PhoneObject(_, ref) {
@@ -383,11 +384,11 @@ export const PhoneObject = forwardRef<HTMLDivElement>(
   },
 );
 
-/** Phone-only short forms: the full name is the chip's tooltip and screen-reader text. */
-const SHORT: Record<string, string> = { "Role-Based Access Control (RBAC)": "RBAC" };
+/** Phone-only short form, "RBAC" for "Role-Based Access Control (RBAC)": the full name is the chip's tooltip and screen-reader text. */
+const short = (skill: string) => skill.match(/\(([A-Z]+)\)$/)?.[1];
 /** Short chips go first, so "RBAC" sits beside "SQLite" instead of alone after "JWT Authentication". */
 const phoneOrder = (skills: string[]) =>
-  [...skills].sort((a, b) => Number(!SHORT[a] && a.length > 16) - Number(!SHORT[b] && b.length > 16));
+  [...skills].sort((a, b) => Number(!short(a) && a.length > 16) - Number(!short(b) && b.length > 16));
 
 /** Availability dot (static: no live data). */
 function StatusDot() {
@@ -405,6 +406,7 @@ function PanelContent({ view }: { view: ViewId }) {
       return (
         <>
           <div data-phone-item className="phone-hero">
+            <TunisClock />
             <img
               data-phone-portrait
               src="/assets/opt/nesrine-pro-160.webp"
@@ -455,7 +457,7 @@ function PanelContent({ view }: { view: ViewId }) {
               <ul aria-labelledby={`phone-skills-${g.id}`} className="phone-chips">
                 {phoneOrder(g.skills).map((s) => (
                   <li key={s} data-phone-chip className="phone-chip phone-chip-sm">
-                    {SHORT[s] ? <abbr title={s} className="no-underline">{SHORT[s]}<span className="sr-only"> ({s})</span></abbr> : s}
+                    {short(s) ? <abbr title={s} className="no-underline">{short(s)}<span className="sr-only"> ({s})</span></abbr> : s}
                   </li>
                 ))}
               </ul>

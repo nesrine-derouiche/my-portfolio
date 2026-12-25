@@ -19,7 +19,7 @@ beforeAll(() => {
 });
 
 describe("Skills layers", () => {
-  it("shows the five CV groups in CV order, chips verbatim, nothing added or reordered", () => {
+  it("shows four CV groups in CV order, then AI & Machine Learning, chips verbatim", () => {
     mockMedia({ fine: false, reduce: true });
     const { container } = render(<Skills />);
     expect(layers(container).map((l) => l.querySelector("h3")!.textContent)).toEqual([
@@ -27,7 +27,7 @@ describe("Skills layers", () => {
       "Frontend & Backend",
       "Mobile Development",
       "Databases & Security",
-      "AI & Software Engineering",
+      "AI & Machine Learning",
     ]);
     layers(container).forEach((l, i) => {
       expect([...l.querySelectorAll("li")].map((li) => li.textContent)).toEqual(skillGroups[i].skills);
@@ -47,6 +47,23 @@ describe("Skills layers", () => {
     });
     // Spine titles and the counter are decorative: titles are announced once.
     container.querySelectorAll(".skill-spine, .skills-progress").forEach((e) => expect(e.getAttribute("aria-hidden")).toBe("true"));
+  });
+
+  it("sorts the ten AI skills under three headings, with no skill listed twice in the section", () => {
+    mockMedia({ fine: false, reduce: true });
+    const { getByRole } = render(<Skills />);
+    const ai = getByRole("region", { name: "AI & Machine Learning" });
+    const clusters = [...ai.querySelectorAll("h4")].map((h) => [h.textContent, [...h.nextElementSibling!.children].map((li) => li.textContent)]);
+    expect(clusters).toEqual([
+      ["Core Disciplines", ["Machine Learning", "Deep Learning", "Generative AI"]],
+      ["Neural Network Architectures", [
+        "Artificial Neural Networks (ANN)", "Convolutional Neural Networks (CNN)", "Recurrent Neural Networks (RNN)",
+        "Long Short-Term Memory (LSTM)", "Gated Recurrent Units (GRU)",
+      ]],
+      ["Applications & Specializations", ["Computer Vision", "AI for Mobile Systems"]],
+    ]);
+    const all = skillGroups.flatMap((g) => g.skills);
+    expect(new Set(all).size).toBe(all.length);
   });
 
   it("has no proficiency levels", () => {
@@ -94,7 +111,8 @@ describe("Skills layers", () => {
     expect(skillsCss).not.toMatch(/gradient|box-shadow|drop-shadow/);
     const hover = skillsCss.slice(skillsCss.indexOf("@media (hover: hover) and (pointer: fine)"));
     expect(hover).toContain(".skill-chip:hover");
-    expect(hover).toContain("translateY(-2px)");
+    expect(hover).toContain("translate: 0 -2px");
+    expect(skillsCss).not.toMatch(/transition:[^;]*\btransform\b/); // GSAP owns transform for the entrance
     expect(skillsCss.slice(0, skillsCss.indexOf("@media (hover: hover) and (pointer: fine)"))).not.toContain(":hover");
   });
 });

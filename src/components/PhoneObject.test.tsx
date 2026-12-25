@@ -125,9 +125,9 @@ describe("PhoneObject content", () => {
     expect(AVAILABILITY).toBe("Open to international relocation · Available January 2027");
   });
 
-  it("has at most 6 highlight chips, each a CV skill", () => {
+  it("has at most 6 highlight chips, each a listed skill, plus AI Integration", () => {
     render(<PhoneObject />);
-    const cv = skillGroups.flatMap((g) => g.skills);
+    const cv = [...skillGroups.flatMap((g) => g.skills), "AI Integration"];
     const chips = within(screen.getByRole("list", { name: "Highlighted skills" })).getAllByRole("listitem").map((l) => l.textContent);
     expect(chips).toEqual([...HIGHLIGHTS]);
     expect(chips.length).toBeLessThanOrEqual(6);

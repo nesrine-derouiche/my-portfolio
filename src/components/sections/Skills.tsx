@@ -2,9 +2,9 @@ import { useRef } from "react";
 import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
-import { skillGroups } from "@/data/profile";
+import { skillGroups, type SkillCluster } from "@/data/profile";
 
-// Source: CV "Skills", verbatim and in CV order (shared with the hero phone's Stack view).
+// Source: CV "Skills" in CV order, then the owner's AI & Machine Learning group (shared with the hero phone's Stack view).
 // One colour layer per group. Default markup is a plain stack of cards (no JS, reduced motion,
 // touch, < 1024px); the pinned sideways stack is layered on by script on desktop.
 const SCRUB = 0.7; // s of smoothing between scroll and panel position (brief: 0.6–0.9)
@@ -16,8 +16,14 @@ export function Skills() {
   useGsap(({ motion, desktop }) => {
     const el = root.current;
     if (!el || !motion) return; // reduced motion: the plain stack, everything visible
-    if (!desktop) {
-      // Touch or < 1024px: no pin. Each card gets one short reveal as it enters.
+    // The pinned panels are one screen tall and clip: pin only if every title starts inside its panel.
+    if (desktop) el.dataset.stack = "on";
+    const fits = gsap.utils
+      .toArray<HTMLElement>("[data-layer-title]", el)
+      .every((title) => title.offsetTop >= 0);
+    if (!desktop || !fits) {
+      delete el.dataset.stack;
+      // Touch, < 1024px or too short: no pin. Each card gets one short reveal as it enters.
       gsap.utils.toArray<HTMLElement>(".skill-layer", el).forEach((card) =>
         gsap.from(card, {
           y: 16,
@@ -34,7 +40,6 @@ export function Skills() {
     const count = el.querySelector<HTMLElement>("[data-skills-count]")!;
     const layers = gsap.utils.toArray<HTMLElement>(".skill-layer", el);
     const n = layers.length;
-    el.dataset.stack = "on";
 
     const spine = () => layers[0].querySelector<HTMLElement>(".skill-spine")!.offsetWidth;
     const parked = (i: number) => stage.clientWidth - (n - i) * spine();
@@ -112,18 +117,50 @@ export function Skills() {
                   {group.title}
                 </h3>
                 <p className="mb-6 max-w-xl text-base leading-relaxed md:text-lg">{group.intro}</p>
-                <ul className="skill-chips">
-                  {group.skills.map((skill) => (
-                    <li key={skill} data-chip className="skill-chip">
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
+                {group.clusters ? (
+                  <div className="skill-clusters">
+                    {group.clusters.map((c) => (
+                      <div key={c.title}>
+                        <h4 className="skill-cluster-title" data-chip>
+                          {c.title}
+                        </h4>
+                        <Chips skills={c.skills} />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <Chips skills={group.skills} />
+                )}
               </div>
             </section>
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+function Chips({ skills }: Pick<SkillCluster, "skills">) {
+  return (
+    <ul className="skill-chips">
+      {skills.map((skill) => (
+        <li key={skill} data-chip className="skill-chip">
+          <SkillName>{skill}</SkillName>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Gated Recurrent Units (GRU)": the long part can be hidden visually where space is short (index.css). */
+function SkillName({ children }: { children: string }) {
+  const [, long, short] = children.match(/^(.+ \()([A-Z]+)\)$/) ?? [];
+  if (!short) return children;
+  return (
+    <>
+      <span className="skill-name-long">{long}</span>
+      {short}
+      <span className="skill-name-long">)</span>
+    </>
   );
 }

@@ -38,7 +38,7 @@
      darker than the coral hero panel; the echo pass is drawn at this fraction of it. */
   --trail: var(--primary-text);
   --trail-echo-alpha: 0.35;
-  /* Skills layers (one per CV group): surface / text / hover edge. Built from the palette above;
+  /* Skills layers (one per skill group): surface / text / hover edge. Built from the palette above;
      contrast per layer is recorded in HANDOFF.md. */
   --layer-1: 0 20% 85%;   --layer-1-ink: 0 10% 15%;  --layer-1-edge: 5 65% 42%;
   --layer-2: 5 65% 42%;   --layer-2-ink: 0 0% 100%;  --layer-2-edge: 0 33% 92%;

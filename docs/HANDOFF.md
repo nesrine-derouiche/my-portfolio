@@ -748,6 +748,16 @@ Replaced owner-supplied line: the phone headline "AI & Mobile Developer | React,
 
 To confirm with the owner: the personal statements in About ("I like AI that prepares the work and lets a person approve it").
 
+## Tunis clock and AI skills (2026-12-25)
+
+- **Clock** (`TunisClock.tsx`, `lib/tunis-time.ts`): date, HH:mm and "Tunis time" beside the portrait on the phone's
+  Overview. `Intl` with `Africa/Tunis`; checks the real clock every second, renders once a minute.
+- **AI & Machine Learning** (fifth skills layer, coral): the ten skills supplied by the owner, not in the CV, under
+  three sub-headings. It replaces "AI & Software Engineering" (AI Integration, MVC/MVVM, WebSockets, Git) at the owner's request. On short or narrow pinned desktops the architectures show as ANN, CNN, RNN, LSTM, GRU.
+- **Pin fallback**: if a layer's content can't fit the pinned height (e.g. 1024x600), Skills uses the plain stack.
+- **Fixed on the way**: skill chips stayed 12px low after their entrance, because their CSS hover transition and GSAP
+  shared `transform`. Hover now uses `translate`.
+
 ## Phase 4: verification (2026-12-01, branch feat/motion-enhancement, not merged)
 
 All measurements on the production build (`vite build` + `vite preview`), headless Chromium, Lighthouse 12,

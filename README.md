@@ -90,7 +90,7 @@ the work on show.
 | **Performance** | Vite production build, a separate long-cacheable GSAP chunk, responsive `srcset` WebP derivatives for every project and certificate image, intrinsic dimensions to prevent layout shift, and non-render-blocking font loading |
 | **Theming** | Light and dark themes with a persisted user preference and a system-preference fallback |
 | **Content integrity** | All biography, experience, project and certification copy lives in typed data modules under `src/data/`, with every factual claim traced to a source in the project audit documents |
-| **Testing** | **199 unit and component tests across 27 files** (Vitest + Testing Library) covering motion logic, section content, accessibility affordances and UI primitives |
+| **Testing** | **205 unit and component tests across 29 files** (Vitest + Testing Library) covering motion logic, section content, accessibility affordances and UI primitives |
 | **Type safety** | TypeScript end to end, with ESLint 9 and the React Hooks / React Refresh rule sets |
 
 ---
@@ -198,7 +198,7 @@ learning, computer vision and deep learning, alongside iOS, Android and UI/UX de
 | **Frontend &amp; Backend** | Angular, React.js, Next.js, Node.js, Express.js, Spring Boot, FastAPI, REST APIs |
 | **Mobile Development** | Flutter, Kotlin, Swift, Jetpack Compose, SwiftUI |
 | **Databases &amp; Security** | PostgreSQL, MySQL, SQLite, JWT Authentication, Role-Based Access Control (RBAC) |
-| **AI &amp; Software Engineering** | AI Integration, MVC/MVVM, WebSockets, Git |
+| **AI &amp; Machine Learning** | Machine Learning, Deep Learning, Generative AI, ANN, CNN, RNN, LSTM, GRU, Computer Vision, AI for Mobile Systems |
 
 ---
 

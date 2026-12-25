@@ -21,7 +21,7 @@ export const SUMMARY = "I've built software for a national utility, an insurer a
 
 /**
  * The phone's highlight chips (6 at most): the owner's five headline skills, plus AI
- * Integration from the CV's Skills (the Google Gemini API work in the STEG and Fight Zone entries).
+ * Integration from the CV (the Google Gemini API work in the STEG and Fight Zone entries).
  * Flutter and everything else is on the phone's Stack view and in the Skills section.
  */
 export const HIGHLIGHTS = ["React", "Angular", "Swift", "Kotlin", "Python", "AI Integration"] as const;
@@ -29,11 +29,39 @@ export const HIGHLIGHTS = ["React", "Angular", "Swift", "Kotlin", "Python", "AI 
 /** The Stack view's pinned strip (owner, 2026-12-06): the headline's five skills and Flutter. */
 export const STACK_PINNED = ["React", "Angular", "Swift", "Kotlin", "Python", "Flutter"] as const;
 
+export type SkillCluster = { title: string; skills: string[] };
+export type SkillGroup = {
+  id: string;
+  title: string;
+  intro: string;
+  /** Every skill in the group, in order (the phone's Stack view lists these) */
+  skills: string[];
+  /** Sub-headings for a group too varied for one list; together they hold exactly `skills` */
+  clusters?: SkillCluster[];
+};
+
+/** Added by the owner (2026-12-25), in place of the CV's "AI & Software Engineering" group. */
+const aiClusters: SkillCluster[] = [
+  { title: "Core Disciplines", skills: ["Machine Learning", "Deep Learning", "Generative AI"] },
+  {
+    title: "Neural Network Architectures",
+    skills: [
+      "Artificial Neural Networks (ANN)",
+      "Convolutional Neural Networks (CNN)",
+      "Recurrent Neural Networks (RNN)",
+      "Long Short-Term Memory (LSTM)",
+      "Gated Recurrent Units (GRU)",
+    ],
+  },
+  { title: "Applications & Specializations", skills: ["Computer Vision", "AI for Mobile Systems"] },
+];
+
 /**
- * CV "Skills", verbatim: group names, skill names and order. No proficiency levels: the CV gives none.
+ * CV "Skills", verbatim (first four groups); then AI & Machine Learning, from the owner.
+ * No proficiency levels: the CV gives none.
  * `intro` says where the skills were used (Skills section only); each one is backed by a project on the page.
  */
-export const skillGroups = [
+export const skillGroups: SkillGroup[] = [
   {
     id: "languages",
     title: "Programming Languages",
@@ -59,10 +87,11 @@ export const skillGroups = [
     skills: ["PostgreSQL", "MySQL", "SQLite", "JWT Authentication", "Role-Based Access Control (RBAC)"],
   },
   {
-    id: "ai-se",
-    title: "AI & Software Engineering",
-    intro: "I connect AI models to product features, and keep the code around them structured, versioned and easy to change.",
-    skills: ["AI Integration", "MVC/MVVM", "WebSockets", "Git"],
+    id: "ai-ml",
+    title: "AI & Machine Learning",
+    intro: "I've studied these at ESPRIT and in NVIDIA workshops, and applied machine learning to candidate matching in HireUp.",
+    skills: aiClusters.flatMap((c) => c.skills),
+    clusters: aiClusters,
   },
 ];
 
