@@ -22,9 +22,9 @@ import {
   type Drive,
 } from "@/lib/hero-assembly";
 
-// Source: CV header (AUDIT.md §9, row 1)
+// Sources: CV header and summary (AUDIT.md §9, row 1)
 import { EMAIL, GITHUB, LINKEDIN } from "@/data/profile";
-const IDENTITY = "AI & Software Engineer";
+const IDENTITY = "I build for web, mobile and AI";
 
 /** Phone screen entrance stagger (s): within the 60–90ms the brief allows. */
 const PHONE_STAGGER = 0.075;
@@ -246,8 +246,8 @@ export function Hero() {
           </span>
         </p>
         <p data-hero-in className="hero-lede max-w-xl text-foreground">
-          Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered
-          features.
+          I'm an AI & Software Engineer finishing my degree at ESPRIT. I work from database to screen, with AI where it
+          saves time.
         </p>
 
         <div data-hero-in className="hero-actions flex">
@@ -312,7 +312,7 @@ export function Hero() {
       <button
         onClick={() => scrollToTarget("#about")}
         className="hero-scroll-cue absolute hidden rounded-full bg-muted/60 p-3 transition-colors hover:bg-muted lg:block"
-        aria-label="Scroll to about section"
+        aria-label="Scroll to the About section"
       >
         <ArrowDown className="h-5 w-5 text-foreground" />
       </button>

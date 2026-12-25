@@ -2,11 +2,11 @@ import { useRef } from "react";
 import { useReveal } from "@/hooks/useReveal";
 import { SectionHeading } from "@/components/SectionHeading";
 
-// Source: CV "Languages", verbatim (AUDIT.md §9, row 7). Labels only: no bars, dots or numeric levels.
+// Source: CV "Languages" (AUDIT.md §9, row 7). Labels only: no bars, dots or numeric levels.
 const languages = [
-  { name: "English", level: "Professional Working Proficiency (B2)" },
-  { name: "French", level: "Professional Working Proficiency (B2)" },
-  { name: "Arabic", level: "Native" },
+  { name: "English", level: "Professional working proficiency (B2)" },
+  { name: "French", level: "Professional working proficiency (B2)" },
+  { name: "Arabic", level: "Native language" },
 ];
 
 export function Languages() {
@@ -18,7 +18,7 @@ export function Languages() {
       <div className="container mx-auto">
         <SectionHeading id="languages-title">Languages</SectionHeading>
 
-        {/* Each row reads as one phrase, "English: Professional Working Proficiency (B2)" */}
+        {/* Each row reads as one phrase, "English: Professional working proficiency (B2)" */}
         <ul data-reveal-group>
           {languages.map((l) => (
             <li

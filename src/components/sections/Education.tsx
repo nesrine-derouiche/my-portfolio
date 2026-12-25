@@ -11,9 +11,9 @@ const education = {
   dates: "Sep 2022 – Present",
   location: "Ariana, Tunisia",
   url: "https://www.esprit.tn",
-  // Terms supplied by the owner (not in the CV's coursework list); to be confirmed against ESPRIT courses.
+  // AI and mobile terms supplied by the owner (not in the CV's coursework list); to be confirmed against ESPRIT courses.
   description:
-    "I trained in full-stack and mobile engineering with an artificial intelligence focus: machine learning, deep learning, computer vision, ANN, CNN and RNN, plus iOS, Android and UI/UX design.",
+    "I'm training in full-stack and mobile engineering, with a focus on artificial intelligence. I've studied machine learning, computer vision and deep learning, including convolutional and recurrent neural networks, alongside iOS, Android and UI/UX design.",
   coursework: [
     "Software Engineering",
     "Software Architecture",

@@ -729,6 +729,25 @@ blush? (2) Pin on desktop (as built), or move the layers without pinning?
 - **Back-to-top over cards (mobile):** fixed in `Back-to-top: clear project cards on mobile`. It now shows only past the hero while scrolling up or at the footer.
 - **Nav jump overshoot / skipped keyboard content:** fixed in the Navigation and Reveal commits.
 
+## Content rewrite, whole site (2026-12-25)
+
+All copy was rewritten in the first person at the owner's request. Sources for claims that are new or changed:
+
+| Claim | Source |
+|---|---|
+| Fight Zone "co-developed"; frontend, event calendar, automated emails, daily Gemini message | fight-zone README (two co-lead developers, areas listed per person) |
+| Farmy "built as a team"; frontend; AI classification | Farmy README (Frontend Developer); CV (classification) |
+| HireUp: AI matching, chatbot, voice recognition | HireUp README, her listed areas |
+| eco.net: forum management | econet README |
+| Tunisie Telecom E-Shop: co-developed in 2023, since rebuilt; simulated payments | tunisie-telecom-eshop README |
+| STEG verification: text extraction, type and name checks, confidence score, HR decides | STEG internship report. The report does not attribute verification to Gemini, so the copy does not either |
+| STEG platform "designed to replace" paper files | STEG report: a demonstration, not yet deployed, so no adoption is claimed |
+
+Replaced owner-supplied line: the phone headline "AI & Mobile Developer | React, Angular, Swift, Kotlin & Python" is now
+"AI & Software Engineer | Full-Stack, Mobile & Applied AI", because the brief asks for a broader position than mobile.
+
+To confirm with the owner: the personal statements in About ("I like AI that prepares the work and lets a person approve it").
+
 ## Phase 4: verification (2026-12-01, branch feat/motion-enhancement, not merged)
 
 All measurements on the production build (`vite build` + `vite preview`), headless Chromium, Lighthouse 12,

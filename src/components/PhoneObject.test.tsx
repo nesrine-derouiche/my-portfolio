@@ -117,10 +117,10 @@ describe("PhoneObject swipe", () => {
 describe("PhoneObject content", () => {
   beforeEach(() => mockMedia({ fine: true, reduce: true }));
 
-  it("shows the owner's headline, the availability line and the CV summary", () => {
+  it("shows the role line and the availability line", () => {
     render(<PhoneObject />);
     expect(screen.getByText(HEADLINE)).toBeInTheDocument();
-    expect(HEADLINE).toBe("AI & Mobile Developer | React, Angular, Swift, Kotlin & Python");
+    expect(HEADLINE).toBe("AI & Software Engineer | Full-Stack, Mobile & Applied AI");
     expect(screen.getByText(AVAILABILITY)).toBeInTheDocument();
     expect(AVAILABILITY).toBe("Open to international relocation · Available January 2027");
   });

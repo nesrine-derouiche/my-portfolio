@@ -8,10 +8,8 @@ import { LOCATION, PHONE } from "@/data/profile";
 
 // Source: CV header only (AUDIT.md §9, row 10). No other contact methods.
 const EMAIL = "nesrine.derouiche15@gmail.com";
-const AVAILABILITY = [
-  "Open to International Relocation",
-  "Seeking a six-month Final-Year Project internship starting January 2027.",
-];
+const INTRO =
+  "I'm looking for a six-month Final-Year Project internship starting January 2027, in Tunisia or abroad. If your team is building a web, mobile or AI product, I'd be glad to hear about it.";
 const EXTERNAL = [
   { label: "LinkedIn", text: "linkedin.com/in/nesrine-derouiche", href: "https://www.linkedin.com/in/nesrine-derouiche/" },
   { label: "GitHub", text: "github.com/nesrine-derouiche", href: "https://github.com/nesrine-derouiche" },
@@ -34,17 +32,15 @@ export function Contact() {
       className="contact-band section-padding bg-primary text-[hsl(0_10%_10%)]"
     >
       <div className="container mx-auto">
-        <SectionHeading id="contact-title">Contact</SectionHeading>
+        <SectionHeading id="contact-title">Let's talk about January 2027</SectionHeading>
 
-        {/* Intro = the CV availability statement, with the Hero's pulse (motion-safe only) */}
+        {/* Intro = the CV availability statement, in the first person, with the Hero's pulse (motion-safe only) */}
         <p data-reveal className="flex max-w-3xl items-start gap-3 text-2xl leading-snug">
           <span className="relative mt-2.5 flex h-3 w-3 flex-none" aria-hidden="true">
             <span className="absolute inline-flex h-full w-full rounded-full bg-[hsl(0_10%_10%)] opacity-50 motion-safe:animate-ping" />
             <span className="relative inline-flex h-3 w-3 rounded-full bg-[hsl(0_10%_10%)]" />
           </span>
-          <span>
-            {AVAILABILITY[0]}. {AVAILABILITY[1]}
-          </span>
+          <span>{INTRO}</span>
         </p>
 
         {/* Oversized headline: the address itself, as a real mailto: link (works without the copy script) */}

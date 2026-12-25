@@ -54,7 +54,7 @@ describe("Certifications inventory", () => {
 
   it("keeps the award without an image, and marks the French titles", () => {
     const { container } = render(<Certifications />);
-    const award = within(container).getByText("2nd Place - Best Video Game Design").closest("li")!;
+    const award = within(container).getByText("2nd Place – Best Video Game Design").closest("li")!;
     expect(award.textContent).toContain("Competition 2023");
     expect(award.querySelector("img")).toBeNull();
     const fr = [...container.querySelectorAll(".cert-card__title[lang='fr']")].map((e) => e.textContent);

@@ -1,6 +1,6 @@
 /**
  * Profile facts shared by the hero phone and the page sections. Sources: the CV
- * (Nesrine-Derouiche-Resume.md, AUDIT.md §9) and one owner-supplied headline.
+ * (Nesrine-Derouiche-Resume.md, AUDIT.md §9) and the owner's project records (HANDOFF.md).
  */
 
 import { featured } from "./projects";
@@ -13,17 +13,14 @@ export const PHONE = { display: "+216 54 033 861", href: "tel:+21654033861" };
 export const LOCATION = "Tunis, Tunisia";
 export const AVAILABILITY = "Open to international relocation · Available January 2027";
 
-/**
- * Supplied by the owner, read by her from her LinkedIn header (LinkedIn itself could not be read).
- * Used only on the hero phone's top bar.
- */
-export const HEADLINE = "AI & Mobile Developer | React, Angular, Swift, Kotlin & Python";
+/** Role line on the hero phone: the site's title plus the CV header's three areas. */
+export const HEADLINE = "AI & Software Engineer | Full-Stack, Mobile & Applied AI";
 
-/** Same sentence as the hero lede (CV Summary). */
-export const SUMMARY = "Final-year Computer Engineering student building full-stack web and mobile applications with AI-powered features.";
+/** Hero phone only: who the work was for (STEG, STAR Assurances, Fight Zone). The hero lede says who I am. */
+export const SUMMARY = "I've built software for a national utility, an insurer and a boxing coach: internship management, sales challenges and event booking.";
 
 /**
- * The phone's highlight chips (6 at most): the five skills named in the owner's headline, plus AI
+ * The phone's highlight chips (6 at most): the owner's five headline skills, plus AI
  * Integration from the CV's Skills (the Google Gemini API work in the STEG and Fight Zone entries).
  * Flutter and everything else is on the phone's Stack view and in the Skills section.
  */
@@ -32,21 +29,41 @@ export const HIGHLIGHTS = ["React", "Angular", "Swift", "Kotlin", "Python", "AI 
 /** The Stack view's pinned strip (owner, 2026-12-06): the headline's five skills and Flutter. */
 export const STACK_PINNED = ["React", "Angular", "Swift", "Kotlin", "Python", "Flutter"] as const;
 
-/** CV "Skills", verbatim: group names, skill names and order. No proficiency levels: the CV gives none. */
+/**
+ * CV "Skills", verbatim: group names, skill names and order. No proficiency levels: the CV gives none.
+ * `intro` says where the skills were used (Skills section only); each one is backed by a project on the page.
+ */
 export const skillGroups = [
-  { id: "languages", title: "Programming Languages", skills: ["JavaScript", "TypeScript", "Python", "Dart", "Java", "PHP", "C/C++"] },
+  {
+    id: "languages",
+    title: "Programming Languages",
+    intro: "I choose the language to suit the job: TypeScript for the web, Dart for Flutter, Python for AI services.",
+    skills: ["JavaScript", "TypeScript", "Python", "Dart", "Java", "PHP", "C/C++"],
+  },
   {
     id: "frontend-backend",
     title: "Frontend & Backend",
+    intro: "I build web interfaces and the REST APIs behind them, so I can follow a feature through the whole stack.",
     skills: ["Angular", "React.js", "Next.js", "Node.js", "Express.js", "Spring Boot", "FastAPI", "REST APIs"],
   },
-  { id: "mobile", title: "Mobile Development", skills: ["Flutter", "Kotlin", "Swift", "Jetpack Compose", "SwiftUI"] },
+  {
+    id: "mobile",
+    title: "Mobile Development",
+    intro: "I develop cross-platform apps with Flutter, and native ones with Jetpack Compose on Android and SwiftUI on iOS.",
+    skills: ["Flutter", "Kotlin", "Swift", "Jetpack Compose", "SwiftUI"],
+  },
   {
     id: "databases-security",
     title: "Databases & Security",
+    intro: "I work with relational data and control who can reach it, through token-based authentication and role checks.",
     skills: ["PostgreSQL", "MySQL", "SQLite", "JWT Authentication", "Role-Based Access Control (RBAC)"],
   },
-  { id: "ai-se", title: "AI & Software Engineering", skills: ["AI Integration", "MVC/MVVM", "WebSocket", "Git"] },
+  {
+    id: "ai-se",
+    title: "AI & Software Engineering",
+    intro: "I connect AI models to product features, and keep the code around them structured, versioned and easy to change.",
+    skills: ["AI Integration", "MVC/MVVM", "WebSockets", "Git"],
+  },
 ];
 
 /** The featured projects (Fight Zone, Farmy, AnOps), worded exactly as the Projects section shows them. */

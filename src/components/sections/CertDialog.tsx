@@ -74,7 +74,7 @@ export function CertDialog({ index, onIndex, onClose, returnFocus }: Props) {
                   <img src={c.image.src} width={c.image.width} height={c.image.height} alt={c.image.alt} decoding="async" />
                 </picture>
               ) : (
-                <p className="cert-dialog__noimage">No certificate image</p>
+                <p className="cert-dialog__noimage">Certificate image not available</p>
               )}
             </div>
             <div className="cert-dialog__body">

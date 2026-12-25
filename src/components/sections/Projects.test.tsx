@@ -69,19 +69,22 @@ describe("Featured projects", () => {
     expect(fz.textContent).toContain("Jul 2026 – Aug 2026");
     expect(fz.textContent).toContain("Google Gemini API");
     expect(fz.textContent).toContain("Freelance client project"); // owner, 2026-12-04
+    // two developers, and a team: shared work is never presented as solo work
+    expect(fz.textContent).toContain("co-developed");
+    expect(farmy.textContent).toContain("built as a team");
     expect(farmy.textContent).toContain("Feb 2026 – Jun 2026");
     expect(farmy.textContent).toContain("Hedera");
     cases(container).forEach((c, i) => expect(c.dataset.steps).toBe(String(featured[i].stages.length)));
     // AnOps: README (platform, her areas) and the owner's list of the parts she built (2026-12-04)
     expect(anops.textContent).toContain("Oct 2026 – Nov 2026");
-    expect(anops.textContent).toContain("Multi-tenant, AI-native business platform");
+    expect(anops.textContent).toContain("multi-tenant, AI-native platform");
     for (const part of [
       "I owned Marketing & Branding, Subscriptions and Project Documentation",
       "AI email templates tailored to each company",
       "AI logo generation",
-      "Telegram integration",
-      "Facebook publishing where AI writes and posts content",
-      "My modules connect fully to the AI Command Center",
+      "a Telegram integration",
+      "Facebook publishing with AI-written posts",
+      "My modules also connect to the AI Command Center",
     ])
       expect(anops.textContent).toContain(part);
     // her own voice; the AI work is hers, not credited away

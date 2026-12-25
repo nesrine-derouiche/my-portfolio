@@ -10,7 +10,7 @@ beforeAll(() => {
 });
 
 const DESC =
-  "I trained in full-stack and mobile engineering with an artificial intelligence focus: machine learning, deep learning, computer vision, ANN, CNN and RNN, plus iOS, Android and UI/UX design.";
+  "I'm training in full-stack and mobile engineering, with a focus on artificial intelligence. I've studied machine learning, computer vision and deep learning, including convolutional and recurrent neural networks, alongside iOS, Android and UI/UX design.";
 const DESC_LETTERS = DESC.replace(/ /g, "").length;
 
 const COURSEWORK = [

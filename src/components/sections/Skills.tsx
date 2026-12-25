@@ -90,7 +90,7 @@ export function Skills() {
     <section ref={root} id="skills" className="section-padding skills">
       <div className="container mx-auto" data-skills-pin>
         <div className="skills-head">
-          <SectionHeading>Skills</SectionHeading>
+          <SectionHeading>What I build with</SectionHeading>
           <p className="skills-progress" aria-hidden="true">
             <span data-skills-count>01</span> / {String(skillGroups.length).padStart(2, "0")}
           </p>
@@ -111,6 +111,7 @@ export function Skills() {
                 <h3 id={`skills-${group.id}`} className="skill-layer-title" data-layer-title>
                   {group.title}
                 </h3>
+                <p className="mb-6 max-w-xl text-base leading-relaxed md:text-lg">{group.intro}</p>
                 <ul className="skill-chips">
                   {group.skills.map((skill) => (
                     <li key={skill} data-chip className="skill-chip">

@@ -3,7 +3,7 @@ import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger, STAGGER } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
 
-// Source: CV "Experience", verbatim (AUDIT.md §9, row 3). Stack = technologies the CV names for that role.
+// Sources: CV "Experience" (AUDIT.md §9, row 3) and, for STEG, the internship report (HANDOFF.md). Stack = technologies the CV names for that role.
 const experiences = [
   {
     id: "steg",
@@ -12,8 +12,9 @@ const experiences = [
     dates: "Jul 2026 – Aug 2026",
     location: "Tunis, Tunisia",
     bullets: [
-      "Contributed to the development of a full-stack internship management platform using Angular, Flutter, Node.js, Express.js, PostgreSQL, and Python/FastAPI to support application submission and administrative tracking workflows.",
-      "Implemented AI-enabled administrative features, including document verification and an administrative assistant powered by the Google Gemini API, supporting workflow automation and intelligent information processing.",
+      "I contributed to a full-stack platform designed to replace the paper files, spreadsheets and emails behind STEG's internships. Its Angular web apps and Flutter app share one Node.js/Express.js API and a PostgreSQL database.",
+      "I implemented document verification in a separate Python/FastAPI service. It extracts the text of each file, checks the document type and the candidate's name, and returns a confidence score. HR makes the final decision.",
+      "I integrated the Google Gemini API into an assistant that helps administrative staff process information and automate routine steps.",
     ],
     stack: ["Angular", "Flutter", "Node.js", "Express.js", "PostgreSQL", "Python", "FastAPI", "Google Gemini API"],
   },
@@ -25,10 +26,11 @@ const experiences = [
     dates: "Jul 2025 – Aug 2025", // owner, 2026-12-04 (the CV says Jun – Jul 2025)
     location: "La Goulette, Tunis, Tunisia",
     bullets: [
-      "Developed a sales challenge management module using Flutter, Node.js, and Express.js, integrating RESTful APIs, JWT-based authentication, and role-based access control (RBAC).",
-      "Implemented real-time performance tracking and leaderboard functionality using WebSocket-based communication to support sales challenge monitoring.",
+      "I developed a module for running sales challenges, with a Flutter app that communicates with a Node.js/Express.js backend through RESTful services.",
+      "I secured those services with JWT authentication and role-based access control (RBAC), so each user's role determines what they can see and do.",
+      "I added live performance tracking and a leaderboard over WebSockets, so participants can follow a challenge as it unfolds.",
     ],
-    stack: ["Flutter", "Node.js", "Express.js", "REST APIs", "JWT", "RBAC", "WebSocket"],
+    stack: ["Flutter", "Node.js", "Express.js", "REST APIs", "JWT", "RBAC", "WebSockets"],
   },
   {
     id: "tt",
@@ -38,7 +40,8 @@ const experiences = [
     dates: "Jul 2023",
     location: "El Ghazala Technopark, Ariana, Tunisia",
     bullets: [
-      "Developed a React.js e-commerce application featuring product catalog management, interactive user interfaces, and frontend–backend integration to support product browsing and navigation.",
+      "I developed a React.js e-commerce application, from product catalog management to the pages customers browse.",
+      "I connected the interface to its backend, so product data reaches the browsing and navigation screens.",
     ],
     stack: ["React.js"],
   },
@@ -86,7 +89,7 @@ export function Experience() {
   return (
     <section ref={root} id="experience" className="section-padding bg-section-alt">
       <div className="container mx-auto">
-        <SectionHeading>Experience</SectionHeading>
+        <SectionHeading>Where I've worked</SectionHeading>
 
         <ol data-timeline className="relative">
           {/* Track + scroll-drawn fill: left rail on mobile, centre on desktop */}

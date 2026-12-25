@@ -4,27 +4,27 @@ import { useGsap } from "@/hooks/useGsap";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { SectionHeading } from "@/components/SectionHeading";
 
-// Source: CV summary, experience and projects (AUDIT.md §9, row 2). Each term's evidence is a CV fact.
+// Sources: CV summary, experience and projects (AUDIT.md §9, row 2), the STEG report and the project READMEs (HANDOFF.md).
 const evidence = [
   {
     id: "fullstack",
     title: "Full-stack web & mobile",
-    detail: "STEG internship management platform (Angular, Flutter, Node.js), Fight Zone (Next.js), Farmy (Flutter, Node.js).",
+    detail: "Angular and Flutter clients on one Node.js API at STEG, a Next.js platform for Fight Zone, and a Flutter app for Farmy.",
   },
   {
     id: "ai",
     title: "AI integration",
-    detail: "Google Gemini API at STEG and in Fight Zone; AI-powered product ranking in Farmy.",
+    detail: "Document verification and a Gemini-powered assistant at STEG, personal daily messages in Fight Zone, and product ranking in Farmy.",
   },
   {
     id: "realtime",
     title: "Real-time systems",
-    detail: "WebSocket live leaderboard at STAR Assurances; Socket.IO in Farmy; real-time notifications in Fight Zone.",
+    detail: "A live sales leaderboard over WebSockets at STAR Assurances, and real-time notifications in Fight Zone.",
   },
   {
     id: "automation",
     title: "Workflow automation",
-    detail: "AI document verification and an administrative assistant for STEG's internship workflows.",
+    detail: "A single tracked process, designed to replace paper files at STEG, and automated event emails in Fight Zone.",
   },
 ];
 
@@ -98,30 +98,36 @@ export function About() {
   return (
     <section ref={root} id="about" className="section-padding relative z-10 bg-section-alt">
       <div className="container mx-auto">
-        <SectionHeading>About</SectionHeading>
+        <SectionHeading>How I work</SectionHeading>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-x-8">
           <p data-about-statement data-term-host className="text-display-md font-display lg:col-span-9">
-            I'm a final-year Computer Engineering student specializing in Computer and Mobile Systems. I build{" "}
-            <Term id="fullstack">full-stack web and mobile applications</Term> and integrate{" "}
-            <Term id="ai">AI-powered features</Term> into them.
+            I build <Term id="fullstack">full-stack web and mobile applications</Term>, and I pay attention to what
+            connects the layers: the data model, the API, the permissions and the screen someone finally uses.
           </p>
           <div data-reveal-group className="space-y-5 text-lg leading-relaxed text-foreground lg:col-span-6 lg:col-start-4">
             <p data-term-host>
-              My experience spans frontend and backend development, RESTful APIs, relational databases,
-              authentication and authorization, <Term id="realtime">real-time communication</Term> and{" "}
-              <Term id="automation">workflow automation</Term>.
+              I approach <Term id="ai">AI integration</Term> the same way. The document verification I worked on at
+              STEG reads a file, scores it and points out problems, then leaves the decision to HR. I like AI that
+              prepares the work and lets a person approve it.
             </p>
             <p>
-              I'm looking for a <strong className="font-semibold">six-month Final-Year Project internship</strong>{" "}
-              starting <strong className="font-semibold">January 2027</strong>, and I'm open to international
-              relocation.
+              I'm completing my engineering degree at ESPRIT, where I specialize in Computer and Mobile Systems. Three
+              internships and a freelance project have taken me through access control,{" "}
+              <Term id="realtime">real-time communication</Term> and{" "}
+              <Term id="automation">workflow automation</Term>. I also study distributed ledgers, and have completed the
+              Hedera developer course.
+            </p>
+            <p>
+              Next, I want to join a team where I can keep working across the stack. I'm looking for a{" "}
+              <strong className="font-semibold">six-month Final-Year Project internship</strong> starting{" "}
+              <strong className="font-semibold">January 2027</strong>, and I'm open to relocating internationally.
             </p>
           </div>
         </div>
 
         {/* Where each highlighted term comes from: always visible, so nothing depends on hover */}
-        <ul data-reveal-group className="mt-20 md:mt-28" aria-label="Where I've applied this">
+        <ul data-reveal-group className="mt-20 md:mt-28" aria-label="Where I've applied these skills">
           {evidence.map((row) => (
             <li
               key={row.id}

@@ -95,7 +95,7 @@ export function Projects() {
   return (
     <section ref={root} id="projects" className="section-padding">
       <div className="container mx-auto">
-        <SectionHeading>Projects</SectionHeading>
+        <SectionHeading>What I've built</SectionHeading>
 
         <div className="space-y-24 lg:space-y-0">
           {featured.map((p, i) => {
@@ -162,7 +162,7 @@ export function Projects() {
         {/* Secondary work: lighter, compact, after the CV-based case studies */}
         <div className="mt-28 md:mt-36">
           <h3 className="font-display text-display-md">More work</h3>
-          <p className="mt-3 max-w-2xl text-lg text-foreground">Internships and team projects, newest first, each with its code on GitHub.</p>
+          <p className="mt-3 max-w-2xl text-lg text-foreground">From internships and team projects, newest first, with the code on GitHub.</p>
 
           <WorkIndex items={secondary} />
         </div>

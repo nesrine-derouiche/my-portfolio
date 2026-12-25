@@ -75,7 +75,7 @@ describe("More work index rows", () => {
     const ttStack = [...within(tt).getByRole("list", { name: "Tunisie Telecom E-Shop technologies" }).children].map((li) => li.textContent);
     expect(ttStack).toEqual(expect.arrayContaining(["React 19", "Vite 8", "Express 5", "SQLite"]));
     expect(ttStack).not.toContain("React.js");
-    expect(tt.textContent).toContain("Built on React 19, Vite 8 and Express 5");
+    expect(tt.textContent).toContain("rebuilt on React 19, Vite 8 and Express 5");
   });
 });
 

@@ -139,7 +139,7 @@ export const certifications: Certification[] = [
     date: "1 Oct 2025",
     dateTime: "2025-10-01",
     description:
-      "Multi-module Python 3 programs, modelling real-life problems with object-oriented programming, and Python in everyday applications, including IoT. Prepares for the PCAP – Certified Associate in Python Programming exam.",
+      "Multi-module Python 3 programs, modeling real-life problems with object-oriented programming, and Python in everyday applications, including IoT. Prepares for the PCAP – Certified Associate in Python Programming exam.",
     image: img("python-essentials2-certif.jpeg", 1925, 1487,
       "Cisco Networking Academy and Python Institute Statement of Achievement for Nesrine Derouiche, Python Essentials 2, listing the topics studied, with a Verified badge, a QR code and the signature of Lynn Bloomer, Director, Cisco Networking Academy."),
   },
@@ -176,7 +176,7 @@ export const certifications: Certification[] = [
     issuer: "ESPRIT",
     date: "12 Jun 2024",
     dateTime: "2024-06-12",
-    description: "Certificate of participation in the 11th edition of ESPRIT's Bal des Projets.",
+    description: "I took part in the 11th edition of ESPRIT's Bal des Projets.",
     image: img("Certificate-of-bal-CDIO-2024.jpeg", 1930, 1365,
       "ESPRIT certificate of participation, in French, awarded to Nesrine Derouiche for the 11th edition of the Bal des Projets 2024, signed by the Direction des études, with red and grey corner shapes."),
   },
@@ -187,17 +187,17 @@ export const certifications: Certification[] = [
     issuer: "ESPRIT",
     date: "28 Jul 2023",
     dateTime: "2023-07-28",
-    description: "Certificate of participation in the 10th edition of ESPRIT's Bal des Projets.",
+    description: "I took part in the 10th edition of ESPRIT's Bal des Projets.",
     image: img("Certificate-of-bal-CDIO-2023.jpeg", 1928, 1335,
       "ESPRIT certificate of participation, in French, awarded to Nesrine Derouiche for the 10th edition of the Bal des Projets 2023, signed by the Direction des études, with red and grey corner shapes."),
   },
   {
     // No image in the folder: text kept as it was on the site (open question in HANDOFF.md)
     id: "video-game-design-2023",
-    title: "2nd Place - Best Video Game Design",
+    title: "2nd Place – Best Video Game Design",
     issuer: "Competition 2023",
     date: "2023",
     dateTime: "2023",
-    description: "Second place in the Best Video Game Design category of a 2023 competition.",
+    description: "I won second place in the Best Video Game Design category of a 2023 competition.",
   },
 ];

@@ -34,10 +34,10 @@ describe("Skills layers", () => {
     });
   });
 
-  it("keeps Skills as the h2, each layer a labelled region with an h3 and a plain list", () => {
+  it("keeps the section title as the h2, each layer a labelled region with an h3 and a plain list", () => {
     mockMedia({ fine: false, reduce: true });
     const { container, getByRole, getAllByRole } = render(<Skills />);
-    expect(getByRole("heading", { level: 2 }).textContent).toContain("Skills");
+    expect(getByRole("heading", { level: 2 }).textContent).toContain("What I build with");
     const regions = getAllByRole("region");
     expect(regions).toHaveLength(5);
     regions.forEach((r) => {

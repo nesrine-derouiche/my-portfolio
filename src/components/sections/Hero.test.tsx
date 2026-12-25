@@ -127,7 +127,7 @@ describe("Hero under reduced motion", () => {
       expect(el.style.opacity).toBe("");
     });
     document.querySelectorAll<HTMLElement>("[data-identity-word]").forEach((w) => expect(w.style.transform).toBe(""));
-    expect(document.querySelector("[data-hero-identity] .sr-only")!.textContent).toBe("AI & Software Engineer");
+    expect(document.querySelector("[data-hero-identity] .sr-only")!.textContent).toBe("I build for web, mobile and AI");
   });
 });
 
@@ -156,11 +156,11 @@ describe("Hero identity line", () => {
     const line = document.querySelector<HTMLElement>("[data-hero-identity]")!;
     const spoken = line.cloneNode(true) as HTMLElement;
     spoken.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove());
-    expect(spoken.textContent).toBe("AI & Software Engineer");
-    expect(line.querySelectorAll("[data-identity-word]")).toHaveLength(4);
+    expect(spoken.textContent).toBe("I build for web, mobile and AI");
+    expect(line.querySelectorAll("[data-identity-word]")).toHaveLength(7);
     expect(line.querySelector("[data-identity-word]")!.closest("[aria-hidden='true']")).not.toBeNull();
     // Mid-assembly the words are below their masks, yet the spoken string is unchanged.
-    expect(heroText()).toMatch(/Nesrine Derouiche ?AI & Software Engineer ?Final-year/);
+    expect(heroText()).toMatch(/Nesrine Derouiche ?I build for web, mobile and AI ?I'm an AI & Software Engineer/);
   });
 });
 
@@ -194,7 +194,7 @@ describe("Hero assembly accessibility", () => {
     render(<Hero />);
     const first = heroText();
     expect(first).toMatch(
-      /^Open to international relocation · Available January 2027 ?Nesrine Derouiche ?AI & Software Engineer.*Final-year Computer Engineering student.*View my work ?GitHub ?LinkedIn ?nesrine\.derouiche15@gmail\.com ?Copy email address/,
+      /^Open to international relocation · Available January 2027 ?Nesrine Derouiche ?I build for web, mobile and AI.*finishing my degree at ESPRIT.*View my work ?GitHub ?LinkedIn ?nesrine\.derouiche15@gmail\.com ?Copy email address/,
     );
     await flush();
     expect(heroText()).toBe(first);
