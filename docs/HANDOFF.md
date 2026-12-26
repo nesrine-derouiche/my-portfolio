@@ -758,6 +758,17 @@ To confirm with the owner: the personal statements in About ("I like AI that pre
 - **Fixed on the way**: skill chips stayed 12px low after their entrance, because their CSS hover transition and GSAP
   shared `transform`. Hover now uses `translate`.
 
+## Search and social metadata (2026-12-26)
+
+- **Strategy:** one public page, so static tags in the HTML at build time; no SSR and no client-side head library.
+  Source `src/data/seo.ts`, written in by `vite-seo-plugin.ts`, which also emits `robots.txt`, `sitemap.xml`, `404.html`.
+- **Adding a route:** add it to `ROUTES` and give it its own HTML file and tags; client-side tags don't reach link previews.
+- **404s:** `_redirects` (`/* /index.html 200`) was removed. It answered every unknown URL, `/sitemap.xml` included, with
+  the home page and a 200. `404.html` is the app shell with `noindex`; React Router shows the NotFound page.
+- **Claims:** title and role from the site; description from the About section (degree) and `SUMMARY` in `profile.ts`
+  (utility, insurer, coach). JSON-LD leaves out email and phone. No `twitter:site` (see the open item on the handle).
+- **Card:** `public/assets/nesrine-derouiche-og.jpg` from `scripts/og-image.html`; replaces the 800x420 page screenshot.
+
 ## Phase 4: verification (2026-12-01, branch feat/motion-enhancement, not merged)
 
 All measurements on the production build (`vite build` + `vite preview`), headless Chromium, Lighthouse 12,

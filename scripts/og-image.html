@@ -1,0 +1,58 @@
+<!doctype html>
+<!--
+  Source of the social sharing card, public/assets/nesrine-derouiche-og.jpg (1200x630).
+  The site's Skills layers run from the database to the screen: the hero phone.
+  To rebuild it: screenshot this page at 1200x630 with the fonts loaded, then
+    cjpeg -quality 90 -sample 1x1 -optimize -progressive -outfile public/assets/nesrine-derouiche-og.jpg card.ppm
+  Colours are the light theme's in src/styles/tokens.css. If the card changes, rename the file:
+  social networks cache images by URL.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Social card</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&display=block" />
+    <style>
+      * { margin: 0; box-sizing: border-box; }
+      body {
+        width: 1200px; height: 630px; overflow: hidden; display: flex;
+        background: hsl(0 33% 92%); color: hsl(0 10% 15%);
+        font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased;
+      }
+      .copy { width: 640px; padding: 56px 0 60px 64px; display: flex; flex-direction: column; }
+      .logo { width: 76px; height: 76px; margin: -12px 0 0 -10px; object-fit: contain; }
+      h1 {
+        margin-top: auto; font: 400 138px/0.92 Fraunces, serif; letter-spacing: -0.045em;
+        font-variation-settings: "opsz" 144; margin-left: -5px;
+      }
+      .role { margin-top: 32px; font-size: 40px; font-weight: 600; letter-spacing: -0.02em; }
+      .line { margin-top: 12px; font: 400 33px/1.25 Fraunces, serif; letter-spacing: -0.01em; color: hsl(5 65% 42%); }
+      .layer { width: 54px; padding-top: 40px; display: flex; justify-content: center; }
+      .layer span { writing-mode: vertical-rl; transform: rotate(180deg); align-self: flex-start; font: 400 25px/1 Fraunces, serif; }
+      .screen { flex: 1; position: relative; background: hsl(5 65% 57%); }
+      .phone {
+        position: absolute; left: 50%; top: 64px; width: 276px; height: 620px; margin-left: -138px;
+        border: 9px solid hsl(0 10% 9%); border-radius: 48px; overflow: hidden;
+      }
+      .phone img { position: absolute; width: 440px; left: -92px; top: 0; }
+      .phone::after {
+        content: ""; position: absolute; z-index: 1; top: 13px; left: 50%; width: 76px; height: 21px;
+        margin-left: -38px; border-radius: 99px; background: hsl(0 10% 9%);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="copy">
+      <img class="logo" src="../public/assets/nesrine-logo.png" alt="" />
+      <h1>Nesrine<br />Derouiche</h1>
+      <p class="role">AI &amp; Software Engineer</p>
+      <p class="line">I build from database to screen.</p>
+    </div>
+    <div class="layer" style="background: hsl(0 20% 85%)"><span>Data</span></div>
+    <div class="layer" style="background: hsl(5 65% 42%); color: #fff"><span>APIs</span></div>
+    <div class="layer" style="background: #fff"><span>Web</span></div>
+    <div class="layer" style="background: hsl(0 10% 15%); color: hsl(0 33% 92%)"><span>Mobile</span></div>
+    <div class="screen"><div class="phone"><img src="../public/assets/nesrine-pro.jpeg" alt="" /></div></div>
+  </body>
+</html>

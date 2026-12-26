@@ -90,7 +90,7 @@ the work on show.
 | **Performance** | Vite production build, a separate long-cacheable GSAP chunk, responsive `srcset` WebP derivatives for every project and certificate image, intrinsic dimensions to prevent layout shift, and non-render-blocking font loading |
 | **Theming** | Light and dark themes with a persisted user preference and a system-preference fallback |
 | **Content integrity** | All biography, experience, project and certification copy lives in typed data modules under `src/data/`, with every factual claim traced to a source in the project audit documents |
-| **Testing** | **205 unit and component tests across 29 files** (Vitest + Testing Library) covering motion logic, section content, accessibility affordances and UI primitives |
+| **Testing** | **210 unit and component tests across 30 files** (Vitest + Testing Library) covering motion logic, section content, accessibility affordances and UI primitives |
 | **Type safety** | TypeScript end to end, with ESLint 9 and the React Hooks / React Refresh rule sets |
 
 ---
@@ -209,8 +209,7 @@ my-portfolio/
 ├── docs/                  # Engineering and content audit notes
 ├── public/
 │   ├── assets/            # Logos, portrait, certificate images (+ optimised WebP)
-│   ├── projects/          # Project screenshots (+ optimised WebP derivatives)
-│   └── _redirects         # Cloudflare Pages SPA fallback
+│   └── projects/          # Project screenshots (+ optimised WebP derivatives)
 ├── src/
 │   ├── components/
 │   │   ├── sections/      # Hero, About, Experience, Projects, Skills,
@@ -229,7 +228,7 @@ my-portfolio/
 │   ├── styles/tokens.css  # Design tokens (colour, type, spacing)
 │   ├── test/              # Vitest setup and fixtures
 │   └── index.css          # Global styles
-├── scripts/               # Image optimisation tooling
+├── scripts/               # Image optimisation, social card source
 ├── tailwind.config.ts
 ├── vite.config.ts
 └── vitest.config.ts
@@ -296,14 +295,14 @@ The portfolio is continuously deployed to **[Cloudflare Pages](https://pages.clo
 | **Production branch** | `main` |
 | **Node version** | 20+ |
 
-Client-side routing is handled by `public/_redirects`, which serves `index.html` for every path so
-React Router can resolve deep links:
+The site is one page (`/`). Any other path gets `404.html`, which the build creates, with a real 404 status.
 
-```
-/*  /index.html  200
-```
+### Search and social metadata
 
-A `vercel.json` rewrite provides the same behaviour if the project is deployed to Vercel instead.
+`src/data/seo.ts` holds the title, description, Open Graph, X card, JSON-LD and sitemap data.
+`vite-seo-plugin.ts` writes it into the HTML at build time, because link-preview crawlers don't run JavaScript,
+and creates `robots.txt`, `sitemap.xml` and `404.html`. The social card is
+`public/assets/nesrine-derouiche-og.jpg`, made from `scripts/og-image.html`.
 
 ---
 
