@@ -78,6 +78,7 @@ export const headTags: HeadTag[] = [
   name("description", DESCRIPTION),
   name("author", NAME),
   name("robots", "index, follow, max-image-preview:large"),
+  name("google-site-verification", "jpIRegqpcy9eTlBvlmSer46U-_NJmCkSpdP_GIMPx3I"), // Search Console ownership; keep
   { tag: "link", attrs: { rel: "canonical", href: SITE_URL } },
 
   property("og:type", "website"),
