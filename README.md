@@ -90,7 +90,7 @@ the work on show.
 | **Performance** | Vite production build, a separate long-cacheable GSAP chunk, responsive `srcset` WebP derivatives for every project and certificate image, intrinsic dimensions to prevent layout shift, and non-render-blocking font loading |
 | **Theming** | Light and dark themes with a persisted user preference and a system-preference fallback |
 | **Content integrity** | All biography, experience, project and certification copy lives in typed data modules under `src/data/`, with every factual claim traced to a source in the project audit documents |
-| **Testing** | **210 unit and component tests across 30 files** (Vitest + Testing Library) covering motion logic, section content, accessibility affordances and UI primitives |
+| **Testing** | **215 unit and component tests across 31 files** (Vitest + Testing Library) covering motion logic, section content, accessibility affordances and UI primitives |
 | **Type safety** | TypeScript end to end, with ESLint 9 and the React Hooks / React Refresh rule sets |
 
 ---

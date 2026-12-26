@@ -30,14 +30,17 @@ function CertCard({ c, load, eager, onOpen, opener }: CardProps) {
     <li className="cert-item">
       {/* Name: title, issuer and date (the visible text). The image is described in the dialog. */}
       <button ref={opener} type="button" className="cert-card" aria-haspopup="dialog" onClick={onOpen}>
-        <span className="cert-card__media">
-          {c.image && load && (
-            <picture>
-              <source type="image/webp" srcSet={certSrcSet(c.image)} sizes={CARD_SIZES} />
-              <img src={c.image.src} width={c.image.width} height={c.image.height} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
-            </picture>
-          )}
-        </span>
+        {/* The frame is there before its image loads, so the page keeps its height */}
+        {c.image && (
+          <span className="cert-card__media">
+            {load && (
+              <picture>
+                <source type="image/webp" srcSet={certSrcSet(c.image)} sizes={CARD_SIZES} />
+                <img src={c.image.src} width={c.image.width} height={c.image.height} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
+              </picture>
+            )}
+          </span>
+        )}
         <span className="cert-card__text">
           <span lang={c.lang} className="cert-card__title">
             {c.title}

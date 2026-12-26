@@ -769,6 +769,17 @@ To confirm with the owner: the personal statements in About ("I like AI that pre
   (utility, insurer, coach). JSON-LD leaves out email and phone. No `twitter:site` (see the open item on the handle).
 - **Card:** `public/assets/nesrine-derouiche-og.jpg` from `scripts/og-image.html`; replaces the 800x420 page screenshot.
 
+## 404 page (2026-12-26)
+
+- **Concept** (`src/pages/NotFound.tsx`, `.nf*` in `index.css`): the number's zero is the hero phone, crooked in a dashed
+  slot, showing an unbuilt wireframe. It can be pulled out and springs back; "Back to home" (hover, focus, press)
+  straightens it and builds the screen, in CSS only.
+- **Go back** shows only with a referrer and tab history; otherwise the button is "View my work" (`/#projects`).
+- **Links are full page loads**, so the home page gets its own title, robots tag and 200 status instead of 404.html's.
+- **`/#section` addresses** now work on arrival (`Index.tsx`): after load, and after the intro if it plays.
+- **Fixed on the way:** certificate frames collapsed until their images loaded, so with reduced motion the page grew by
+  about 3,600px and links to Contact missed.
+
 ## Phase 4: verification (2026-12-01, branch feat/motion-enhancement, not merged)
 
 All measurements on the production build (`vite build` + `vite preview`), headless Chromium, Lighthouse 12,
